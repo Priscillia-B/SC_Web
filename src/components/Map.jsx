@@ -2,14 +2,15 @@ import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import { get_measures } from "../api.js";
 import { useEffect, useState } from "react";
 
-export default function Map() {
+export default function Map({ projectId }) {
   const [measures, setMeasures] = useState(null);
 
   useEffect(() => {
     const loadData = async () => {
       try {
         const res = await get_measures();
-        setMeasures(res);
+        const filtered = res.filter((m) => m.projectId === projectId);
+        setMeasures(filtered);
       } catch (error) {
         console.error("Erreur lors du chargement des mesures :", error);
       }
