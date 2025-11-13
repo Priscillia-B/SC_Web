@@ -1,9 +1,12 @@
+import NavBar from "./components/NavBar"
+
 function App() {
   return (
-    <>  
-      {/* example Tailwind CSS */}
-      <h1 className="text-4xl">Bonjour</h1> 
+    <>
+      < NavBar />
+      <h1 className="text-4xl text-center mt-8">Bienvenue sur StrasEvent</h1>
     </>
   );
 }
+
 export default App;
