@@ -18,7 +18,8 @@ export default function ProjectList({ onSelect }) {
 
   return (
     <div className="space-y-4">
-      {projects.map((project) => (
+    {projects.length > 0 ? (
+      projects.map((project) => (
         <div
           key={project.id}
           className="border p-4 rounded shadow cursor-pointer hover:bg-gray-100"
@@ -27,7 +28,10 @@ export default function ProjectList({ onSelect }) {
           <h3 className="text-lg font-semibold">{project.name}</h3>
           <p className="text-sm text-gray-600">{project.description}</p>
         </div>
-      ))}
-    </div>
+      ))
+    ) : (
+      <div className="text-center text-gray-500">Aucun projet disponible</div>
+    )}
+  </div>
   );
 }
