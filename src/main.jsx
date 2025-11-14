@@ -4,9 +4,11 @@ import Equipements from "./Equipements.jsx";
 import "./index.css";
 import { HashRouter, Routes, Route } from "react-router";
 import ProjectPage from "./pages/ProjectPage.jsx";
+import NavBar from "./components/NavBar";
 
 createRoot(document.getElementById("root")).render(
   <HashRouter>
+    <NavBar />
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/projets" element={<ProjectPage />} />

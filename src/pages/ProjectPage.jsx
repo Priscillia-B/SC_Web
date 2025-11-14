@@ -10,7 +10,6 @@ export default function ProjectPage() {
 
   return (
     <>
-      <NavBar />
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6">
         {/* Liste des projets à gauche */}
         <div className="lg:col-span-2">
@@ -29,7 +28,7 @@ export default function ProjectPage() {
         </div>
 
         {/* Liste des mesures à droite */}
-        <div className="lg:col-span-3">
+        <div className="lg:col-span-">
           {selectedProjectId ? (
             <MeasureList projectId={selectedProjectId} />
           ) : (
