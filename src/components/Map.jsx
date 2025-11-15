@@ -1,7 +1,15 @@
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
-import { get_measures } from "../api.js";
+import L from "leaflet";
 import { useEffect, useState } from "react";
-import reactIcon from "../assets/car.svg";
+import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
+import { get_measures } from "../api.js";
+import question_icon from "../assets/circle-question-regular-full.svg";
+import blocs_icon from "../assets/cubes-solid-full.svg";
+import heras_barrier_icon from "../assets/road-barrier-solid-full.svg";
+import obstacles_icon from "../assets/road-spikes-solid-full.svg";
+import machine_icon from "../assets/snowplow-solid-full.svg";
+import slide from "../assets/ticket-simple-solid-full.svg";
+import vauban_barrier_icon from "../assets/xmarks-lines-solid-full.svg";
+
 
 export default function Map({ projectId }) {
   const [measures, setMeasures] = useState(null);
@@ -22,19 +30,26 @@ export default function Map({ projectId }) {
   }, [projectId]);
 
   //test pour le marker custom
-
-  const customIcon = new L.Icon({
-    iconUrl: reactIcon,
-    iconSize: [32, 32],
-    iconAnchor: [16, 32],
-    popupAnchor: [0, -32],
-  });
+  const getMeasureIcon = (measure) => {
+    let iconUrl;
+    if (measure) {
+      console.log("Measure name:", measure.equipment?.name);
+      iconUrl = Icons[measure.equipment?.name] || question_icon;
+    }
+    const customIcon = new L.Icon({
+      iconUrl: iconUrl,
+      iconSize: [32, 32],
+      iconAnchor: [16, 32],
+      popupAnchor: [0, -32],
+    });
+    return customIcon;
+  };
 
   return (
     <MapContainer
       center={[48.5839, 7.7455]}
       zoom={18}
-      
+
       className="h-full w-full"
     >
       <TileLayer
@@ -42,27 +57,15 @@ export default function Map({ projectId }) {
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" // carte de base avec tous les commerces dessus (version en ligne)
       />
 
-          {/* <TileLayer
-      attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-      url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-      /> carte plus claire sans toutes les infos dessus
-    */}
-
-        {/* <TileLayer
-        attribution='&copy; Humanitarian OpenStreetMap Team'
-        url="https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png"
-      />
-      Autre type de carte
-      */}
       {measures &&
         measures.map((measure) => (
           <Marker
             key={measure.id}
             position={[measure.posX, measure.posY]}
-            icon={customIcon}
-          > 
-          {/* Pour tester */}
-            <Popup> 
+            icon={getMeasureIcon(measure)}
+          >
+            {/* Pour tester */}
+            <Popup>
               <strong>Project ID:</strong> {measure.projectId} <br />
               <strong>Equipment Count:</strong> {measure.equipmentCount}
             </Popup>
@@ -71,3 +74,13 @@ export default function Map({ projectId }) {
     </MapContainer>
   );
 }
+
+
+const Icons = Object.freeze({
+  "Glissières béton armé (GBA)": slide,
+  "Barrières Vauban": vauban_barrier_icon,
+  "Barrières Héras": heras_barrier_icon,
+  "Engins de blocage": machine_icon,
+  "Blocs de béton": blocs_icon,
+  "Obstacles": obstacles_icon,
+});
