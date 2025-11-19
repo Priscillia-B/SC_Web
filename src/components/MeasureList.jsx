@@ -1,17 +1,12 @@
 import { useState, useEffect } from "react";
-import {
-  get_projects_by_id,
-  get_equipements,
-  update_measures,
-} from "../api.js";
+import { get_equipements, update_measures } from "../api.js";
 import Swal from "sweetalert2";
 
 export default function MeasureList({
-  projectId,
+  measures,
   onMeasuresUpdated,
   setSelectedMeasureCoords,
 }) {
-  const [measures, setMeasures] = useState(null);
   const [equipments, setEquipments] = useState(null);
 
   // Get all possible equipments
@@ -26,22 +21,6 @@ export default function MeasureList({
     };
     loadProjects();
   }, []);
-
-  // Get the measures of the project
-  const loadMeasures = async () => {
-    try {
-      const res = await get_projects_by_id(projectId);
-      setMeasures(res.securityMeasures);
-    } catch (error) {
-      console.error("Erreur chargement projets :", error);
-    }
-  };
-
-  useEffect(() => {
-    if (projectId) {
-      loadMeasures();
-    }
-  }, [projectId]);
 
   // Render Swal Pop Up to create or update the equipments of a measure
   const showPopup = async (measure) => {
@@ -134,7 +113,6 @@ export default function MeasureList({
         Swal.fire("Succès!", `Mesure ${measure.id} mise à jour.`, "success");
 
         // Reload measure list
-        await loadMeasures();
         onMeasuresUpdated();
       } catch (error) {
         Swal.fire(

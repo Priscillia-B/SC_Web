@@ -1,7 +1,5 @@
 import L from "leaflet";
-import { useEffect, useState } from "react";
 import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
-import { get_projects_by_id } from "../api.js";
 import question_icon from "../assets/circle-question-regular-full.svg";
 import blocs_icon from "../assets/cubes-solid-full.svg";
 import heras_barrier_icon from "../assets/road-barrier-solid-full.svg";
@@ -18,22 +16,7 @@ function SetViewOnClick({ coords }) {
   return null;
 }
 
-export default function Map({ projectId, refreshKey, measureCoords }) {
-  const [measures, setMeasures] = useState(null);
-
-  useEffect(() => {
-    const loadData = async () => {
-      try {
-        const res = await get_projects_by_id(projectId);
-        setMeasures(res.securityMeasures);
-      } catch (error) {
-        console.error("Erreur lors du chargement des mesures :", error);
-      }
-    };
-
-    loadData();
-  }, [projectId, refreshKey]);
-
+export default function Map({ measures, measureCoords }) {
   //test pour le marker custom
   const getMeasureIcon = (measure) => {
     let iconUrl;
