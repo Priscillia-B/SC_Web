@@ -11,7 +11,6 @@ export async function get_equipements() {
 
   const data = await res.json();
 
-  // Transformer chaque objet JSON en instance de la classe Equipement
   return data.map((e) => new Equipement(e.id, e.name, e.description));
 }
 
@@ -85,4 +84,58 @@ export async function update_measures(id, dataToUpdate) {
     console.error(`Erreur lors de la mise à jour de la mesure ${id}:`, error);
     throw error;
   }
+}
+
+
+export async function start() {
+  const res = await fetch(`${baseUrl}/api/v1/importer/start`);
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    const msg = data.error || data.msg || JSON.stringify(data);
+
+    if (!msg.includes("Import server is already running")) {
+      throw new Error(`Erreur API: ${msg}`);
+    }
+
+    console.log("Serveur déjà en cours d'exécution, on continue...");
+    return null;
+  }
+
+  return data;
+}
+
+
+export async function stop() {
+  const res = await fetch(`${baseUrl}/api/v1/importer/stop`);
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    const msg = data.error || data.msg || JSON.stringify(data);
+
+    if (!msg.includes("Import server is not running")) {
+      throw new Error(`Erreur API: ${msg}`);
+    }
+
+    console.log("Serveur n'est pas en cours d'exécution, on continue...");
+    return null;
+  }
+
+  return data;
+}
+
+export async function import_qrcode(projectId) {
+  const res = await fetch(`${baseUrl}/api/v1/importer/qrcode/${projectId}`);
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(`Erreur API: ${msg}`);
+  }
+
+  const data = await res.json();
+
+  return data;
+
 }
