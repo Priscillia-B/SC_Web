@@ -14,6 +14,11 @@ export default function ProjectPage() {
     48.5839, 7.7455,
   ]);
 
+  /**
+   * Triggers a cross-component state synchronization (refresh) after a successful API write.
+   * Increments a shared 'refreshKey' in the parent, forcing the Map
+   * to reload its data from the API to ensure UI consistency.
+   */
   const handleMeasuresUpdated = () => {
     setRefreshKey(!refreshKey);
   };
