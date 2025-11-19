@@ -1,15 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import ProjectList from "../components/ProjectList";
 import Map from "../components/Map";
 import MeasureList from "../components/MeasureList";
 import "leaflet/dist/leaflet.css";
-import { start, import_qrcode, stop, get_measures } from "../api";
+import { start, import_qrcode, stop, get_projects_by_id } from "../api";
 import QrCode from "../components/QrCode";
 import Swal from "sweetalert2";
 
 export default function ProjectPage() {
   const [selectedProjectId, setSelectedProjectId] = useState(null);
   const [refreshKey, setRefreshKey] = useState(false);
+  const [measures, setMeasures] = useState(null);
   const [selectedMeasureCoords, setSelectedMeasureCoords] = useState([
     48.5839, 7.7455,
   ]);
@@ -42,7 +43,7 @@ export default function ProjectPage() {
       if (result && result.isConfirmed) {
         console.log("SweetAlert validated --> import stopped!");
         stop();
-        get_measures();
+        setRefreshKey(!refreshKey);
       }
     } catch (err) {
       console.error("Error while processing QR Code:", err);
@@ -54,6 +55,18 @@ export default function ProjectPage() {
     }
   };
 
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const res = await get_projects_by_id(selectedProjectId);
+        setMeasures(res.securityMeasures);
+      } catch (error) {
+        console.error("Erreur lors du chargement des mesures :", error);
+      }
+    };
+
+    loadData();
+  }, [selectedProjectId, refreshKey]);
   return (
     <>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6">
@@ -63,7 +76,7 @@ export default function ProjectPage() {
 
         <div className="lg:col-span-8 h-[500px]">
           {selectedProjectId ? (
-            <Map projectId={selectedProjectId} refreshKey={refreshKey} measureCoords={selectedMeasureCoords}/>
+            <Map measures={measures} measureCoords={selectedMeasureCoords} />
           ) : (
             <div className="flex items-center justify-center h-full text-gray-500">
               Select a project to display the map
@@ -85,6 +98,7 @@ export default function ProjectPage() {
         <div className="lg:col-span-2">
           {selectedProjectId ? (
             <MeasureList
+              measures={measures}
               projectId={selectedProjectId}
               onMeasuresUpdated={handleMeasuresUpdated}
               setSelectedMeasureCoords={setSelectedMeasureCoords}
