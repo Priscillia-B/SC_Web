@@ -10,7 +10,15 @@ import Swal from "sweetalert2";
 export default function ProjectPage() {
   const [selectedProjectId, setSelectedProjectId] = useState(null);
   const [refreshKey, setRefreshKey] = useState(false);
+  const [selectedMeasureCoords, setSelectedMeasureCoords] = useState([
+    48.5839, 7.7455,
+  ]);
 
+  /**
+   * Triggers a cross-component state synchronization (refresh) after a successful API write.
+   * Increments a shared 'refreshKey' in the parent, forcing the Map
+   * to reload its data from the API to ensure UI consistency.
+   */
   const handleMeasuresUpdated = () => {
     setRefreshKey(!refreshKey);
   };
@@ -55,7 +63,7 @@ export default function ProjectPage() {
 
         <div className="lg:col-span-8 h-[500px]">
           {selectedProjectId ? (
-            <Map projectId={selectedProjectId} refreshKey={refreshKey} />
+            <Map projectId={selectedProjectId} refreshKey={refreshKey} measureCoords={selectedMeasureCoords}/>
           ) : (
             <div className="flex items-center justify-center h-full text-gray-500">
               Select a project to display the map
@@ -79,6 +87,7 @@ export default function ProjectPage() {
             <MeasureList
               projectId={selectedProjectId}
               onMeasuresUpdated={handleMeasuresUpdated}
+              setSelectedMeasureCoords={setSelectedMeasureCoords}
             />
           ) : (
             <div className="text-gray-500 text-center mt-20">

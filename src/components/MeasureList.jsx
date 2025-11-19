@@ -6,7 +6,11 @@ import {
 } from "../api.js";
 import Swal from "sweetalert2";
 
-export default function MeasureList({ projectId, onMeasuresUpdated }) {
+export default function MeasureList({
+  projectId,
+  onMeasuresUpdated,
+  setSelectedMeasureCoords,
+}) {
   const [measures, setMeasures] = useState(null);
   const [equipments, setEquipments] = useState(null);
 
@@ -151,6 +155,9 @@ export default function MeasureList({ projectId, onMeasuresUpdated }) {
             key={measure.id}
             className="border p-4 rounded shadow cursor-pointer hover:bg-gray-100"
             onClick={() => showPopup(measure)}
+            onMouseEnter={() =>
+              setSelectedMeasureCoords([measure.posX, measure.posY])
+            }
           >
             <h3 className="text-lg font-semibold">
               {measure.posX} - {measure.posY}
