@@ -174,8 +174,21 @@ export async function export_excel(projectId) {
 }
 
 
-export async function export_pdf() {
+export async function export_pdf(projectId) {
+  // const res = await fetch(`${baseUrl}/api/v1/projects/${projectId}/export/xlsx`, {
+  //   headers: {
+  //     'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  //   }
+  // });
 
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(`Erreur API: ${msg}`);
+  }
+
+  const blob = await res.blob();
+
+  return blob;
 
 }
 

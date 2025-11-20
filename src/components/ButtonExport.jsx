@@ -1,5 +1,5 @@
 import Swal from "sweetalert2";
-import { export_excel } from "../api";
+import { export_excel, export_pdf } from "../api";
 
 export async function handleClickDownloadExcel(blob, filename = "export.xlsx") {
   const url = window.URL.createObjectURL(blob);
@@ -7,6 +7,28 @@ export async function handleClickDownloadExcel(blob, filename = "export.xlsx") {
   Swal.fire({
     title: "Votre Export",
     html: `<p>Cliquez sur le bouton pour télécharger votre fichier Excel.</p>`,
+    showCloseButton: true,
+    showConfirmButton: true,
+    confirmButtonText: "Télécharger",
+    focusConfirm: false,
+    preConfirm: () => {
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    },
+  });
+}
+
+export async function handleClickDownloadPDF(blob, filename = "export.pdf") {
+  const url = window.URL.createObjectURL(blob);
+
+  Swal.fire({
+    title: "Votre Export",
+    html: `<p>Cliquez sur le bouton pour télécharger votre fichier PDF.</p>`,
     showCloseButton: true,
     showConfirmButton: true,
     confirmButtonText: "Télécharger",
@@ -37,14 +59,20 @@ export default function ButtonExport({projetId}) {
       cancelButtonText: "Excel export",
     }).then(async (result) => {
       if (result.isConfirmed) {
+        const PDFFile = await export_pdf(projetId);
+        if (PDFFile instanceof Blob) {
+          handleClickDownloadPDF(PDFFile);
+        } else {
+          console.error("export_pdf n’a pas retourné un Blob :", PDFFile);
+        }
         return;
       } else if (result.dismiss === Swal.DismissReason.cancel) {
         console.log(projetId);
-        const exportFile = await export_excel(projetId);
-        if (exportFile instanceof Blob) {
-          handleClickDownloadExcel(exportFile);
+        const excelFile = await export_excel(projetId);
+        if (excelFile instanceof Blob) {
+          handleClickDownloadExcel(excelFile);
         } else {
-          console.error("export_excel n’a pas retourné un Blob :", exportFile);
+          console.error("export_excel n’a pas retourné un Blob :", excelFile);
         }
         return;
       }
