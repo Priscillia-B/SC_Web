@@ -1,7 +1,7 @@
 import Swal from "sweetalert2";
 import { export_excel, export_pdf } from "../api";
 
-export async function handleClickDownloadExcel(blob, filename = "export.xlsx") {
+async function handleClickDownloadExcel(blob, filename = "export.xlsx") {
   const url = window.URL.createObjectURL(blob);
 
   Swal.fire({
@@ -23,7 +23,7 @@ export async function handleClickDownloadExcel(blob, filename = "export.xlsx") {
   });
 }
 
-export async function handleClickDownloadPDF(blob, filename = "export.pdf") {
+async function handleClickDownloadPDF(blob, filename = "export.pdf") {
   const url = window.URL.createObjectURL(blob);
 
   Swal.fire({
@@ -45,48 +45,76 @@ export async function handleClickDownloadPDF(blob, filename = "export.pdf") {
   });
 }
 
-export default function ButtonExport({projetId}) {
-  console.log(projetId);
-  
-  const handleClickDownload = async (projetId) => {
-    Swal.fire({
-      title: "Exportez le projet",
+export default function ButtonExport({ projetId }) {
+  const handleClickDownload = async () => {
+    const result = await Swal.fire({
+      title: "Exporter le projet",
       text: "Choisissez votre type d'export",
       showCloseButton: true,
       showConfirmButton: true,
       showCancelButton: true,
       confirmButtonText: "PDF export",
       cancelButtonText: "Excel export",
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        const PDFFile = await export_pdf(projetId);
-        if (PDFFile instanceof Blob) {
-          handleClickDownloadPDF(PDFFile);
-        } else {
-          console.error("export_pdf n’a pas retourné un Blob :", PDFFile);
-        }
-        return;
-      } else if (result.dismiss === Swal.DismissReason.cancel) {
-        console.log(projetId);
-        const excelFile = await export_excel(projetId);
-        if (excelFile instanceof Blob) {
-          handleClickDownloadExcel(excelFile);
-        } else {
-          console.error("export_excel n’a pas retourné un Blob :", excelFile);
-        }
-        return;
-      }
     });
+
+    const isPDF = result.isConfirmed;
+    const isExcel = result.dismiss === Swal.DismissReason.cancel;
+
+    if (isPDF || isExcel) {
+      Swal.fire({
+        title: isPDF ? "Génération du PDF..." : "Génération de l'Excel...",
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading();
+        },
+      });
+
+      let file;
+      let success = false;
+
+      try {
+        if (isPDF) {
+          file = await export_pdf(projetId);
+        } else if (isExcel) {
+          file = await export_excel(projetId);
+        }
+
+        if (file instanceof Blob) {
+          if (isPDF) {
+            handleClickDownloadPDF(file);
+          } else {
+            handleClickDownloadExcel(file);
+          }
+          success = true;
+        } else {
+          console.error(`L'export n'a pas retourné un Blob :`, file);
+        }
+      } catch (error) {
+        console.error("Erreur lors de l'exportation:", error);
+      } finally {
+        if (!success) {
+          Swal.fire({
+            icon: "error",
+            title: "Échec de l'exportation",
+            text: "Une erreur est survenue lors de la communication avec le serveur.",
+            allowOutsideClick: true,
+          });
+        }
+      }
+    }
   };
 
-    return (
-      <>
-        <button
-          onClick={() => handleClickDownload(projetId)}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg shadow"
-        >
-          Export Button
-        </button>
-      </>
-    );
+  return (
+    <>
+      <button
+        onClick={() => handleClickDownload()}
+        className="border border-orange-500 bg-white p-4 m-2 rounded-lg shadow-md cursor-pointer 
+             hover:bg-blue-50 hover:shadow-lg transition duration-200"
+      >
+        <p className="text-sm font-medium text-orange-600 text-center">
+          Exporter le projet
+        </p>
+      </button>
+    </>
+  );
 }

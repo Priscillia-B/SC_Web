@@ -2,6 +2,7 @@ import { showMeasurePopup } from "../utils/PopUpDetailsMeasure.js";
 import { start, import_qrcode, stop } from "../api";
 import QrCode from "../components/QrCode";
 import Swal from "sweetalert2";
+import ButtonExport from "../components/ButtonExport.jsx";
 
 export default function MeasureList({
   measures,
@@ -70,19 +71,22 @@ export default function MeasureList({
           </div>
         )}
       </div>
-      <div>
-        {selectedProjectId && (
+
+      {selectedProjectId && (
+        <div className="flex flex-column">
           <button
             onClick={() => handleQRCodeClick()}
-            className="border border-blue-500 bg-white p-4 m-4 rounded-lg shadow-md cursor-pointer 
+            className="border border-blue-500 bg-white p-4 m-2 rounded-lg shadow-md cursor-pointer 
              hover:bg-blue-50 hover:shadow-lg transition duration-200"
           >
             <p className="text-sm font-medium text-blue-600 text-center">
               Récupérer les mesures via QR Code
             </p>
           </button>
-        )}
-      </div>
+
+          <ButtonExport projetId={selectedProjectId} />
+        </div>
+      )}
     </>
   );
 }
