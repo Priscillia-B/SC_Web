@@ -153,6 +153,42 @@ export async function import_qrcode(projectId) {
   const data = await res.json();
 
   return data;
+
+}
+
+export async function export_excel(projectId) {
+  const res = await fetch(`${baseUrl}/api/v1/projects/${projectId}/export/xlsx`, {
+    headers: {
+      'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    }
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(`Erreur API: ${msg}`);
+  }
+
+  const blob = await res.blob();
+
+  return blob;
+}
+
+
+export async function export_pdf(projectId) {
+  const res = await fetch(`${baseUrl}/api/v1/projects/${projectId}/export/pdf`, {
+    headers: {
+      'Accept': 'application/pdf'
+    }
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(`Erreur API: ${msg}`);
+  }
+
+  const blob = await res.blob();
+
+  return blob;
 }
 
 export async function get_images_by_measure(measureId) {
