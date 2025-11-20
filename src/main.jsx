@@ -8,11 +8,15 @@ import NavBar from "./components/NavBar";
 
 createRoot(document.getElementById("root")).render(
   <HashRouter>
-    <NavBar />
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/projets" element={<ProjectPage />} />
-      <Route path="/equipements" element={<Equipements />} />
-    </Routes>
+    <div className="min-h-screen flex flex-col">
+      <NavBar />
+      <div className="flex-1">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/projets" element={<ProjectPage />} />
+          <Route path="/equipements" element={<Equipements />} />
+        </Routes>
+      </div>
+    </div>
   </HashRouter>
 );

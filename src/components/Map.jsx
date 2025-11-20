@@ -1,11 +1,5 @@
 import L from "leaflet";
-import {
-  MapContainer,
-  Marker,
-  useMapEvents,
-  TileLayer,
-  useMap,
-} from "react-leaflet";
+import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
 import question_icon from "../assets/circle-question-regular-full.svg";
 import blocs_icon from "../assets/cubes-solid-full.svg";
 import heras_barrier_icon from "../assets/road-barrier-solid-full.svg";
@@ -15,10 +9,16 @@ import slide from "../assets/ticket-simple-solid-full.svg";
 import vauban_barrier_icon from "../assets/xmarks-lines-solid-full.svg";
 import { baseUrl } from "../../apiUrl.js";
 import { showMeasurePopup } from "../utils/PopUpDetailsMeasure.js";
+import { useEffect } from "react";
 
 function SetViewOnClick({ coords }) {
   const map = useMap();
-  map.setView(coords, map.getZoom());
+
+  useEffect(() => {
+    if (!coords) return;
+    map.setView(coords, map.getZoom());
+    
+  }, [coords?.[0], coords?.[1], map]);
 
   return null;
 }
