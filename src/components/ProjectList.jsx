@@ -2,9 +2,8 @@ import { useEffect, useState } from "react";
 import { create_project, get_projects } from "../api.js";
 import Swal from "sweetalert2";
 
-export default function ProjectList({ onSelect }) {
+export default function ProjectList({ selectedProjectId, onProjectSelect }) {
   const [projects, setProjects] = useState([]);
-
   const loadProjects = async () => {
     try {
       const res = await get_projects();
@@ -21,18 +20,24 @@ export default function ProjectList({ onSelect }) {
   const showCreateProjectPopup = async () => {
     const { value: formValues } = await Swal.fire({
       name: "Ajouter un nouveau projet",
+      title: "Créer un nouveau projet",
       html: `
+            <div for="swal-input2" style="display:block; text-align:left; font-weight:bold;">
+              Titre :
+            </div>
             <input 
                 id="swal-input-title" 
                 class="swal2-input" 
                 placeholder="Titre du projet"
+                style="margin-bottom: 20px;"
                 required>
+            <div for="swal-input2" style="display:block; text-align:left; font-weight:bold;">
+              Description:
+            </div>
             <textarea 
                 id="swal-input-description" 
                 class="swal2-textarea" 
-                placeholder="Description du projet (optionnel)">
-            </textarea>
-        `,
+                placeholder="Description du projet (optionnel)"></textarea>`,
       focusConfirm: false,
       showCancelButton: true,
       confirmButtonText: "Créer le projet",
@@ -83,8 +88,10 @@ export default function ProjectList({ onSelect }) {
           projects.map((project) => (
             <div
               key={project.id}
-              className="border p-4 rounded shadow cursor-pointer hover:bg-gray-100"
-              onClick={() => onSelect(project.id)}
+              className={`border p-4 rounded shadow cursor-pointer hover:bg-gray-100 ${
+                selectedProjectId === project.id ? "bg-blue-100" : ""
+              }`}
+              onClick={() => onProjectSelect(project.id)}
             >
               <h3 className="text-lg font-semibold">{project.name}</h3>
               <p className="text-sm text-gray-600">{project.description}</p>

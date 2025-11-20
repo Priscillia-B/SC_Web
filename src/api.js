@@ -154,3 +154,14 @@ export async function import_qrcode(projectId) {
 
   return data;
 }
+
+export async function get_images_by_measure(measureId) {
+  const res = await fetch(`${baseUrl}/api/v1/security/measures/${measureId}/images`);
+  
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(`Erreur API: ${msg}`);
+  }
+  const data = await res.json();
+  return data;
+}

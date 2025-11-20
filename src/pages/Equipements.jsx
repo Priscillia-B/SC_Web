@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import NavBar from "./components/NavBar";
-import { get_equipements } from "./api.js";
+import NavBar from "../components/NavBar.jsx";
+import { get_equipements } from "../api.js";
 
 function Equipements() {
   const [equipements, setEquipements] = useState([]);
