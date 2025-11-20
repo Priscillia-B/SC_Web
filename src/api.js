@@ -37,6 +37,24 @@ export async function get_projects_by_id(id) {
   return data;
 }
 
+export async function create_project(data) {
+  const res = await fetch(`${baseUrl}/api/v1/projects`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(msg);
+  }
+
+  const newProject = await res.json();
+  return newProject;
+}
+
 export async function get_measures() {
   const res = await fetch(`${baseUrl}/api/v1/security/measures`);
 
@@ -86,7 +104,6 @@ export async function update_measures(id, dataToUpdate) {
   }
 }
 
-
 export async function start() {
   const res = await fetch(`${baseUrl}/api/v1/importer/start`);
 
@@ -105,7 +122,6 @@ export async function start() {
 
   return data;
 }
-
 
 export async function stop() {
   const res = await fetch(`${baseUrl}/api/v1/importer/stop`);
@@ -137,5 +153,4 @@ export async function import_qrcode(projectId) {
   const data = await res.json();
 
   return data;
-
 }

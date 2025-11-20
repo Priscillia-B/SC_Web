@@ -125,7 +125,7 @@ export default function MeasureList({
     }
   };
   return (
-    <div>
+    <div className="space-y-4 h-[700px] overflow-y-scroll">
       <h1>Measures</h1>
       {measures &&
         measures.map((measure) => (
