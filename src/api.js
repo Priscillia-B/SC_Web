@@ -175,11 +175,11 @@ export async function export_excel(projectId) {
 
 
 export async function export_pdf(projectId) {
-  // const res = await fetch(`${baseUrl}/api/v1/projects/${projectId}/export/xlsx`, {
-  //   headers: {
-  //     'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-  //   }
-  // });
+  const res = await fetch(`${baseUrl}/api/v1/projects/${projectId}/export/pdf`, {
+    headers: {
+      'Accept': 'application/pdf'
+    }
+  });
 
   if (!res.ok) {
     const msg = await res.text();
@@ -189,7 +189,6 @@ export async function export_pdf(projectId) {
   const blob = await res.blob();
 
   return blob;
-
 }
 
 export async function get_images_by_measure(measureId) {
