@@ -1,5 +1,11 @@
 import L from "leaflet";
-import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+import {
+  MapContainer,
+  Marker,
+  useMapEvents,
+  TileLayer,
+  useMap,
+} from "react-leaflet";
 import question_icon from "../assets/circle-question-regular-full.svg";
 import blocs_icon from "../assets/cubes-solid-full.svg";
 import heras_barrier_icon from "../assets/road-barrier-solid-full.svg";
@@ -8,6 +14,7 @@ import machine_icon from "../assets/snowplow-solid-full.svg";
 import slide from "../assets/ticket-simple-solid-full.svg";
 import vauban_barrier_icon from "../assets/xmarks-lines-solid-full.svg";
 import { baseUrl } from "../../apiUrl.js";
+import { showMeasurePopup } from "../utils/PopUpDetailsMeasure.js";
 
 function SetViewOnClick({ coords }) {
   const map = useMap();
@@ -16,12 +23,17 @@ function SetViewOnClick({ coords }) {
   return null;
 }
 
-export default function Map({ measures, measureCoords }) {
+export default function Map({
+  measures,
+  centerCoords,
+  equipments,
+  onMeasuresUpdated,
+  setHoverMeasureId,
+}) {
   //test pour le marker custom
   const getMeasureIcon = (measure) => {
     let iconUrl;
     if (measure) {
-      console.log("Measure name:", measure.equipment?.name);
       iconUrl = Icons[measure.equipment?.name] || question_icon;
     }
     const customIcon = new L.Icon({
@@ -39,7 +51,7 @@ export default function Map({ measures, measureCoords }) {
       zoom={14}
       className="h-full w-full"
     >
-      <SetViewOnClick coords={measureCoords} />
+      <SetViewOnClick coords={centerCoords} />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         //url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" // carte de base avec tous les commerces dessus (version en ligne)
@@ -54,13 +66,18 @@ export default function Map({ measures, measureCoords }) {
             key={measure.id}
             position={[measure.posX, measure.posY]}
             icon={getMeasureIcon(measure)}
-          >
-            {/* Pour tester */}
-            <Popup>
-              <strong>{measure.equipment?.name}</strong> <br />
-              <strong>Equipment Count:</strong> {measure.equipmentCount}
-            </Popup>
-          </Marker>
+            eventHandlers={{
+              click: () => {
+                showMeasurePopup(measure.id, equipments, onMeasuresUpdated);
+              },
+              mouseover: () => {
+                setHoverMeasureId(measure.id);
+              },
+              mouseout: () => {
+                setHoverMeasureId(null);
+              },
+            }}
+          ></Marker>
         ))}
     </MapContainer>
   );

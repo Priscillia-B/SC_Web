@@ -5,13 +5,7 @@ function NavBar(){
         <>
             <header className="bg-violet-500 p-4">
                 <nav className="flex justify-left gap-4">
-                    {/* --- LOGO --- */}
                     <div className="flex items-center gap-2">
-                        <img 
-                            src="src/assets/yellow-happy-smile-face-emoticon-png.png"
-                            alt="Logo"
-                            className="h-10 w-10 object-contain" // Ajuste la taille si besoin
-                        />
                         <span className="text-white font-bold text-xl">StrasEvent</span>
                     </div>
 

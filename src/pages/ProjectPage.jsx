@@ -3,17 +3,23 @@ import ProjectList from "../components/ProjectList";
 import Map from "../components/Map";
 import MeasureList from "../components/MeasureList";
 import "leaflet/dist/leaflet.css";
-import { start, import_qrcode, stop, get_projects_by_id } from "../api";
+import {
+  start,
+  import_qrcode,
+  stop,
+  get_projects_by_id,
+  get_equipements,
+} from "../api";
 import QrCode from "../components/QrCode";
 import Swal from "sweetalert2";
 
 export default function ProjectPage() {
   const [selectedProjectId, setSelectedProjectId] = useState(null);
+  const [hoverMeasureId, setHoverMeasureId] = useState(null);
   const [refreshKey, setRefreshKey] = useState(false);
   const [measures, setMeasures] = useState(null);
-  const [selectedMeasureCoords, setSelectedMeasureCoords] = useState([
-    48.5839, 7.7455,
-  ]);
+  const [equipments, setEquipments] = useState(null);
+  const [centerCoords, setCenterCoords] = useState([48.5839, 7.7455]);
 
   /**
    * Triggers a cross-component state synchronization (refresh) after a successful API write.
@@ -67,16 +73,39 @@ export default function ProjectPage() {
 
     loadData();
   }, [selectedProjectId, refreshKey]);
+
+  // Get all possible equipments
+  useEffect(() => {
+    const loadProjects = async () => {
+      try {
+        const res = await get_equipements();
+        setEquipments(res);
+      } catch (error) {
+        console.error("Erreur chargement projets :", error);
+      }
+    };
+    loadProjects();
+  }, []);
+
   return (
     <>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6">
         <div className="lg:col-span-2">
-          <ProjectList onSelect={setSelectedProjectId} />
+          <ProjectList
+            selectedProjectId={selectedProjectId}
+            onProjectSelect={setSelectedProjectId}
+          />
         </div>
 
         <div className="lg:col-span-8 h-[500px]">
           {selectedProjectId ? (
-            <Map measures={measures} measureCoords={selectedMeasureCoords} />
+            <Map
+              measures={measures}
+              centerCoords={centerCoords}
+              equipments={equipments}
+              onMeasuresUpdated={handleMeasuresUpdated}
+              setHoverMeasureId={setHoverMeasureId}
+            />
           ) : (
             <div className="flex items-center justify-center h-full text-gray-500">
               Select a project to display the map
@@ -101,7 +130,9 @@ export default function ProjectPage() {
               measures={measures}
               projectId={selectedProjectId}
               onMeasuresUpdated={handleMeasuresUpdated}
-              setSelectedMeasureCoords={setSelectedMeasureCoords}
+              setCenterCoords={setCenterCoords}
+              equipments={equipments}
+              hoverMeasureId={hoverMeasureId}
             />
           ) : (
             <div className="text-gray-500 text-center mt-20">

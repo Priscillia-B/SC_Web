@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
 import HomePage from "./pages/HomePage.jsx";
-import Equipements from "./Equipements.jsx";
+import Equipements from "./pages/Equipements.jsx";
 import "./index.css";
 import { HashRouter, Routes, Route } from "react-router";
 import ProjectPage from "./pages/ProjectPage.jsx";
