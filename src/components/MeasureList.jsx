@@ -56,6 +56,7 @@ export default function MeasureList({
                 showMeasurePopup(measure.id, equipments, onMeasuresUpdated)
               }
               onMouseEnter={() => setCenterCoords([measure.posX, measure.posY])}
+              onMouseLeave={() => setCenterCoords(null)}
             >
               <h3 className="text-lg font-semibold">{`#${index}`}</h3>
               <p className="text-sm text-gray-600">
@@ -80,7 +81,7 @@ export default function MeasureList({
              hover:bg-blue-50 hover:shadow-lg transition duration-200"
           >
             <p className="text-sm font-medium text-blue-600 text-center">
-              Récupérer les mesures via QR Code
+              Récupérer les donnéees via QR Code
             </p>
           </button>
 
