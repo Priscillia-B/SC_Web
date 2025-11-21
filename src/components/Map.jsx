@@ -17,7 +17,6 @@ function SetViewOnClick({ coords }) {
   useEffect(() => {
     if (!coords) return;
     map.setView(coords, map.getZoom());
-    
   }, [coords?.[0], coords?.[1], map]);
 
   return null;

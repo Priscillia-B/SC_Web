@@ -82,8 +82,8 @@ export default function ProjectList({ selectedProjectId, onProjectSelect }) {
   };
 
   return (
-    <div>
-      <div className="space-y-4 h-[700px] overflow-y-scroll">
+    <div className="h-full flex flex-col justify-between">
+      <div className="space-y-4 overflow-y-scroll">
         {projects.length > 0 ? (
           projects.map((project) => (
             <div
@@ -94,7 +94,9 @@ export default function ProjectList({ selectedProjectId, onProjectSelect }) {
               onClick={() => onProjectSelect(project.id)}
             >
               <h3 className="text-lg font-semibold">{project.name}</h3>
-              <p className="text-sm text-gray-600">{project.description}</p>
+              <p className="text-sm text-gray-600 break-all">
+                {project.description}
+              </p>
             </div>
           ))
         ) : (

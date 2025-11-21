@@ -43,8 +43,8 @@ export default function MeasureList({
     }
   };
   return (
-    <>
-      <div className="space-y-4 h-[700px] overflow-y-scroll">
+    <div className="h-full flex flex-col justify-between">
+      <div className="space-y-4 overflow-y-scroll">
         {measures?.length > 0 ? (
           measures.map((measure, index) => (
             <div
@@ -88,6 +88,6 @@ export default function MeasureList({
           <ButtonExport projetId={selectedProjectId} />
         </div>
       )}
-    </>
+    </div>
   );
 }

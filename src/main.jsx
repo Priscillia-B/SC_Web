@@ -8,9 +8,9 @@ import NavBar from "./components/NavBar";
 
 createRoot(document.getElementById("root")).render(
   <HashRouter>
-    <div className="min-h-screen flex flex-col">
+    <div className="flex flex-col h-screen">
       <NavBar />
-      <div className="flex-1">
+      <div className="grow overflow-y-auto">
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/projets" element={<ProjectPage />} />

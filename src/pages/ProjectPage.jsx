@@ -50,14 +50,14 @@ export default function ProjectPage() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 h-full">
-      <div className="lg:col-span-2">
+      <div className="lg:col-span-2 h-full overflow-y-auto pr-2">
         <ProjectList
           selectedProjectId={selectedProjectId}
           onProjectSelect={setSelectedProjectId}
         />
       </div>
 
-      <div className="lg:col-span-8 h-full">
+      <div className="lg:col-span-8 h-full bg-gray-100 rounded-lg overflow-hidden">
         {selectedProjectId ? (
           <Map
             measures={measures}
@@ -73,7 +73,7 @@ export default function ProjectPage() {
         )}
       </div>
 
-      <div className="lg:col-span-2 h-full">
+      <div className="lg:col-span-2 h-full overflow-y-auto pl-2">
         {selectedProjectId ? (
           <MeasureList
             measures={measures}
