@@ -1,8 +1,72 @@
 import { baseUrl } from "../apiUrl.js";
 import { Equipement } from "./types.js";
 
+export async function login(username, password) {
+  const res = await fetch(`${baseUrl}/api/v1/auth/login`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify({ username, password }),
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(msg);
+  }
+
+  const data = await res.json();
+  return data;
+}
+
+export async function logout() {
+  const res = await fetch(`${baseUrl}/api/v1/auth/logout`, {
+    method: "POST",
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(`Erreur API: ${msg}`);
+  }
+
+  return true;
+}
+
+export async function change_password(newPassword) {
+  const res = await fetch(`${baseUrl}/api/v1/users/me/change-password`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify({ password: newPassword }),
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(msg);
+  }
+  const data = await res.json();
+  return data;
+}
+
+export async function is_logged_in() {
+  const res = await fetch(`${baseUrl}/api/v1/users/me`, {
+    credentials: "include",
+  });
+  if (!res.ok) {
+    return false;
+  }
+  const data = await res.json();
+  return data;
+}
+
 export async function get_equipements() {
-  const res = await fetch(`${baseUrl}/api/v1/security/equipments`);
+  const res = await fetch(`${baseUrl}/api/v1/security/equipments`, {
+    credentials: "include",
+  });
 
   if (!res.ok) {
     const msg = await res.text();
@@ -15,7 +79,9 @@ export async function get_equipements() {
 }
 
 export async function get_projects() {
-  const res = await fetch(`${baseUrl}/api/v1/projects`);
+  const res = await fetch(`${baseUrl}/api/v1/projects`, {
+    credentials: "include",
+  });
 
   if (!res.ok) {
     const msg = await res.text();
@@ -27,7 +93,9 @@ export async function get_projects() {
 }
 
 export async function get_projects_by_id(id) {
-  const res = await fetch(`${baseUrl}/api/v1/projects/${id}`);
+  const res = await fetch(`${baseUrl}/api/v1/projects/${id}`, {
+    credentials: "include",
+  });
 
   if (!res.ok) {
     const msg = await res.text();
@@ -44,6 +112,7 @@ export async function create_project(data) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify(data),
+    credentials: "include",
   });
 
   if (!res.ok) {
@@ -56,7 +125,9 @@ export async function create_project(data) {
 }
 
 export async function get_measures() {
-  const res = await fetch(`${baseUrl}/api/v1/security/measures`);
+  const res = await fetch(`${baseUrl}/api/v1/security/measures`, {
+    credentials: "include",
+  });
 
   if (!res.ok) {
     const msg = await res.text();
@@ -67,7 +138,9 @@ export async function get_measures() {
 }
 
 export async function get_measures_by_id(id) {
-  const res = await fetch(`${baseUrl}/api/v1/security/measures/${id}`);
+  const res = await fetch(`${baseUrl}/api/v1/security/measures/${id}`, {
+    credentials: "include",
+  });
 
   if (!res.ok) {
     const msg = await res.text();
@@ -87,6 +160,7 @@ export async function update_measures(id, dataToUpdate) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify(dataToUpdate),
+      credentials: "include",
     });
 
     if (!res.ok) {
@@ -105,7 +179,9 @@ export async function update_measures(id, dataToUpdate) {
 }
 
 export async function start() {
-  const res = await fetch(`${baseUrl}/api/v1/importer/start`);
+  const res = await fetch(`${baseUrl}/api/v1/importer/start`, {
+    credentials: "include",
+  });
 
   const data = await res.json();
 
@@ -124,7 +200,9 @@ export async function start() {
 }
 
 export async function stop() {
-  const res = await fetch(`${baseUrl}/api/v1/importer/stop`);
+  const res = await fetch(`${baseUrl}/api/v1/importer/stop`, {
+    credentials: "include",
+  });
 
   const data = await res.json();
 
@@ -143,7 +221,9 @@ export async function stop() {
 }
 
 export async function import_qrcode(projectId) {
-  const res = await fetch(`${baseUrl}/api/v1/importer/qrcode/${projectId}`);
+  const res = await fetch(`${baseUrl}/api/v1/importer/qrcode/${projectId}`, {
+    credentials: "include",
+  });
 
   if (!res.ok) {
     const msg = await res.text();
@@ -153,15 +233,19 @@ export async function import_qrcode(projectId) {
   const data = await res.json();
 
   return data;
-
 }
 
 export async function export_excel(projectId) {
-  const res = await fetch(`${baseUrl}/api/v1/projects/${projectId}/export/xlsx`, {
-    headers: {
-      'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  const res = await fetch(
+    `${baseUrl}/api/v1/projects/${projectId}/export/xlsx`,
+    {
+      headers: {
+        Accept:
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      },
+      credentials: "include",
     }
-  });
+  );
 
   if (!res.ok) {
     const msg = await res.text();
@@ -173,13 +257,16 @@ export async function export_excel(projectId) {
   return blob;
 }
 
-
 export async function export_pdf(projectId) {
-  const res = await fetch(`${baseUrl}/api/v1/projects/${projectId}/export/pdf`, {
-    headers: {
-      'Accept': 'application/pdf'
+  const res = await fetch(
+    `${baseUrl}/api/v1/projects/${projectId}/export/pdf`,
+    {
+      headers: {
+        Accept: "application/pdf",
+      },
+      credentials: "include",
     }
-  });
+  );
 
   if (!res.ok) {
     const msg = await res.text();
@@ -192,12 +279,57 @@ export async function export_pdf(projectId) {
 }
 
 export async function get_images_by_measure(measureId) {
-  const res = await fetch(`${baseUrl}/api/v1/security/measures/${measureId}/images`);
-  
+  const res = await fetch(
+    `${baseUrl}/api/v1/security/measures/${measureId}/images`,
+    { credentials: "include" }
+  );
+
   if (!res.ok) {
     const msg = await res.text();
     throw new Error(`Erreur API: ${msg}`);
   }
   const data = await res.json();
   return data;
+}
+
+export async function get_staff() {
+  // Mocked data for staff members
+  return [
+    {
+      id: 1,
+      firstName: "Alice",
+      lastName: "Dupont",
+      email: "alice.dupont@strasevent.com",
+    },
+    {
+      id: 2,
+      firstName: "Bob",
+      lastName: "Martin",
+      email: "bob.martin@strasevent.com",
+    },
+    {
+      id: 3,
+      firstName: "Claire",
+      lastName: "Bernard",
+      email: "claire.bernard@strasevent.com",
+    },
+    {
+      id: 4,
+      firstName: "David",
+      lastName: "Leroy",
+      email: "david.leroy@strasevent.com",
+    },
+    {
+      id: 5,
+      firstName: "Eva",
+      lastName: "Moreau",
+      email: "eva.moreau@strasevent.com",
+    },
+    {
+      id: 6,
+      firstName: "Frank",
+      lastName: "Simon",
+      email: "frank.simon@strasevent.com",
+    },
+  ];
 }

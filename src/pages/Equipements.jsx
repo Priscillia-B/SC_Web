@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import NavBar from "../components/NavBar.jsx";
 import { get_equipements } from "../api.js";
 
 function Equipements() {
@@ -38,7 +37,10 @@ function Equipements() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-8">
         {equipements.map((equipement) => (
-          <div key={equipement.id} className="border p-4 rounded-xl shadow hover:shadow-lg transition" >
+          <div
+            key={equipement.id}
+            className="border p-4 rounded-xl shadow hover:shadow-lg transition"
+          >
             <h2 className="text-xl font-semibold">{equipement.name}</h2>
             <p className="text-gray-600 mt-2">{equipement.description}</p>
           </div>
