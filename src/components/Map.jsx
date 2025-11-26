@@ -8,7 +8,7 @@ import machine_icon from "../assets/snowplow-solid-full.svg";
 import slide from "../assets/ticket-simple-solid-full.svg";
 import vauban_barrier_icon from "../assets/xmarks-lines-solid-full.svg";
 import { baseUrl } from "../../apiUrl.js";
-import { showMeasurePopup } from "../utils/PopUpDetailsMeasure.js";
+import useMeasurePopup from "../hooks/useMeasurePopup.jsx";
 import { useEffect } from "react";
 
 function SetViewOnClick({ coords }) {
@@ -29,6 +29,8 @@ export default function Map({
   onMeasuresUpdated,
   setHoverMeasureId,
 }) {
+  const showMeasurePopup = useMeasurePopup(equipments, onMeasuresUpdated);
+
   //test pour le marker custom
   const getMeasureIcon = (measure) => {
     let iconUrl;
@@ -67,7 +69,7 @@ export default function Map({
             icon={getMeasureIcon(measure)}
             eventHandlers={{
               click: () => {
-                showMeasurePopup(measure.id, equipments, onMeasuresUpdated);
+                showMeasurePopup(measure.id);
               },
               mouseover: () => {
                 setHoverMeasureId(measure.id);
