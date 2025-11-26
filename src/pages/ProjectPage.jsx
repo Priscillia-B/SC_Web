@@ -25,6 +25,8 @@ export default function ProjectPage() {
   useEffect(() => {
     const loadData = async () => {
       try {
+        if (!selectedProjectId) return;
+
         const res = await get_projects_by_id(selectedProjectId);
         setMeasures(res.securityMeasures);
       } catch (error) {

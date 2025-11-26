@@ -1,8 +1,8 @@
-import { showMeasurePopup } from "../utils/PopUpDetailsMeasure.js";
 import { start, import_qrcode, stop } from "../api";
 import QrCode from "../components/QrCode";
 import Swal from "sweetalert2";
 import ButtonExport from "../components/ButtonExport.jsx";
+import useMeasurePopup from "../hooks/useMeasurePopup.jsx";
 
 export default function MeasureList({
   measures,
@@ -12,6 +12,8 @@ export default function MeasureList({
   hoverMeasureId,
   selectedProjectId,
 }) {
+  const showMeasurePopup = useMeasurePopup(equipments, onMeasuresUpdated);
+
   const handleQRCodeClick = async () => {
     console.log("QR Code button clicked!");
 
@@ -52,9 +54,9 @@ export default function MeasureList({
               className={`border p-4 rounded shadow cursor-pointer hover:bg-gray-100 ${
                 hoverMeasureId === measure.id ? "bg-blue-100" : ""
               }`}
-              onClick={() =>
-                showMeasurePopup(measure.id, equipments, onMeasuresUpdated)
-              }
+              onClick={() => {
+                showMeasurePopup(measure.id);
+              }}
               onMouseEnter={() => setCenterCoords([measure.posX, measure.posY])}
               onMouseLeave={() => setCenterCoords(null)}
             >
