@@ -1,8 +1,8 @@
 import { useContext } from "react";
 import { AuthContext } from "../utils/authContext.js";
-import LoginForm from "../components/LoginForm.jsx";
-import ChangePasswordForm from "../components/ChangePasswordForm.jsx";
-import Logout from "../components/Logout.jsx";
+import LoginForm from "../components/auth/LoginForm.jsx";
+import ChangePasswordForm from "../components/auth/ChangePasswordForm.jsx";
+import Logout from "../components/auth/Logout.jsx";
 
 export default function HomePage() {
   const authContext = useContext(AuthContext);
