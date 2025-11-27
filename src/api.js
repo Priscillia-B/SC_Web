@@ -292,44 +292,66 @@ export async function get_images_by_measure(measureId) {
   return data;
 }
 
-export async function get_staff() {
-  // Mocked data for staff members
-  return [
-    {
-      id: 1,
-      firstName: "Alice",
-      lastName: "Dupont",
-      email: "alice.dupont@strasevent.com",
+export async function get_people() {
+  const res = await fetch(`${baseUrl}/api/v1/people`, {
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(`Erreur API: ${msg}`);
+  }
+  const data = await res.json();
+  return data;
+}
+
+export async function create_people(personData) {
+  const res = await fetch(`${baseUrl}/api/v1/people`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
     },
-    {
-      id: 2,
-      firstName: "Bob",
-      lastName: "Martin",
-      email: "bob.martin@strasevent.com",
+    body: JSON.stringify(personData),
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(msg);
+  }
+
+  const newPerson = await res.json();
+  return newPerson;
+}
+
+export async function update_people(id, dataToUpdate) {
+  const res = await fetch(`${baseUrl}/api/v1/people/${id}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
     },
-    {
-      id: 3,
-      firstName: "Claire",
-      lastName: "Bernard",
-      email: "claire.bernard@strasevent.com",
-    },
-    {
-      id: 4,
-      firstName: "David",
-      lastName: "Leroy",
-      email: "david.leroy@strasevent.com",
-    },
-    {
-      id: 5,
-      firstName: "Eva",
-      lastName: "Moreau",
-      email: "eva.moreau@strasevent.com",
-    },
-    {
-      id: 6,
-      firstName: "Frank",
-      lastName: "Simon",
-      email: "frank.simon@strasevent.com",
-    },
-  ];
+    body: JSON.stringify(dataToUpdate),
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(msg);
+  }
+
+  const updatedData = await res.json();
+  return updatedData;
+}
+
+export async function delete_people(id) {
+  const res = await fetch(`${baseUrl}/api/v1/people/${id}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(msg);
+  }
+  return true;
 }

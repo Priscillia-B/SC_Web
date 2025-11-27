@@ -1,5 +1,5 @@
 import { useState } from "react";
-export default function StaffMember({
+export default function PeopleMember({
   member,
   handleUpdate,
   handleDelete,
@@ -10,16 +10,16 @@ export default function StaffMember({
 
   const handleSave = (e) => {
     e.preventDefault();
-    const firstName = e.target.firstName.value;
-    const lastName = e.target.lastName.value;
+    const firstname = e.target.firstname.value;
+    const lastname = e.target.lastname.value;
     const email = e.target.email.value;
 
     if (isNew) {
-      handleAdd({ firstName, lastName, email });
+      handleAdd({ firstname, lastname, email });
       setIsEditing(false);
       e.target.reset();
     } else {
-      handleUpdate({ ...member, firstName, lastName, email });
+      handleUpdate({ ...member, firstname, lastname, email });
       setIsEditing(false);
     }
   };
@@ -30,17 +30,17 @@ export default function StaffMember({
         <form className="flex flex-col" onSubmit={handleSave}>
           <input
             className="border p-2 mb-2 w-full"
-            id="firstName"
+            id="firstname"
             type="text"
-            defaultValue={member?.firstName}
+            defaultValue={member?.firstname}
             placeholder="Prénom"
             required
           />
           <input
             className="border p-2 mb-2 w-full"
-            id="lastName"
+            id="lastname"
             type="text"
-            defaultValue={member?.lastName}
+            defaultValue={member?.lastname}
             placeholder="Nom"
             required
           />
@@ -78,7 +78,7 @@ export default function StaffMember({
       ) : (
         <>
           <h2 className="text-2xl font-semibold">
-            {member.firstName} {member.lastName}
+            {member.firstname} {member.lastname}
           </h2>
           <p className="text-gray-600">{member.email}</p>
           <div className="flex gap-2">
