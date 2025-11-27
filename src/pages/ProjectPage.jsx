@@ -1,96 +1,129 @@
 import { useState, useEffect } from "react";
-import ProjectList from "../components/ProjectList";
-import Map from "../components/Map";
-import MeasureList from "../components/MeasureList";
-import "leaflet/dist/leaflet.css";
-import { get_projects_by_id, get_equipements } from "../api";
+import { get_projects, create_project } from "../api.js";
+import Swal from "sweetalert2";
+import { useNavigate } from "react-router";
 
 export default function ProjectPage() {
-  const [selectedProjectId, setSelectedProjectId] = useState(null);
-  const [hoverMeasureId, setHoverMeasureId] = useState(null);
-  const [refreshKey, setRefreshKey] = useState(false);
-  const [measures, setMeasures] = useState(null);
-  const [equipments, setEquipments] = useState(null);
-  const [centerCoords, setCenterCoords] = useState([48.5839, 7.7455]);
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  /**
-   * Triggers a cross-component state synchronization (refresh) after a successful API write.
-   * Increments a shared 'refreshKey' in the parent, forcing the Map
-   * to reload its data from the API to ensure UI consistency.
-   */
-  const handleMeasuresUpdated = () => {
-    setRefreshKey(!refreshKey);
+  const navigate = useNavigate();
+
+  const loadProjects = async () => {
+    try {
+      const data = await get_projects();
+      setProjects(data);
+    } catch (err) {
+      setError(err.message || "Erreur lors du chargement des projets");
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
-    const loadData = async () => {
-      try {
-        if (!selectedProjectId) return;
-
-        const res = await get_projects_by_id(selectedProjectId);
-        setMeasures(res.securityMeasures);
-      } catch (error) {
-        console.error("Erreur lors du chargement des mesures :", error);
-      }
-    };
-
-    loadData();
-  }, [selectedProjectId, refreshKey]);
-
-  // Get all possible equipments
-  useEffect(() => {
-    const loadProjects = async () => {
-      try {
-        const res = await get_equipements();
-        setEquipments(res);
-      } catch (error) {
-        console.error("Erreur chargement projets :", error);
-      }
-    };
     loadProjects();
   }, []);
 
+  const showCreateProjectPopup = async () => {
+    const { value: formValues } = await Swal.fire({
+      name: "Ajouter un nouveau projet",
+      title: "Créer un nouveau projet",
+      html: `
+            <div for="swal-input2" style="display:block; text-align:left; font-weight:bold;">
+              Titre :
+            </div>
+            <input 
+                id="swal-input-title" 
+                class="swal2-input" 
+                placeholder="Titre du projet"
+                style="margin-bottom: 20px;"
+                required>
+            <div for="swal-input2" style="display:block; text-align:left; font-weight:bold;">
+              Description:
+            </div>
+            <textarea 
+                id="swal-input-description" 
+                class="swal2-textarea" 
+                placeholder="Description du projet (optionnel)"></textarea>`,
+      focusConfirm: false,
+      showCancelButton: true,
+      confirmButtonText: "Créer le projet",
+      cancelButtonText: "Annuler",
+
+      preConfirm: () => {
+        const name = document.getElementById("swal-input-title").value.trim();
+        const description = document
+          .getElementById("swal-input-description")
+          .value.trim();
+
+        if (!name) {
+          Swal.showValidationMessage(
+            "Veuillez entrer un titre pour le projet."
+          );
+          return false;
+        }
+
+        return {
+          name: name,
+          description: description,
+        };
+      },
+    });
+
+    if (formValues) {
+      try {
+        await create_project(formValues);
+
+        Swal.fire({
+          name: "Projet créé!",
+          text: `"${formValues.name}" a été ajouté.`,
+          icon: "success",
+        });
+
+        loadProjects();
+      } catch (error) {
+        Swal.fire("Erreur", "Le projet n'a pas pu être sauvegardé.", "error");
+        console.error("Erreur création projet:", error);
+      }
+    }
+  };
+
+  const handleClickProject = (projectId) => {
+    navigate(`/projets/${projectId}`);
+  };
+
+  if (loading) {
+    return <p className="text-center mt-8">Chargement...</p>;
+  }
+
+  if (error) {
+    return <p className="text-center text-red-500 mt-8">{error}</p>;
+  }
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 h-full">
-      <div className="lg:col-span-2 h-full overflow-y-auto pr-2">
-        <ProjectList
-          selectedProjectId={selectedProjectId}
-          onProjectSelect={setSelectedProjectId}
-        />
-      </div>
-
-      <div className="lg:col-span-8 h-full bg-gray-100 rounded-lg overflow-hidden">
-        {selectedProjectId ? (
-          <Map
-            measures={measures}
-            centerCoords={centerCoords}
-            equipments={equipments}
-            onMeasuresUpdated={handleMeasuresUpdated}
-            setHoverMeasureId={setHoverMeasureId}
-          />
-        ) : (
-          <div className="flex items-center justify-center h-full text-gray-500">
-            Veuillez sélectionner un projet pour afficher la carte
+    <div className="h-full flex flex-col items-center bg-gray-100">
+      <h1 className="text-4xl text-center mt-8">Gestion des projets</h1>
+      <div className="flex flex-col w-full max-w-4xl p-8">
+        {projects.map((project, index) => (
+          <div
+            key={index}
+            className="mb-4 p-4 bg-white rounded shadow cursor-pointer hover:bg-gray-50 hover:shadow-md transition duration-200"
+            onClick={() => handleClickProject(project.id)}
+          >
+            <h2 className="text-2xl font-semibold">{project.name}</h2>
+            <p className="text-gray-600 mt-2">{project.description}</p>
           </div>
-        )}
+        ))}
       </div>
-
-      <div className="lg:col-span-2 h-full overflow-y-auto pl-2">
-        {selectedProjectId ? (
-          <MeasureList
-            measures={measures}
-            projectId={selectedProjectId}
-            onMeasuresUpdated={handleMeasuresUpdated}
-            setCenterCoords={setCenterCoords}
-            equipments={equipments}
-            hoverMeasureId={hoverMeasureId}
-            selectedProjectId={selectedProjectId}
-          />
-        ) : (
-          <div className="text-gray-500 text-center mt-20">
-            Veuillez sélectionner un projet pour afficher les mesures
-          </div>
-        )}
+      <div
+        className="border border-blue-500 bg-white p-4 m-4 rounded-lg shadow-md cursor-pointer 
+             hover:bg-blue-50 hover:shadow-lg transition duration-200"
+        onClick={() => showCreateProjectPopup()}
+      >
+        <p className="text-sm font-medium text-blue-600 text-center">
+          Ajouter un projet
+        </p>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import { useState, useContext } from "react";
-import { AuthContext } from "../utils/authContext.js";
+import { AuthContext } from "../../utils/authContext.js";
 
 export default function ChangePasswordForm() {
   const authContext = useContext(AuthContext);

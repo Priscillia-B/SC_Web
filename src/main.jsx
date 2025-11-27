@@ -8,6 +8,12 @@ import PeoplePage from "./pages/PeoplePage.jsx";
 import NavBar from "./components/NavBar";
 import { AuthProvider } from "./utils/authProvider.jsx";
 
+import ProjectDetails from "./pages/project_managing/ProjectDetails.jsx";
+import ProjectSettings from "./pages/project_managing/ProjectSettings.jsx";
+import ProjectMap from "./pages/project_managing/ProjectMap.jsx";
+import ProjectTeams from "./pages/project_managing/ProjectTeams.jsx";
+import ProjectExport from "./pages/project_managing/ProjectExport.jsx";
+
 createRoot(document.getElementById("root")).render(
   <AuthProvider>
     <HashRouter>
@@ -17,6 +23,12 @@ createRoot(document.getElementById("root")).render(
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/projets" element={<ProjectPage />} />
+            <Route path="/projets/:projectId" element={<ProjectDetails />}>
+              <Route index element={<ProjectMap />} />
+              <Route path="settings" element={<ProjectSettings />} />
+              <Route path="teams" element={<ProjectTeams />} />
+              <Route path="export" element={<ProjectExport />} />
+            </Route>
             <Route path="/equipements" element={<Equipements />} />
             <Route path="/people" element={<PeoplePage />} />
           </Routes>
