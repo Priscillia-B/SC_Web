@@ -49,8 +49,8 @@ export default function ProjectPage() {
   }, []);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 w-full h-full">
-      <div className="lg:col-span-9 h-full bg-gray-100 rounded-lg overflow-hidden">
+    <div className="flex w-full h-full">
+      <div className="flex-1 h-full bg-gray-100 rounded-lg overflow-hidden">
         <Map
           measures={measures}
           centerCoords={centerCoords}
@@ -60,7 +60,7 @@ export default function ProjectPage() {
         />
       </div>
 
-      <div className="lg:col-span-3 h-full overflow-y-auto p-2">
+      <div className="w-64 h-full overflow-y-auto p-2 border-l bg-white">
         <MeasureList
           measures={measures}
           projectId={projectId}
