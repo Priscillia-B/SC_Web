@@ -18,22 +18,12 @@ export default function ProjectDetails() {
   };
   return (
     <div className="h-full flex bg-gray-100">
-      <aside className="bg-white shadow-lg">
-        <div className="p-4">
+      <aside className="bg-white shadow-lg h-full">
+        <div className="p-2">
           <nav className="flex flex-col gap-2">
             <Link
-              to="settings"
-              className={`p-2 rounded transition ${
-                isActive("settings")
-                  ? "bg-blue-100 text-blue-600"
-                  : "hover:bg-gray-100"
-              }`}
-            >
-              <Settings />
-            </Link>
-            <Link
               to=""
-              className={`p-2 rounded transition ${
+              className={`p-1 rounded transition ${
                 isActive("") ? "bg-blue-100 text-blue-600" : "hover:bg-gray-100"
               }`}
             >
@@ -41,7 +31,7 @@ export default function ProjectDetails() {
             </Link>
             <Link
               to="teams"
-              className={`p-2 rounded transition ${
+              className={`p-1 rounded transition ${
                 isActive("teams")
                   ? "bg-blue-100 text-blue-600"
                   : "hover:bg-gray-100"
@@ -51,7 +41,7 @@ export default function ProjectDetails() {
             </Link>
             <Link
               to="export"
-              className={`p-2 rounded transition ${
+              className={`p-1 rounded transition ${
                 isActive("export")
                   ? "bg-blue-100 text-blue-600"
                   : "hover:bg-gray-100"
@@ -59,11 +49,21 @@ export default function ProjectDetails() {
             >
               <FileUp />
             </Link>
+            <Link
+              to="settings"
+              className={`p-1 rounded transition ${
+                isActive("settings")
+                  ? "bg-blue-100 text-blue-600"
+                  : "hover:bg-gray-100"
+              }`}
+            >
+              <Settings />
+            </Link>
           </nav>
         </div>
       </aside>
 
-      <main className="flex-1">
+      <main className="flex-1 max-h-full overflow-y-auto">
         <Outlet />
       </main>
     </div>
