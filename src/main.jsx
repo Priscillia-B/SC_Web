@@ -19,7 +19,7 @@ createRoot(document.getElementById("root")).render(
     <HashRouter>
       <div className="flex flex-col h-screen">
         <NavBar />
-        <div className="grow overflow-y-auto">
+        <div className="grow overflow-y-auto bg-gray-100">
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/projets" element={<ProjectPage />} />

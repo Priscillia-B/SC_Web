@@ -76,7 +76,16 @@ export default function PeoplePage() {
         try {
           await delete_people(memberId);
           setPeople(people.filter((member) => member.id !== memberId));
-          Swal.fire("Supprimé !", "Le personnel a été supprimé.", "success");
+          Swal.fire({
+            title: "Supprimé !",
+            text: "Le personnel a été supprimé.",
+            icon: "success",
+            toast: true,
+            position: "top-end",
+            timer: 2000,
+            timerProgressBar: true,
+            showConfirmButton: false,
+          });
         } catch (error) {
           Swal.fire(
             "Erreur",
