@@ -4,6 +4,7 @@ stages:
 
 build_job:
   stage: build
+  image: public.ecr.aws/docker/library/node:iron-trixie-slim
   script:
     - echo "Building the project..."
     - echo 'export const baseUrl = "";'
