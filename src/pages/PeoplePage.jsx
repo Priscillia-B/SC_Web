@@ -25,7 +25,7 @@ export default function PeoplePage() {
       }
     }
 
-    getPeople();
+    getPeople();  
   }, []);
 
   const handleAdd = async (newMember) => {
