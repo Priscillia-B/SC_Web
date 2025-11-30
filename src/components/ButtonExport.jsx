@@ -105,16 +105,14 @@ export default function ButtonExport({ projetId }) {
   };
 
   return (
-    <>
-      <button
-        onClick={() => handleClickDownload()}
-        className="border border-orange-500 bg-white p-4 m-2 rounded-lg shadow-md cursor-pointer 
+    <button
+      onClick={() => handleClickDownload()}
+      className="border border-orange-500 bg-white p-4 m-2 rounded-lg shadow-md cursor-pointer 
              hover:bg-blue-50 hover:shadow-lg transition duration-200"
-      >
-        <p className="text-sm font-medium text-orange-600 text-center">
-          Exporter les données
-        </p>
-      </button>
-    </>
+    >
+      <p className="text-sm font-medium text-orange-600 text-center">
+        Exporter les données
+      </p>
+    </button>
   );
 }

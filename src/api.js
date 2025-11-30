@@ -124,6 +124,38 @@ export async function create_project(data) {
   return newProject;
 }
 
+export async function update_project(id, data) {
+  const res = await fetch(`${baseUrl}/api/v1/projects/${id}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(msg);
+  }
+
+  const updatedProject = await res.json();
+  return updatedProject;
+}
+
+export async function delete_project(id) {
+  const res = await fetch(`${baseUrl}/api/v1/projects/${id}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(msg);
+  }
+  return true;
+}
+
 export async function get_measures() {
   const res = await fetch(`${baseUrl}/api/v1/security/measures`, {
     credentials: "include",
@@ -353,5 +385,29 @@ export async function delete_people(id) {
     const msg = await res.text();
     throw new Error(msg);
   }
+  return true;
+}
+
+export async function delete_team(id) {
+  const res = await fetch(`${baseUrl}/api/v1/teams/${id}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(msg);
+  }
+  return true;
+}
+
+export async function delete_all_teams(projectId) {
+  const project = await get_projects_by_id(projectId);
+  const teams = project.teams || [];
+
+  teams.forEach(async (team) => {
+    await delete_team(team.id);
+  });
+
   return true;
 }

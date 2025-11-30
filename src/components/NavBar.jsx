@@ -1,6 +1,9 @@
 import { NavLink } from "react-router";
+import { useContext } from "react";
+import { AuthContext } from "../utils/authContext.js";
 
 function NavBar() {
+  const authContext = useContext(AuthContext);
   return (
     <>
       <header className="bg-violet-500 p-4">
@@ -18,20 +21,20 @@ function NavBar() {
             Home
           </NavLink>
           <NavLink
-            to="/projets"
+            to={authContext.user ? "/projets" : "/"}
             end
             className="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-semibold transition"
           >
             Projets
           </NavLink>
           <NavLink
-            to="/equipements"
+            to={authContext.user ? "/equipements" : "/"}
             className="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-semibold transition"
           >
             Équipements
           </NavLink>
           <NavLink
-            to="/people"
+            to={authContext.user ? "/people" : "/"}
             className="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-semibold transition"
           >
             Personnels

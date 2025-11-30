@@ -8,15 +8,27 @@ import PeoplePage from "./pages/PeoplePage.jsx";
 import NavBar from "./components/NavBar";
 import { AuthProvider } from "./utils/authProvider.jsx";
 
+import ProjectDetails from "./pages/project_managing/ProjectDetails.jsx";
+import ProjectMap from "./pages/project_managing/ProjectMap.jsx";
+import ProjectTeams from "./pages/project_managing/ProjectTeams.jsx";
+import ProjectExport from "./pages/project_managing/ProjectExport.jsx";
+import ProjectSettings from "./pages/project_managing/ProjectSettings.jsx";
+
 createRoot(document.getElementById("root")).render(
   <AuthProvider>
     <HashRouter>
       <div className="flex flex-col h-screen">
         <NavBar />
-        <div className="grow overflow-y-auto">
+        <div className="grow overflow-y-auto bg-gray-100">
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/projets" element={<ProjectPage />} />
+            <Route path="/projets/:projectId" element={<ProjectDetails />}>
+              <Route index element={<ProjectMap />} />
+              <Route path="teams" element={<ProjectTeams />} />
+              <Route path="export" element={<ProjectExport />} />
+              <Route path="settings" element={<ProjectSettings />} />
+            </Route>
             <Route path="/equipements" element={<Equipements />} />
             <Route path="/people" element={<PeoplePage />} />
           </Routes>
