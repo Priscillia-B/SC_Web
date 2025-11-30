@@ -1,0 +1,354 @@
+import React, { useState, useRef } from "react";
+import L from "leaflet";
+import {
+  MapContainer,
+  Marker,
+  TileLayer,
+  Polygon,
+  Polyline,
+  Tooltip,
+} from "react-leaflet";
+import Swal from "sweetalert2";
+import { baseUrl } from "../../../apiUrl.js";
+import {
+  create_geometrie,
+  delete_geometrie,
+  create_measure,
+  delete_measure,
+  update_geometrie,
+} from "../../api.js";
+import { ICONS } from "../../utils/constant.js";
+import {
+  MapClickMeasureHandler,
+  SetViewOnClick,
+  GetPolygonStyle,
+} from "../../utils/mapTools.js";
+import MeasurePopUp from "../measures/MeasurePopUp.jsx";
+import question_icon from "../../assets/circle-question-regular-full.svg";
+import DrawingHandler from "./DrawingHandler.jsx";
+import ToolBox from "./ToolBox.jsx";
+import EditableGeometry from "./EditableGeometry.jsx";
+import { GeometryForm } from "./GeometryForm.jsx";
+import notify from "../../utils/notify.js";
+
+const MODES = {
+  MOUSE: "mouse",
+  MEASURE: "measure",
+  TRASH: "trash",
+  POLYGON: "polygon",
+  LINE: "line",
+  EDIT: "edit",
+};
+
+export default function Map({
+  project,
+  centerCoords,
+  equipments,
+  updateMap,
+  setHoverMeasureId,
+}) {
+  const [activeMode, setActiveMode] = useState(MODES.MOUSE);
+  const [drawingProps, setDrawingProps] = useState(null);
+  const drawingRef = useRef(null);
+  const [editingShape, setEditingShape] = useState(null);
+
+  const showMeasurePopup = MeasurePopUp(equipments, updateMap);
+  const geometries = project?.geometries || [];
+
+  /////// Gestion des actions ///////
+
+  const handleAddMeasure = async (lat, lng) => {
+    try {
+      await create_measure({ posX: lat, posY: lng, projectId: project.id });
+      updateMap();
+      notify("Mesure ajoutée !");
+    } catch {
+      Swal.fire("Erreur", "Échec de l'enregistrement.", "error");
+    }
+  };
+
+  const handleDeleteMeasure = async (id) => {
+    const result = await Swal.fire({
+      title: "Supprimer ?",
+      text: "Cette action est irréversible.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Valider",
+      cancelButtonText: "Annuler",
+    });
+
+    if (result.isConfirmed) {
+      try {
+        await delete_measure(id);
+        updateMap();
+        notify("Supprimé !");
+      } catch {
+        Swal.fire("Erreur", "Impossible de supprimer.", "error");
+      }
+    }
+  };
+
+  const handleAddGeometry = async (shapeData, options) => {
+    try {
+      const geometricData = {
+        coordinates: shapeData.coordinates,
+        style: {
+          fillColor: options.fillColor,
+          color: options.fillColor,
+          weight: 3,
+          opacity: 0.8,
+          fillOpacity: shapeData.shapeType === "polygon" ? 0.3 : 0,
+        },
+      };
+
+      await create_geometrie({
+        type: shapeData.shapeType,
+        comment: options.name,
+        projectId: project.id,
+        data: geometricData,
+      });
+
+      updateMap();
+      notify("Géométrie ajoutée !");
+      handleClearDrawing();
+    } catch {
+      Swal.fire("Erreur", "Échec de l'enregistrement.", "error");
+    }
+  };
+
+  const handleDeleteGeometry = async (id) => {
+    const result = await Swal.fire({
+      title: "Supprimer ?",
+      text: "Cette action est irréversible.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Valider",
+      cancelButtonText: "Annuler",
+    });
+
+    if (result.isConfirmed) {
+      try {
+        await delete_geometrie(id);
+        updateMap();
+        notify("Supprimé !");
+      } catch {
+        Swal.fire("Erreur", "Impossible de supprimer.", "error");
+      }
+    }
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editingShape) return;
+    const formValues = await GeometryForm({
+      title: "Modifier la zone",
+      defaultName: editingShape.comment,
+      defaultColor: editingShape.fillColor,
+    });
+
+    if (formValues) {
+      const geometricData = {
+        coordinates: editingShape.coordinates,
+        style: {
+          fillColor: formValues.fillColor,
+          color: formValues.fillColor,
+          weight: 3,
+          opacity: 0.8,
+          fillOpacity: editingShape.type === "polygon" ? 0.3 : 0,
+        },
+      };
+
+      const data = {
+        type: editingShape.type,
+        comment: formValues.name,
+        projectId: project.id,
+        data: geometricData,
+      };
+
+      try {
+        await update_geometrie(editingShape.id, data);
+        updateMap();
+        notify("Modifications enregistrées !");
+        setEditingShape(null);
+      } catch (e) {
+        console.error(e);
+        Swal.fire("Erreur", "Mise à jour échouée.", "error");
+      }
+    }
+  };
+
+  /////// Gestion de l'état de la carte ///////
+
+  // Nettoyage du dessin en cours
+  const handleClearDrawing = () => {
+    if (drawingRef.current?.handleCancelAndReset) {
+      drawingRef.current.handleCancelAndReset();
+    }
+  };
+
+  const handleStartEditing = (shape, geometricData) => {
+    setEditingShape({
+      id: shape.id,
+      type: shape.type,
+      comment: shape.comment || "",
+      fillColor: geometricData.style?.fillColor || "blue",
+      coordinates: geometricData.coordinates,
+    });
+    setActiveMode(MODES.EDIT);
+    handleClearDrawing();
+  };
+
+  const handleModeChange = (newMode) => {
+    if (activeMode !== MODES.MOUSE) {
+      handleClearDrawing();
+      setEditingShape(null);
+    }
+
+    setActiveMode(newMode);
+
+    if (newMode === MODES.POLYGON || newMode === MODES.LINE) {
+      setDrawingProps({ shapeType: newMode });
+    }
+  };
+
+  // Validation finale du dessin
+  const handleValidateDrawing = (finalOptions) => {
+    // Mode édition
+    if (activeMode === MODES.EDIT) {
+      handleSaveEdit();
+      return true;
+    }
+
+    // Mode création
+    if (!drawingRef.current) return false;
+    return finalOptions
+      ? drawingRef.current.handleSaveAndReset(finalOptions)
+      : drawingRef.current.getDrawnShapeData();
+  };
+
+  const getIcon = (measure) =>
+    new L.Icon({
+      iconUrl: (measure && ICONS[measure.equipment?.name]) || question_icon,
+      iconSize: [32, 32],
+      iconAnchor: [16, 32],
+      popupAnchor: [0, -32],
+    });
+
+  return (
+    <div className="relative h-full w-full">
+      <ToolBox
+        activeMode={activeMode}
+        onSetMode={handleModeChange}
+        onValidateDrawing={handleValidateDrawing}
+        onSaveGeometry={handleAddGeometry}
+        onClearDrawing={() => {
+          if (activeMode === MODES.EDIT) setEditingShape(null);
+          else handleClearDrawing();
+        }}
+      />
+
+      <MapContainer
+        center={[48.5839, 7.7455]}
+        zoom={14}
+        className="h-full w-full"
+      >
+        <SetViewOnClick coords={centerCoords} />
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          maxZoom={17}
+          minZoom={13}
+          url={`${baseUrl}/api/v1/map/{z}/{x}/{y}.png`}
+          //url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" // carte de base avec tous les commerces dessus (version en ligne)
+        />
+
+        <DrawingHandler
+          ref={drawingRef}
+          isDrawing={activeMode === MODES.POLYGON || activeMode === MODES.LINE}
+          drawingProps={drawingProps}
+          onSavePolygon={handleAddGeometry}
+          onStopDrawing={handleClearDrawing}
+        />
+
+        <MapClickMeasureHandler
+          isAddingMeasure={activeMode === MODES.MEASURE}
+          onMeasureClick={handleAddMeasure}
+        />
+
+        {/* Mesures */}
+        {project.securityMeasures?.map((m) => (
+          <Marker
+            key={m.id}
+            position={[m.posX, m.posY]}
+            icon={getIcon(m)}
+            eventHandlers={{
+              click: () => {
+                (activeMode === MODES.MOUSE || activeMode === MODES.EDIT) &&
+                  showMeasurePopup(m.id),
+                  activeMode === MODES.TRASH && handleDeleteMeasure(m.id);
+              },
+              mouseover: () => setHoverMeasureId(m.id),
+              mouseout: () => setHoverMeasureId(null),
+            }}
+          />
+        ))}
+
+        {/* Géométries */}
+        {geometries.map((shape) => {
+          // Forme en cours d'édition ?
+          if (activeMode === MODES.EDIT && editingShape?.id === shape.id) {
+            return (
+              <EditableGeometry
+                key={shape.id}
+                shape={shape}
+                tempCoordinates={editingShape.coordinates}
+                onUpdatePoints={(newCoords) =>
+                  setEditingShape((prev) => ({
+                    ...prev,
+                    coordinates: newCoords,
+                  }))
+                }
+              />
+            );
+          }
+
+          // Sinon affichage standard
+          const data = JSON.parse(shape.data);
+          if (!data?.coordinates) return null;
+
+          const ShapeComp = shape.type === "line" ? Polyline : Polygon;
+          // Leaflet attend [[lat,lng]] pour Polygon et [lat,lng] pour Polyline
+          const positions =
+            shape.type === "polygon" ? [data.coordinates] : data.coordinates;
+
+          return (
+            <ShapeComp
+              key={shape.id}
+              pathOptions={GetPolygonStyle(data)}
+              positions={positions}
+              eventHandlers={{
+                click: () => {
+                  if (activeMode === MODES.EDIT) {
+                    handleStartEditing(shape, data);
+                  }
+                  if (activeMode === MODES.TRASH) {
+                    handleDeleteGeometry(shape.id);
+                  }
+                },
+              }}
+            >
+              {shape.comment && (
+                <Tooltip
+                  direction="top"
+                  offset={[0, -5]}
+                  opacity={0.9}
+                  permanent={false}
+                >
+                  {shape.comment}
+                </Tooltip>
+              )}
+            </ShapeComp>
+          );
+        })}
+      </MapContainer>
+    </div>
+  );
+}

@@ -1,4 +1,4 @@
-import useMeasurePopup from "../hooks/useMeasurePopup.jsx";
+import MeasurePopUp from "./measures/MeasurePopUp.jsx";
 
 export default function MeasureList({
   measures,
@@ -7,7 +7,7 @@ export default function MeasureList({
   equipments,
   hoverMeasureId,
 }) {
-  const showMeasurePopup = useMeasurePopup(equipments, onMeasuresUpdated);
+  const showMeasurePopup = MeasurePopUp(equipments, onMeasuresUpdated);
   return (
     <div className="h-full space-y-4 overflow-y-scroll">
       {measures?.length > 0 ? (

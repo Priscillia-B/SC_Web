@@ -5,47 +5,12 @@ import {
   update_measures,
   get_measures_by_id,
   get_images_by_measure,
-} from "../api.js";
-import { baseUrl } from "../../apiUrl.js";
+} from "../../api.js";
+import ImageGallery from "./ImageGallery.jsx";
 
 const MySwal = withReactContent(Swal);
 
-const ImageGallery = ({ imageList }) => {
-  if (!imageList || imageList.length === 0) {
-    return (
-      <div className="mt-5 text-left">
-        <strong>
-          <h4>Photos :</h4>
-        </strong>
-        <p className="mb-5 text-gray-500">
-          Aucune photo n'est disponible pour cette mesure.
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="mt-5 text-left max-h-52 overflow-y-auto">
-      <strong>
-        <h4>Photos ({imageList.length}) :</h4>
-      </strong>
-      <div className="flex gap-2 overflow-x-auto pt-2 pb-2">
-        {imageList.map((img, index) => (
-          <img
-            key={index}
-            src={`${baseUrl}${img.url}`}
-            alt="Mesure Photo"
-            // Classes Tailwind: min-w-[100px], h-24 (96px), object-cover, rounded-md, cursor-pointer
-            className="min-w-[100px] h-24 object-cover rounded-md cursor-pointer"
-            onClick={() => window.open(`${baseUrl}${img.url}`, "_blank")}
-          />
-        ))}
-      </div>
-    </div>
-  );
-};
-
-export default function useMeasurePopup(
+export default function MeasurePopUp(
   equipments,
   onMeasuresUpdated,
   handleClosePopup
@@ -77,7 +42,7 @@ export default function useMeasurePopup(
         if (measureDetails.hasImages) {
           imageList = await get_images_by_measure(measureId);
         }
-      } catch (error) {
+      } catch {
         MySwal.fire(
           "Erreur",
           "Impossible de charger les détails complets de la mesure.",

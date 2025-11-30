@@ -1,0 +1,46 @@
+import { useMap } from "react-leaflet";
+import { useEffect } from "react";
+import { useMapEvents } from "react-leaflet";
+
+// Composant qui écoute les événements de clic sur la carte
+// et déclenche l'ajout d'une mesure si le mode est actif.
+export function MapClickMeasureHandler({ isAddingMeasure, onMeasureClick }) {
+  useMapEvents({
+    click: (e) => {
+      if (isAddingMeasure) {
+        e.originalEvent.stopPropagation();
+        onMeasureClick(e.latlng.lat, e.latlng.lng);
+      }
+    },
+  });
+  return null;
+}
+
+// Centre la vue de la carte sur de nouvelles coordonnées.
+export function SetViewOnClick({ coords }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!coords) return;
+    map.setView(coords, map.getZoom());
+  }, [coords?.[0], coords?.[1], map]);
+
+  return null;
+}
+
+// Détermine le style de tracé Leaflet pour une forme géométrique donnée.
+export function GetPolygonStyle(shape) {
+  const style = shape.style || shape.data?.style;
+
+  if (style) {
+    return {
+      color: style.color,
+      weight: style.weight,
+      opacity: style.opacity,
+      fillColor: style.fillColor,
+      fillOpacity: style.fillOpacity,
+      fill: shape.shapeType !== "line",
+    };
+  }
+  return { color: "lime", weight: 3, fillOpacity: 0.3 };
+}
