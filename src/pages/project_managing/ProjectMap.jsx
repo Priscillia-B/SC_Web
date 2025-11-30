@@ -1,15 +1,15 @@
 import { useState, useEffect } from "react";
-import Map from "../../components/Map";
+import Map from "../../components/map/Map";
 import MeasureList from "../../components/MeasureList";
 import "leaflet/dist/leaflet.css";
 import { get_projects_by_id, get_equipements } from "../../api";
 import { useParams } from "react-router";
 
-export default function ProjectPage() {
+export default function ProjectMap() {
   const { projectId } = useParams();
   const [hoverMeasureId, setHoverMeasureId] = useState(null);
   const [refreshKey, setRefreshKey] = useState(false);
-  const [measures, setMeasures] = useState(null);
+  const [project, setProject] = useState(null);
   const [equipments, setEquipments] = useState(null);
   const [centerCoords, setCenterCoords] = useState([48.5839, 7.7455]);
 
@@ -18,7 +18,7 @@ export default function ProjectPage() {
    * Increments a shared 'refreshKey' in the parent, forcing the Map
    * to reload its data from the API to ensure UI consistency.
    */
-  const handleMeasuresUpdated = () => {
+  const handleMapUpdated = () => {
     setRefreshKey(!refreshKey);
   };
 
@@ -26,7 +26,7 @@ export default function ProjectPage() {
     const loadData = async () => {
       try {
         const res = await get_projects_by_id(projectId);
-        setMeasures(res.securityMeasures);
+        setProject(res);
       } catch (error) {
         console.error("Erreur lors du chargement des mesures :", error);
       }
@@ -48,23 +48,31 @@ export default function ProjectPage() {
     loadProjects();
   }, []);
 
+  if (!project || !equipments) {
+    return (
+      <div className="flex w-full h-full items-center justify-center text-xl text-gray-500">
+        Chargement des données du projet...
+      </div>
+    );
+  }
+
   return (
     <div className="flex w-full h-full">
       <div className="flex-1 h-full bg-gray-100 rounded-lg overflow-hidden">
         <Map
-          measures={measures}
+          project={project}
           centerCoords={centerCoords}
           equipments={equipments}
-          onMeasuresUpdated={handleMeasuresUpdated}
+          updateMap={handleMapUpdated}
           setHoverMeasureId={setHoverMeasureId}
         />
       </div>
 
       <div className="w-64 h-full overflow-y-auto p-2 border-l bg-white">
         <MeasureList
-          measures={measures}
+          measures={project.securityMeasures}
           projectId={projectId}
-          onMeasuresUpdated={handleMeasuresUpdated}
+          onMeasuresUpdated={handleMapUpdated}
           setCenterCoords={setCenterCoords}
           equipments={equipments}
           hoverMeasureId={hoverMeasureId}

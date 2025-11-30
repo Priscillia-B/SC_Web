@@ -182,6 +182,25 @@ export async function get_measures_by_id(id) {
   return data;
 }
 
+export async function create_measure(data) {
+  const res = await fetch(`${baseUrl}/api/v1/security/measures`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(msg);
+  }
+
+  const newProject = await res.json();
+  return newProject;
+}
+
 export async function update_measures(id, dataToUpdate) {
   const url = `${baseUrl}/api/v1/security/measures/${id}`;
 
@@ -208,6 +227,19 @@ export async function update_measures(id, dataToUpdate) {
     console.error(`Erreur lors de la mise à jour de la mesure ${id}:`, error);
     throw error;
   }
+}
+
+export async function delete_measure(id) {
+  const res = await fetch(`${baseUrl}/api/v1/security/measures/${id}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(msg);
+  }
+  return true;
 }
 
 export async function start() {
@@ -388,6 +420,67 @@ export async function delete_people(id) {
   return true;
 }
 
+export async function create_geometrie(data) {
+  const res = await fetch(`${baseUrl}/api/v1/geometries`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(msg);
+  }
+
+  const newProject = await res.json();
+  return newProject;
+}
+
+export async function update_geometrie(id, dataToUpdate) {
+  const url = `${baseUrl}/api/v1/geometries/${id}`;
+  try {
+    const res = await fetch(url, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(dataToUpdate),
+      credentials: "include",
+    });
+
+    if (!res.ok) {
+      const errorText = await res.text();
+      throw new Error(
+        `Erreur API (${res.status} ${res.statusText}): ${errorText}`
+      );
+    }
+
+    const updatedData = await res.json();
+    return updatedData;
+  } catch (error) {
+    console.error(
+      `Erreur lors de la mise à jour de la géométrie ${id}:`,
+      error
+    );
+    throw error;
+  }
+}
+
+export async function delete_geometrie(id) {
+  const res = await fetch(`${baseUrl}/api/v1/geometries/${id}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(msg);
+  }
+}
+
 export async function delete_team(id) {
   const res = await fetch(`${baseUrl}/api/v1/teams/${id}`, {
     method: "DELETE",
@@ -411,7 +504,6 @@ export async function delete_all_teams(projectId) {
 
   return true;
 }
-
 
 // Ajouter un membre à une équipe
 export async function add_member_to_team(teamId, personId) {
@@ -491,7 +583,7 @@ export async function update_team(id, dataToUpdate) {
   return updatedData;
 }
 
-export async function  get_teams_by_id(id){
+export async function get_teams_by_id(id) {
   const res = await fetch(`${baseUrl}/api/v1/teams/${id}`, {
     credentials: "include",
   });
@@ -503,4 +595,3 @@ export async function  get_teams_by_id(id){
   const data = await res.json();
   return data;
 }
-
