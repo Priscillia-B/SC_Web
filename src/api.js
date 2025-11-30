@@ -411,3 +411,96 @@ export async function delete_all_teams(projectId) {
 
   return true;
 }
+
+
+// Ajouter un membre à une équipe
+export async function add_member_to_team(teamId, personId) {
+  const res = await fetch(`${baseUrl}/api/v1/teams/${teamId}/add-member`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ personId }),
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(`Erreur API: ${msg}`);
+  }
+
+  const updatedTeam = await res.json();
+  return updatedTeam;
+}
+
+// Supprimer un membre d'une équipe
+export async function remove_member_from_team(teamId, personId) {
+  const res = await fetch(`${baseUrl}/api/v1/teams/${teamId}/remove-member`, {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ personId }),
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(`Erreur API: ${msg}`);
+  }
+
+  const updatedTeam = await res.json();
+  return updatedTeam;
+}
+
+export async function create_team(teamData) {
+  const res = await fetch(`${baseUrl}/api/v1/teams`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(teamData),
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(msg);
+  }
+
+  const newTeam = await res.json();
+  return newTeam;
+}
+
+export async function update_team(id, dataToUpdate) {
+  const res = await fetch(`${baseUrl}/api/v1/teams/${id}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(dataToUpdate),
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(msg);
+  }
+
+  const updatedData = await res.json();
+  return updatedData;
+}
+
+export async function  get_teams_by_id(id){
+  const res = await fetch(`${baseUrl}/api/v1/teams/${id}`, {
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(`Erreur API: ${msg}`);
+  }
+  const data = await res.json();
+  return data;
+}
+
