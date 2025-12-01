@@ -19,27 +19,34 @@ export default function CreateTeamForm({ onUpdate }) {
   }, [teamNumber, teamName, onUpdate]);
 
   return (
-    <div className="space-y-4 p-4">
+    <div className="flex flex-col gap-5 p-2 text-left">
+      {/* Champ Numéro d'équipe */}
       <div>
-        <label className="block text-left font-bold">Numéro d'équipe</label>
+        <label className="block font-semibold text-gray-700 mb-1">
+          Numéro d'équipe <span className="text-red-500">*</span>
+        </label>
         <input
           type="number"
           min="1"
           value={teamNumber}
           onChange={(e) => setTeamNumber(e.target.value)}
-          placeholder="Numéro d'équipe (ex: 1)"
-          className="swal2-input block border border-gray-300 rounded-md"
+          placeholder="Ex: 1"
+          className="swal2-input w-full! m-0! focus:ring-2 focus:ring-blue-500/50"
           autoFocus
         />
-      </div>
+      </div>  
+
+      {/* Champ Nom de l'équipe */}
       <div>
-        <label className="block text-left font-bold">Nom de l'équipe</label>
+        <label className="block font-semibold text-gray-700 mb-1">
+          Nom de l'équipe <span className="text-red-500">*</span>
+        </label>
         <input
           type="text"
           value={teamName}
           onChange={(e) => setTeamName(e.target.value)}
-          placeholder="Nom de l'équipe"
-          className="swal2-input block border border-gray-300 rounded-md"
+          placeholder="Ex: L'équipe de strasbourg-nord"
+          className="swal2-input w-full! m-0! focus:ring-2 focus:ring-blue-500/50"
         />
       </div>
     </div>

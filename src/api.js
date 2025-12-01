@@ -243,7 +243,7 @@ export async function delete_measure(id) {
 }
 
 export async function start() {
-  const res = await fetch(`${baseUrl}/api/v1/importer/start`, {
+  const res = await fetch(`${baseUrl}/api/v1/mobile/start`, {
     credentials: "include",
   });
 
@@ -264,7 +264,7 @@ export async function start() {
 }
 
 export async function stop() {
-  const res = await fetch(`${baseUrl}/api/v1/importer/stop`, {
+  const res = await fetch(`${baseUrl}/api/v1/mobile/stop`, {
     credentials: "include",
   });
 
@@ -285,7 +285,7 @@ export async function stop() {
 }
 
 export async function import_qrcode(projectId) {
-  const res = await fetch(`${baseUrl}/api/v1/importer/qrcode/${projectId}`, {
+  const res = await fetch(`${baseUrl}/api/v1/mobile/qrcode/${projectId}`, {
     credentials: "include",
   });
 
@@ -322,8 +322,15 @@ export async function export_excel(projectId) {
 }
 
 export async function export_pdf(projectId) {
+  const params = new URLSearchParams({
+    includeTeams: "true",
+    includeMeasures: "true",
+    includeMap: "true"
+  });
+  // pour le moment on met tout à true puisqu'on gère pas encore côté front les options d'export
+  const url = `${baseUrl}/api/v1/projects/${projectId}/export/pdf?${params.toString()}`;
   const res = await fetch(
-    `${baseUrl}/api/v1/projects/${projectId}/export/pdf`,
+    url,
     {
       headers: {
         Accept: "application/pdf",
