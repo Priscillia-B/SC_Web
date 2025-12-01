@@ -12,12 +12,12 @@ import {
   create_team,
   delete_team,
 } from "../../api.js";
+import { errorPopUp, notify } from "../../utils/notify.js";
 
 const MySwal = withReactContent(Swal);
 
-
 export default function ProjectTeams() {
-  const { projectId } = useParams(); 
+  const { projectId } = useParams();
 
   const [teams, setTeams] = useState([]);
   const [availablePeople, setAvailablePeople] = useState([]);
@@ -44,7 +44,7 @@ export default function ProjectTeams() {
     } finally {
       setLoading(false);
     }
-  }, [projectId]); 
+  }, [projectId]);
 
   useEffect(() => {
     fetchTeamsAndPeople();
@@ -57,9 +57,8 @@ export default function ProjectTeams() {
   }, []);
 
   const handleCreateTeam = async (name, number) => {
-
     if (!projectId) {
-      Swal.fire("Erreur", "ID du projet manquant", "error");
+      errorPopUp("ID du projet manquant");
       return;
     }
 
@@ -81,22 +80,9 @@ export default function ProjectTeams() {
         },
       ]);
 
-      Swal.fire({
-        timer: 2000,
-        timerProgressBar: true,
-        title: "Équipe créée !",
-        text: `L'équipe ${name} (N°${number}) a été créée.`,
-        icon: "success",
-        showConfirmButton: false,
-        toast: true,
-        position: "top-end",
-      });
-    } catch (error) {
-      Swal.fire(
-        "Erreur",
-        error.message || "Erreur lors de la création de l'équipe",
-        "error"
-      );
+      notify(`L'équipe ${name} (N°${number}) a été créée !`);
+    } catch {
+      errorPopUp("Erreur lors de la création de l'équipe");
     }
   };
 
@@ -136,7 +122,7 @@ export default function ProjectTeams() {
           MySwal.showValidationMessage(
             `Le numéro d'équipe #${newTeamNumber} est déjà utilisé. Veuillez en choisir un autre.`
           );
-          return false; 
+          return false;
         }
 
         return formData;
@@ -164,30 +150,20 @@ export default function ProjectTeams() {
           await delete_team(teamId);
           setTeams((prev) => prev.filter((team) => team.id !== teamId));
 
-          Swal.fire({
-            timer: 2000,
-            timerProgressBar: true,
-            title: "Supprimée !",
-            text: "L'équipe a été supprimée avec succès.",
-            icon: "success",
-            showConfirmButton: false,
-            toast: true,
-            position: "top-end",
-          });
-        } catch (error) {
-          Swal.fire(
-            "Erreur",
-            error.message || "Impossible de supprimer l'équipe.",
-            "error"
-          );
+          notify("Equipe supprimée !");
+        } catch {
+          errorPopUp("Impossible de supprimer l'équipe.");
         }
       }
     });
   };
 
-
   if (!projectId) {
-     return <p className="text-center text-red-500 p-10">Erreur : Aucun ID de projet trouvé dans l'URL.</p>;
+    return (
+      <p className="text-center text-red-500 p-10">
+        Erreur : Aucun ID de projet trouvé dans l'URL.
+      </p>
+    );
   }
 
   if (loading) {
@@ -227,7 +203,7 @@ export default function ProjectTeams() {
 
         <div className="flex flex-col gap-6">
           {teams.length === 0 ? (
-            <div className="text-center p-10 bg-white rounded-lg shadow-md border border-gray-200"> 
+            <div className="text-center p-10 bg-white rounded-lg shadow-md border border-gray-200">
               <p className="text-gray-500 text-lg">
                 Aucune équipe trouvée pour ce projet.
               </p>

@@ -7,6 +7,7 @@ import {
 } from "../api.js";
 import PeopleMember from "../components/PeopleMember.jsx";
 import Swal from "sweetalert2";
+import { errorPopUp, notify } from "../utils/notify.js";
 
 export default function PeoplePage() {
   const [people, setPeople] = useState([]);
@@ -25,19 +26,15 @@ export default function PeoplePage() {
       }
     }
 
-    getPeople();  
+    getPeople();
   }, []);
 
   const handleAdd = async (newMember) => {
     try {
       const createdMember = await create_people(newMember);
       setPeople([...people, createdMember]);
-    } catch (error) {
-      Swal.fire(
-        "Erreur",
-        error.message || "Erreur lors de l'ajout du personnel",
-        "error"
-      );
+    } catch {
+      errorPopUp("Erreur lors de l'ajout du personnel");
     }
   };
 
@@ -52,12 +49,8 @@ export default function PeoplePage() {
           member.id === updatedMember.id ? updatedPerson : member
         )
       );
-    } catch (error) {
-      Swal.fire(
-        "Erreur",
-        error.message || "Erreur lors de la mise à jour du personnel",
-        "error"
-      );
+    } catch {
+      errorPopUp("Erreur lors de la mise à jour du personnel");
     }
   };
 
@@ -76,22 +69,9 @@ export default function PeoplePage() {
         try {
           await delete_people(memberId);
           setPeople(people.filter((member) => member.id !== memberId));
-          Swal.fire({
-            title: "Supprimé !",
-            text: "Le personnel a été supprimé.",
-            icon: "success",
-            toast: true,
-            position: "top-end",
-            timer: 2000,
-            timerProgressBar: true,
-            showConfirmButton: false,
-          });
-        } catch (error) {
-          Swal.fire(
-            "Erreur",
-            error.message || "Erreur lors de la suppression du personnel",
-            "error"
-          );
+          notify("Personnel supprimé !");
+        } catch {
+          errorPopUp("Erreur lors de la suppression du personnel");
         }
       }
     });

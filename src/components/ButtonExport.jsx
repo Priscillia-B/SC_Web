@@ -1,5 +1,6 @@
 import Swal from "sweetalert2";
 import { export_excel, export_pdf } from "../api";
+import { errorPopUp } from "../utils/notify";
 
 async function handleClickDownloadExcel(blob, filename = "export.xlsx") {
   const url = window.URL.createObjectURL(blob);
@@ -93,12 +94,10 @@ export default function ButtonExport({ projetId }) {
         console.error("Erreur lors de l'exportation:", error);
       } finally {
         if (!success) {
-          Swal.fire({
-            icon: "error",
-            title: "Échec de l'exportation",
-            text: "Une erreur est survenue lors de la communication avec le serveur.",
-            allowOutsideClick: true,
-          });
+          errorPopUp(
+            "Une erreur est survenue lors de la communication avec le serveur.",
+            "Échec de l'exportation"
+          );
         }
       }
     }

@@ -29,7 +29,7 @@ import DrawingHandler from "./DrawingHandler.jsx";
 import ToolBox from "./ToolBox.jsx";
 import EditableGeometry from "./EditableGeometry.jsx";
 import { GeometryForm } from "./GeometryForm.jsx";
-import notify from "../../utils/notify.js";
+import { errorPopUp, notify } from "../../utils/notify.js";
 
 const MODES = {
   MOUSE: "mouse",
@@ -63,7 +63,7 @@ export default function Map({
       updateMap();
       notify("Mesure ajoutée !");
     } catch {
-      Swal.fire("Erreur", "Échec de l'enregistrement.", "error");
+      errorPopUp("Échec de l'enregistrement.");
     }
   };
 
@@ -81,9 +81,9 @@ export default function Map({
       try {
         await delete_measure(id);
         updateMap();
-        notify("Supprimé !");
+        notify("Mesure supprimée !");
       } catch {
-        Swal.fire("Erreur", "Impossible de supprimer.", "error");
+        errorPopUp("Impossible de supprimer.");
       }
     }
   };
@@ -112,7 +112,7 @@ export default function Map({
       notify("Géométrie ajoutée !");
       handleClearDrawing();
     } catch {
-      Swal.fire("Erreur", "Échec de l'enregistrement.", "error");
+      errorPopUp("Échec de l'enregistrement.");
     }
   };
 
@@ -130,9 +130,9 @@ export default function Map({
       try {
         await delete_geometrie(id);
         updateMap();
-        notify("Supprimé !");
+        notify("Géométrie supprimée !");
       } catch {
-        Swal.fire("Erreur", "Impossible de supprimer.", "error");
+        errorPopUp("Impossible de supprimer.");
       }
     }
   };
@@ -167,11 +167,11 @@ export default function Map({
       try {
         await update_geometrie(editingShape.id, data);
         updateMap();
-        notify("Modifications enregistrées !");
+        notify("Géométrie modifiée !");
         setEditingShape(null);
       } catch (e) {
         console.error(e);
-        Swal.fire("Erreur", "Mise à jour échouée.", "error");
+        errorPopUp("Mise à jour échouée.");
       }
     }
   };

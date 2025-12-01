@@ -1,5 +1,6 @@
 import Swal from "sweetalert2";
 import QRCode from "qrcode";
+import { errorPopUp } from "../utils/notify";
 
 export default async function QrCode(datajson) {
   try {
@@ -18,10 +19,6 @@ export default async function QrCode(datajson) {
   } catch (err) {
     console.error("Erreur QR:", err);
 
-    return Swal.fire({
-      icon: "error",
-      title: "Erreur",
-      text: "L'import tourne déjà.",
-    });
+    return errorPopUp("L'import tourne déjà.");
   }
 }
