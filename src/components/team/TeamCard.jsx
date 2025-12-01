@@ -5,9 +5,9 @@ import {
   add_member_to_team,
   remove_member_from_team,
 } from "../../api.js";
-
 import TeamHeader from "./TeamHeader.jsx";
 import TeamMemberList from "./TeamMemberList.jsx";
+import { errorPopUp, notify } from "../../utils/notify.js";
 
 export default function TeamCard({
   team,
@@ -28,7 +28,10 @@ export default function TeamCard({
         const fetchedMembers = details.members || [];
         setMembers(fetchedMembers);
         // On met à jour le parent pour que les données soient synchro
-        handleUpdateTeamMembers(team.id, { ...details, members: fetchedMembers });
+        handleUpdateTeamMembers(team.id, {
+          ...details,
+          members: fetchedMembers,
+        });
       })
       .catch(() => setMembers([]))
       .finally(() => setLoadingMembers(false));
@@ -39,21 +42,14 @@ export default function TeamCard({
     try {
       const newMember = availablePeople.find((p) => p.id === personId);
       await add_member_to_team(team.id, personId);
-      
+
       const updatedMembers = [...members, newMember];
       setMembers(updatedMembers);
       handleUpdateTeamMembers(team.id, { ...team, members: updatedMembers });
 
-      Swal.fire({
-        icon: "success",
-        title: `${newMember.firstname} a été ajouté !`,
-        toast: true,
-        position: "top-end",
-        showConfirmButton: false,
-        timer: 2000,
-      });
-    } catch (error) {
-      Swal.fire("Erreur", error.message, "error");
+      notify(`${newMember.firstname} a été ajouté !`);
+    } catch {
+      errorPopUp("Impossible d'ajouter un membre.");
     }
   };
 
@@ -72,18 +68,14 @@ export default function TeamCard({
           await remove_member_from_team(team.id, personId);
           const updatedMembers = members.filter((m) => m.id !== personId);
           setMembers(updatedMembers);
-          handleUpdateTeamMembers(team.id, { ...team, members: updatedMembers });
-          
-          Swal.fire({
-            icon: "success",
-            title: `${personName} a été retiré !`,
-            toast: true,
-            position: "top-end",
-            showConfirmButton: false,
-            timer: 2000,
+          handleUpdateTeamMembers(team.id, {
+            ...team,
+            members: updatedMembers,
           });
-        } catch (e) {
-          Swal.fire("Erreur", "Impossible de retirer le membre", "error");
+
+          notify(`${personName} a été retiré !`);
+        } catch {
+          errorPopUp("Impossible de retirer le membre");
         }
       }
     });

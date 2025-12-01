@@ -8,6 +8,7 @@ import {
 } from "../../api";
 import Swal from "sweetalert2";
 import { Trash2, Save } from "lucide-react";
+import { errorPopUp, notify } from "../../utils/notify";
 
 export default function ProjectSettings() {
   const { projectId } = useParams();
@@ -22,7 +23,7 @@ export default function ProjectSettings() {
         setProject(data);
       } catch (error) {
         console.error("Error loading project:", error);
-        Swal.fire("Erreur", "Impossible de charger le projet", "error");
+        errorPopUp("Impossible de charger le projet");
       } finally {
         setLoading(false);
       }
@@ -53,19 +54,10 @@ export default function ProjectSettings() {
         endsAt: new Date(endsAt).toISOString(),
         description,
       });
-      Swal.fire({
-        title: "Succès",
-        text: "Le projet a été mis à jour.",
-        icon: "success",
-        toast: true,
-        position: "top-end",
-        timer: 2000,
-        timerProgressBar: true,
-        showConfirmButton: false,
-      });
+      notify("Projet mis à jour !");
     } catch (error) {
       console.error("Error updating project:", error);
-      Swal.fire("Erreur", "Impossible de mettre à jour le projet", "error");
+      errorPopUp("Impossible de mettre à jour le projet");
     }
   };
 
@@ -84,20 +76,11 @@ export default function ProjectSettings() {
     if (result.isConfirmed) {
       try {
         await delete_project(projectId);
-        Swal.fire({
-          title: "Supprimé !",
-          text: "Le projet a été supprimé.",
-          icon: "success",
-          toast: true,
-          position: "top-end",
-          timer: 2000,
-          timerProgressBar: true,
-          showConfirmButton: false,
-        });
+        notify("Projet supprimé !");
         navigate("/projets");
       } catch (error) {
         console.error("Error deleting project:", error);
-        Swal.fire("Erreur", "Impossible de supprimer le projet", "error");
+        errorPopUp("Impossible de supprimer le projet");
       }
     }
   };
@@ -116,19 +99,10 @@ export default function ProjectSettings() {
     if (result.isConfirmed) {
       try {
         await delete_all_teams(projectId);
-        Swal.fire({
-          title: "Supprimé !",
-          text: "Toutes les équipes ont été supprimées.",
-          icon: "success",
-          toast: true,
-          position: "top-end",
-          timer: 2000,
-          timerProgressBar: true,
-          showConfirmButton: false,
-        });
+        notify("Toutes les équipes ont été supprimées !");
       } catch (error) {
         console.error("Error deleting all teams:", error);
-        Swal.fire("Erreur", "Impossible de supprimer les équipes", "error");
+        errorPopUp("Impossible de supprimer les équipes");
       }
     }
   };

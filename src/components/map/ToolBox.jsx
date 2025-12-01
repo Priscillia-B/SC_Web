@@ -1,5 +1,4 @@
 import React from "react";
-import Swal from "sweetalert2";
 import {
   Check,
   X,
@@ -11,6 +10,7 @@ import {
   Pencil,
 } from "lucide-react";
 import { GeometryForm } from "./GeometryForm.jsx";
+import { errorPopUp } from "../../utils/notify.js";
 
 const MODE_LABELS = {
   measure: "Ajout de mesure",
@@ -45,9 +45,9 @@ export default function ToolBox({
     const shapeData = onValidateDrawing(null);
 
     if (!shapeData?.isValid) {
-      Swal.fire(
-        "Attention",
+      errorPopUp(
         `Il faut au moins ${shapeData.minPoints} points.`,
+        "Attention",
         "warning"
       );
       return;

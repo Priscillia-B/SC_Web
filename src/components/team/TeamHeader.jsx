@@ -1,60 +1,45 @@
 import { Trash2 } from "lucide-react";
-import Swal from "sweetalert2";
 import { update_team } from "../../api.js";
 import EditableField from "./EditableField.jsx";
+import { errorPopUp, notify } from "../../utils/notify.js";
 
 export default function TeamHeader({ team, allTeams, onUpdate, onDelete }) {
-  
   const handleSaveNumber = async (newNumber) => {
     const numberVal = parseInt(newNumber, 10);
     if (isNaN(numberVal) || numberVal <= 0) {
-      Swal.fire("Erreur", "Le numéro doit être positif.", "error");
+      errorPopUp("Le numéro doit être positif.");
       return false;
     }
-    
+
     // Vérif doublon
     if (allTeams.some((t) => t.id !== team.id && t.number === numberVal)) {
-      Swal.fire("Erreur", `Le numéro #${numberVal} est déjà pris.`, "error");
+      errorPopUp(`Le numéro #${numberVal} est déjà pris.`);
       return false;
     }
 
     try {
       await update_team(team.id, { number: numberVal });
       onUpdate({ ...team, number: numberVal });
-      Swal.fire({
-        icon: "success",
-        title: "Numéro mis à jour",
-        toast: true,
-        position: "top-end",
-        showConfirmButton: false,
-        timer: 2000,
-      });
+      notify("Numéro mis à jour !");
       return true;
-    } catch (err) {
-      Swal.fire("Erreur", err.message, "error");
+    } catch {
+      errorPopUp(`Erreur lors de la mise à jour du numéro d'équipe.`);
       return false;
     }
   };
 
   const handleSaveName = async (newName) => {
     if (!newName.trim()) {
-      Swal.fire("Erreur", "Le nom ne peut pas être vide.", "error");
+      errorPopUp("Le nom ne peut pas être vide.");
       return false;
     }
     try {
       await update_team(team.id, { teamName: newName });
       onUpdate({ ...team, name: newName });
-       Swal.fire({
-        icon: "success",
-        title: "Nom mis à jour",
-        toast: true,
-        position: "top-end",
-        showConfirmButton: false,
-        timer: 2000,
-      });
+      notify("Nom mis à jour !");
       return true;
-    } catch (err) {
-      Swal.fire("Erreur", err.message, "error");
+    } catch {
+      errorPopUp(`Erreur lors de la mise à jour du nom d'équipe.`);
       return false;
     }
   };
@@ -69,15 +54,11 @@ export default function TeamHeader({ team, allTeams, onUpdate, onDelete }) {
           type="number"
           label="#"
         />
-        
+
         <span className="text-2xl font-light text-gray-300">|</span>
-        
+
         {/* Édition Nom */}
-        <EditableField
-          value={team.name}
-          onSave={handleSaveName}
-          type="text"
-        />
+        <EditableField value={team.name} onSave={handleSaveName} type="text" />
       </div>
 
       <button

@@ -4,7 +4,7 @@ import Swal from "sweetalert2";
 import { useNavigate } from "react-router";
 import withReactContent from "sweetalert2-react-content";
 import CreateProjectForm from "../components/CreateProjectForm.jsx";
-import  notify  from "../utils/notify.js";
+import { errorPopUp, notify } from "../utils/notify.js";
 
 export default function ProjectPage() {
   const [projects, setProjects] = useState([]);
@@ -83,8 +83,8 @@ export default function ProjectPage() {
 
           notify(`"${projectData.name}" a été ajouté.`);
           loadProjects();
-        } catch (error) {
-          Swal.fire("Erreur", "Le projet n'a pas pu être sauvegardé.", "error");
+        } catch {
+          errorPopUp("Le projet n'a pas pu être sauvegardé.");
           console.error("Erreur création projet:", error);
         }
       }

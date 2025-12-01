@@ -1,6 +1,6 @@
 import { start, import_qrcode, stop } from "../api";
 import QrCode from "../components/QrCode";
-import Swal from "sweetalert2";
+import { errorPopUp } from "../utils/notify";
 
 export default function ButtonImport({ projectId }) {
   const handleQRCodeClick = async () => {
@@ -25,11 +25,7 @@ export default function ButtonImport({ projectId }) {
       }
     } catch (err) {
       console.error("Error while processing QR Code:", err);
-      Swal.fire({
-        icon: "error",
-        title: "Erreur",
-        text: err.message || "Unable to generate the QR Code.",
-      });
+      errorPopUp("Erreur lors de la génération du QR Code");
     }
   };
   return (

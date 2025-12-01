@@ -7,6 +7,7 @@ import {
   get_images_by_measure,
 } from "../../api.js";
 import ImageGallery from "./ImageGallery.jsx";
+import { errorPopUp } from "../../utils/notify.js";
 
 const MySwal = withReactContent(Swal);
 
@@ -18,10 +19,8 @@ export default function MeasurePopUp(
   const showPopup = useCallback(
     async (measureId) => {
       if (!equipments || equipments.length === 0) {
-        return MySwal.fire(
-          "Erreur",
-          "La liste des équipements n'est pas chargée ou est vide.",
-          "error"
+        return errorPopUp(
+          "La liste des équipements n'est pas chargée ou est vide."
         );
       }
 
@@ -43,11 +42,7 @@ export default function MeasurePopUp(
           imageList = await get_images_by_measure(measureId);
         }
       } catch {
-        MySwal.fire(
-          "Erreur",
-          "Impossible de charger les détails complets de la mesure.",
-          "error"
-        );
+        errorPopUp("Impossible de charger les détails complets de la mesure.");
 
         if (handleClosePopup) handleClosePopup();
         return;
@@ -169,11 +164,7 @@ export default function MeasurePopUp(
           onMeasuresUpdated();
           if (handleClosePopup) handleClosePopup();
         } catch (error) {
-          MySwal.fire(
-            "Erreur API",
-            "La modification n'a pas pu être sauvegardée sur le serveur.",
-            "error"
-          );
+          errorPopUp("La modification n'a pas pu être sauvegardée.");
           console.error("Erreur lors de la mise à jour de la mesure:", error);
           if (handleClosePopup) handleClosePopup();
         }

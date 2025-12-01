@@ -1,7 +1,7 @@
 import React from "react";
 import { Marker, Polygon, Polyline } from "react-leaflet";
 import L from "leaflet";
-import Swal from "sweetalert2";
+import { errorPopUp } from "../../utils/notify";
 
 // Points existants
 const handleIcon = new L.DivIcon({
@@ -38,17 +38,17 @@ export default function EditableGeometry({
   // Suppression d'un point
   const handleDeletePoint = (index) => {
     if (isPolygon && points.length <= 3) {
-      Swal.fire(
-        "Impossible",
+      errorPopUp(
         "Un polygone doit avoir au moins 3 points.",
+        "Impossible",
         "warning"
       );
       return;
     }
     if (!isPolygon && points.length <= 2) {
-      Swal.fire(
-        "Impossible",
+      errorPopUp(
         "Une ligne doit avoir au moins 2 points.",
+        "Impossible",
         "warning"
       );
       return;
