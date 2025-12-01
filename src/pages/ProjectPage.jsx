@@ -2,11 +2,15 @@ import { useState, useEffect } from "react";
 import { get_projects, create_project } from "../api.js";
 import Swal from "sweetalert2";
 import { useNavigate } from "react-router";
+import withReactContent from "sweetalert2-react-content";
+import CreateProjectForm from "../components/CreateProjectForm.jsx";
+import  notify  from "../utils/notify.js";
 
 export default function ProjectPage() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const MySwal = withReactContent(Swal);
 
   const navigate = useNavigate();
 
@@ -25,70 +29,67 @@ export default function ProjectPage() {
     loadProjects();
   }, []);
 
-  const showCreateProjectPopup = async () => {
-    const { value: formValues } = await Swal.fire({
-      name: "Ajouter un nouveau projet",
+  const showCreateProjectPopup = () => {
+    let formData = { name: "", description: "", beginsAt: "", endsAt: "" };
+
+    MySwal.fire({
       title: "Créer un nouveau projet",
-      html: `
-            <div for="swal-input2" style="display:block; text-align:left; font-weight:bold;">
-              Titre :
-            </div>
-            <input 
-                id="swal-input-title" 
-                class="swal2-input" 
-                placeholder="Titre du projet"
-                style="margin-bottom: 20px;"
-                required>
-            <div for="swal-input2" style="display:block; text-align:left; font-weight:bold;">
-              Description:
-            </div>
-            <textarea 
-                id="swal-input-description" 
-                class="swal2-textarea" 
-                placeholder="Description du projet (optionnel)"></textarea>`,
-      focusConfirm: false,
+      html: (
+        <CreateProjectForm
+          onUpdate={(data) => {
+            formData = data;
+          }}
+        />
+      ),
       showCancelButton: true,
-      confirmButtonText: "Créer le projet",
+      confirmButtonText: "Créer",
       cancelButtonText: "Annuler",
-
+      didOpen: () => {
+        const confirmBtn = MySwal.getConfirmButton();
+        if (confirmBtn) {
+          confirmBtn.disabled = true;
+        }
+      },
       preConfirm: () => {
-        const name = document.getElementById("swal-input-title").value.trim();
-        const description = document
-          .getElementById("swal-input-description")
-          .value.trim();
-
-        if (!name) {
-          Swal.showValidationMessage(
-            "Veuillez entrer un titre pour le projet."
+        if (!formData.name || !formData.beginsAt || !formData.endsAt) {
+          MySwal.showValidationMessage(
+            "Veuillez remplir tous les champs obligatoires."
           );
           return false;
         }
 
-        return {
-          name: name,
-          description: description,
-        };
+        // Validation logique des dates
+        if (new Date(formData.beginsAt) >= new Date(formData.endsAt)) {
+          MySwal.showValidationMessage(
+            "La date de fin doit être après la date de début."
+          );
+          return false;
+        }
+
+        return formData;
       },
-    });
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          // Formatage des données pour l'API (ISO Date)
+          const projectData = {
+            name: result.value.name,
+            description: result.value.description,
+            beginsAt: new Date(result.value.beginsAt).toISOString(),
+            endsAt: new Date(result.value.endsAt).toISOString(),
+          };
 
-    if (formValues) {
-      try {
-        await create_project(formValues);
+          await create_project(projectData);
 
-        Swal.fire({
-          name: "Projet créé!",
-          text: `"${formValues.name}" a été ajouté.`,
-          icon: "success",
-        });
-
-        loadProjects();
-      } catch (error) {
-        Swal.fire("Erreur", "Le projet n'a pas pu être sauvegardé.", "error");
-        console.error("Erreur création projet:", error);
+          notify(`"${projectData.name}" a été ajouté.`);
+          loadProjects();
+        } catch (error) {
+          Swal.fire("Erreur", "Le projet n'a pas pu être sauvegardé.", "error");
+          console.error("Erreur création projet:", error);
+        }
       }
-    }
+    });
   };
-
   const handleClickProject = (projectId) => {
     navigate(`/projets/${projectId}`);
   };
