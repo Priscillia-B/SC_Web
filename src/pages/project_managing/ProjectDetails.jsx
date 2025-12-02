@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation } from "react-router";
-import { Settings, MapPinned, Users, FileUp } from "lucide-react";
+import { Settings, MapPinned, Users, FileUp, CalendarClock } from "lucide-react";
 
 export default function ProjectDetails() {
   const location = useLocation();
@@ -11,7 +11,8 @@ export default function ProjectDetails() {
         pathname.endsWith("/") ||
         (!pathname.includes("/settings") &&
           !pathname.includes("/teams") &&
-          !pathname.includes("/export"))
+          !pathname.includes("/export") &&
+          !pathname.includes("/timeline"))
       );
     }
     return pathname.includes(path);
@@ -34,10 +35,20 @@ export default function ProjectDetails() {
               className={`p-1 rounded transition ${
                 isActive("teams")
                   ? "bg-blue-100 text-blue-600"
-                  : "hover:bg-gray-100"
+                  : "hover:bg-gray-100" 
               }`}
             >
               <Users />
+            </Link>
+            <Link
+              to="timeline"
+              className={`p-1 rounded transition ${
+                isActive("timeline")
+                  ? "bg-blue-100 text-blue-600"
+                  : "hover:bg-gray-100"
+              }`}
+            >
+              <CalendarClock />
             </Link>
             <Link
               to="export"
