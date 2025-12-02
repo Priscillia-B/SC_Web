@@ -336,7 +336,7 @@ export async function export_pdf(projectId) {
         Accept: "application/pdf",
       },
       credentials: "include",
-    }
+    } 
   );
 
   if (!res.ok) {

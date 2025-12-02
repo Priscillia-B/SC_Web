@@ -13,6 +13,7 @@ import ProjectMap from "./pages/project_managing/ProjectMap.jsx";
 import ProjectTeams from "./pages/project_managing/ProjectTeams.jsx";
 import ProjectExport from "./pages/project_managing/ProjectExport.jsx";
 import ProjectSettings from "./pages/project_managing/ProjectSettings.jsx";
+import ProjectTimeLine from "./pages/project_managing/ProjectTimeLine.jsx";
 
 createRoot(document.getElementById("root")).render(
   <AuthProvider>
@@ -26,6 +27,7 @@ createRoot(document.getElementById("root")).render(
             <Route path="/projets/:projectId" element={<ProjectDetails />}>
               <Route index element={<ProjectMap />} />
               <Route path="teams" element={<ProjectTeams />} />
+              <Route path="timeline" element={<ProjectTimeLine />} />
               <Route path="export" element={<ProjectExport />} />
               <Route path="settings" element={<ProjectSettings />} />
             </Route>
