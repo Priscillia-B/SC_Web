@@ -1,4 +1,3 @@
-import React from "react";
 import { Marker, Polygon, Polyline } from "react-leaflet";
 import L from "leaflet";
 import { errorPopUp } from "../../utils/notify";

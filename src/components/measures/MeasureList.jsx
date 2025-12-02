@@ -1,4 +1,4 @@
-import MeasurePopUp from "./measures/MeasurePopUp.jsx";
+import MeasurePopUp from "./MeasurePopUp.jsx";
 
 export default function MeasureList({
   measures,
