@@ -1,6 +1,7 @@
 import Swal from "sweetalert2";
-import { export_excel, export_pdf } from "../api";
-import { errorPopUp } from "../utils/notify";
+import { export_excel, export_pdf } from "../../api";
+import { errorPopUp } from "../../utils/notify";
+import { FolderInput } from "lucide-react";
 
 async function handleClickDownloadExcel(blob, filename = "export.xlsx") {
   const url = window.URL.createObjectURL(blob);
@@ -107,8 +108,10 @@ export default function ButtonExport({ projetId }) {
     <button
       onClick={() => handleClickDownload()}
       className="border border-orange-500 bg-white p-4 m-2 rounded-lg shadow-md cursor-pointer 
-             hover:bg-blue-50 hover:shadow-lg transition duration-200"
+             hover:bg-orange-50 hover:shadow-lg transition duration-200
+             flex flex-col items-center justify-center gap-2 min-w-[200px]"
     >
+      <FolderInput className="text-orange-600" size={24} />
       <p className="text-sm font-medium text-orange-600 text-center">
         Exporter les données
       </p>
