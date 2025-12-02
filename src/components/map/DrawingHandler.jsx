@@ -1,9 +1,4 @@
-import React, {
-  useState,
-  forwardRef,
-  useImperativeHandle,
-  useEffect,
-} from "react";
+import { useState, forwardRef, useImperativeHandle, useEffect } from "react";
 import { useMapEvents, Polygon, Marker, useMap, Polyline } from "react-leaflet";
 
 /**

@@ -89,7 +89,6 @@ export default function ToolBox({
                     ? "bg-blue-500 shadow-md text-white"
                     : "bg-white hover:bg-gray-100 text-gray-700"
                 }`}
-                title={tool.id}
               >
                 <Icon size={20} />
               </button>
@@ -103,14 +102,12 @@ export default function ToolBox({
             <button
               onClick={handleSaveClick}
               className="w-11 h-11 rounded-lg bg-green-50 hover:bg-green-100 text-green-600 flex items-center justify-center transition-colors cursor-pointer"
-              title="Valider"
             >
               <Check size={20} />
             </button>
             <button
               onClick={() => onClearDrawing()}
               className="w-11 h-11 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center transition-colors cursor-pointer"
-              title="Annuler"
             >
               <X size={20} />
             </button>

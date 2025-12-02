@@ -6,10 +6,19 @@ import {
   get_measures_by_id,
   get_images_by_measure,
 } from "../../api.js";
-import ImageGallery from "./ImageGallery.jsx";
-import { errorPopUp } from "../../utils/notify.js";
+import { errorPopUp, notify } from "../../utils/notify.js";
+import { processMeasureImages } from "../../utils/measureImageService.js";
+import MeasureEditForm from "./MeasureEditForm.jsx";
 
 const MySwal = withReactContent(Swal);
+
+const fetchMeasureData = async (measureId) => {
+  const details = await get_measures_by_id(measureId);
+  const images = details.hasImages
+    ? await get_images_by_measure(measureId)
+    : [];
+  return { details, images };
+};
 
 export default function MeasurePopUp(
   equipments,
@@ -18,157 +27,134 @@ export default function MeasurePopUp(
 ) {
   const showPopup = useCallback(
     async (measureId) => {
-      if (!equipments || equipments.length === 0) {
-        return errorPopUp(
-          "La liste des équipements n'est pas chargée ou est vide."
-        );
+      if (!equipments?.length) {
+        return errorPopUp("Liste des équipements vide ou non chargée.");
       }
-
-      MySwal.fire({
-        title: "Chargement des détails...",
-        didOpen: () => {
-          MySwal.showLoading();
-        },
-        allowOutsideClick: false,
-      });
-
-      let measureDetails;
-      let imageList = [];
 
       try {
-        measureDetails = await get_measures_by_id(measureId);
+        const { details, images } = await fetchMeasureData(measureId);
 
-        if (measureDetails.hasImages) {
-          imageList = await get_images_by_measure(measureId);
-        }
-      } catch {
-        errorPopUp("Impossible de charger les détails complets de la mesure.");
+        const initialData = {
+          equipmentId: details.equipment?.id?.toString() || "",
+          equipmentCount: details.equipmentCount || "",
+          title: details.title || "",
+          comment: details.comment || "",
+          installDate: details.installDate || "",
+          uninstallDate: details.uninstallDate || "",
+        };
 
-        if (handleClosePopup) handleClosePopup();
-        return;
-      }
+        let currentFormData = {
+          ...initialData,
+          newImages: [],
+          deletedImageIds: [],
+        };
 
-      MySwal.close();
+        const { value: formValues } = await MySwal.fire({
+          title: "Modifier la mesure",
+          html: (
+            <MeasureEditForm
+              initialData={initialData}
+              equipments={equipments}
+              existingImages={images}
+              onFormChange={(newData) => (currentFormData = newData)}
+            />
+          ),
+          showCancelButton: true,
+          confirmButtonText: "Enregistrer",
+          cancelButtonText: "Annuler",
+          focusConfirm: false,
+          showLoaderOnConfirm: true,
+          preConfirm: async () => {
+            const {
+              equipmentId,
+              equipmentCount,
+              title,
+              installDate,
+              uninstallDate,
+            } = currentFormData;
 
-      const measureComment = measureDetails.comment || "";
-      const currentEquipment = measureDetails.equipment || {
-        id: null,
-        length: 0,
-      };
+            ////////// Validation //////////
+            if (equipmentCount < 0)
+              return MySwal.showValidationMessage(
+                "La quantité doit être positive."
+              );
+            if (!equipmentId && equipmentCount > 0)
+              return MySwal.showValidationMessage(
+                "Veuillez indiquer un équipement ou saisir 0 comme nombre d’équipements."
+              );
+            if (!title || title.trim() === "")
+              return MySwal.showValidationMessage(
+                "Veuillez renseigner un nom."
+              );
+            if (installDate && uninstallDate) {
+              if (new Date(uninstallDate) < new Date(installDate)) {
+                return MySwal.showValidationMessage(
+                  "La date de retrait ne peut pas être antérieure à la date d'installation."
+                );
+              }
+            }
 
-      const initialEquipmentId = currentEquipment.id
-        ? currentEquipment.id.toString()
-        : "";
-      const initialEquipmentCount =
-        measureDetails.equipmentCount > 0 ? measureDetails.equipmentCount : "";
-
-      // Construction du contenu JSX
-      const popupContent = (
-        <>
-          <ImageGallery imageList={imageList} />
-
-          <div className="text-left mt-3 mb-4 border border-gray-300 p-3 rounded-md bg-gray-50">
-            <strong>Commentaire :</strong>
-            <p className="m-0 whitespace-pre-wrap text-sm">
-              {measureComment || "Aucun commentaire."}
-            </p>
-          </div>
-
-          <label htmlFor="swal-input2" className="block text-left font-bold">
-            Équipement :
-          </label>
-          <select
-            id="swal-input2"
-            className="swal2-select mb-4 mt-2 block border border-gray-300 p-3 rounded-md"
-            defaultValue={initialEquipmentId}
-          >
-            <option value="" disabled>
-              -- Choisir un type --
-            </option>
-            {equipments.map((eq) => (
-              <option key={eq.id} value={eq.id}>
-                {eq.name}
-              </option>
-            ))}
-          </select>
-
-          <label
-            htmlFor="swal-input1"
-            className="block text-left font-bold mt-2"
-          >
-            Nombre d'équipement :
-          </label>
-          <input
-            id="swal-input1"
-            className="swal2-input block border border-gray-300 rounded-md"
-            type="number"
-            min="1"
-            placeholder="Nombre d'équipement"
-            defaultValue={initialEquipmentCount}
-          />
-        </>
-      );
-
-      const { value: formValues } = await MySwal.fire({
-        title: "Modifier la mesure",
-        html: popupContent,
-        focusConfirm: false,
-        showCancelButton: true,
-        confirmButtonText: "Valider",
-        cancelButtonText: "Annuler",
-        preConfirm: () => {
-          const input = document.getElementById("swal-input1")?.value;
-          const select = document.getElementById("swal-input2")?.value;
-
-          const parsedNumber = parseInt(input, 10);
-
-          if (!select) {
-            MySwal.showValidationMessage(
-              "Veuillez sélectionner un équipement."
+            const installInput = document.getElementById("install-date-input");
+            const uninstallInput = document.getElementById(
+              "uninstall-date-input"
             );
-            return false;
-          }
 
-          if (!input || isNaN(parsedNumber) || parsedNumber < 1) {
-            MySwal.showValidationMessage(
-              "Veuillez entrer un nombre d'équipements valide (supérieur ou égal à 1)."
-            );
-            return false;
-          }
+            if (installInput && installInput.validity.badInput) {
+              return MySwal.showValidationMessage(
+                "La date d'installation est incomplète (Jour, Mois, Année, Heure et Minutes requises)."
+              );
+            }
+            if (uninstallInput && uninstallInput.validity.badInput) {
+              return MySwal.showValidationMessage(
+                "La date de retrait est incomplète (Jour, Mois, Année, Heure et Minutes requises)."
+              );
+            }
 
-          return {
-            equipmentCount: parsedNumber,
-            equipmentId: select,
-          };
-        },
-      });
+            ////////// Préparation des données //////////
+            const dataToSend = { ...currentFormData };
+            // On retire les images de la mesure, car gérées à part
+            delete dataToSend.newImages;
+            delete dataToSend.deletedImageIds;
 
-      if (formValues) {
-        try {
-          const selectedEquipment = equipments.find(
-            (eq) => eq.id.toString() === formValues.equipmentId
-          );
-          const dataToSend = {
-            equipmentCount: formValues.equipmentCount,
-            equipmentId: formValues.equipmentId,
-          };
+            try {
+              dataToSend.installDate = installDate
+                ? new Date(installDate).toISOString()
+                : null;
+              dataToSend.uninstallDate = uninstallDate
+                ? new Date(uninstallDate).toISOString()
+                : null;
+            } catch {
+              return MySwal.showValidationMessage("Format de date invalide.");
+            }
 
-          await update_measures(measureDetails.id, dataToSend);
+            try {
+              await update_measures(measureId, dataToSend);
 
-          MySwal.fire(
-            "Succès!",
-            `Ajout de ${dataToSend.equipmentCount} ${selectedEquipment.name}.`,
-            "success"
-          );
+              // Ajout et retrait des images
+              await processMeasureImages(
+                measureId,
+                currentFormData.newImages,
+                currentFormData.deletedImageIds
+              );
 
+              return dataToSend;
+            } catch (error) {
+              console.error(error);
+              MySwal.showValidationMessage(
+                "Erreur lors de la sauvegarde : " + error.message
+              );
+            }
+          },
+        });
+
+        if (formValues) {
+          notify(`Mesure "${currentFormData.title}" mise à jour`);
           onMeasuresUpdated();
-          if (handleClosePopup) handleClosePopup();
-        } catch (error) {
-          errorPopUp("La modification n'a pas pu être sauvegardée.");
-          console.error("Erreur lors de la mise à jour de la mesure:", error);
-          if (handleClosePopup) handleClosePopup();
         }
-      } else {
+      } catch (error) {
+        console.error(error);
+        errorPopUp("Erreur lors du chargement.");
+      } finally {
         if (handleClosePopup) handleClosePopup();
       }
     },

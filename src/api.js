@@ -325,19 +325,16 @@ export async function export_pdf(projectId) {
   const params = new URLSearchParams({
     includeTeams: "true",
     includeMeasures: "true",
-    includeMap: "true"
+    includeMap: "true",
   });
   // pour le moment on met tout à true puisqu'on gère pas encore côté front les options d'export
   const url = `${baseUrl}/api/v1/projects/${projectId}/export/pdf?${params.toString()}`;
-  const res = await fetch(
-    url,
-    {
-      headers: {
-        Accept: "application/pdf",
-      },
-      credentials: "include",
-    } 
-  );
+  const res = await fetch(url, {
+    headers: {
+      Accept: "application/pdf",
+    },
+    credentials: "include",
+  });
 
   if (!res.ok) {
     const msg = await res.text();
@@ -347,20 +344,6 @@ export async function export_pdf(projectId) {
   const blob = await res.blob();
 
   return blob;
-}
-
-export async function get_images_by_measure(measureId) {
-  const res = await fetch(
-    `${baseUrl}/api/v1/security/measures/${measureId}/images`,
-    { credentials: "include" }
-  );
-
-  if (!res.ok) {
-    const msg = await res.text();
-    throw new Error(`Erreur API: ${msg}`);
-  }
-  const data = await res.json();
-  return data;
 }
 
 export async function get_people() {
@@ -601,4 +584,50 @@ export async function get_teams_by_id(id) {
   }
   const data = await res.json();
   return data;
+}
+
+export async function get_images_by_measure(measureId) {
+  const res = await fetch(
+    `${baseUrl}/api/v1/security/measures/${measureId}/images`,
+    { credentials: "include" }
+  );
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(`Erreur API: ${msg}`);
+  }
+  const data = await res.json();
+  return data;
+}
+
+export async function upload_image(img) {
+  const res = await fetch(`${baseUrl}/api/v1/images`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(img),
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(msg);
+  }
+
+  const updatedData = await res.json();
+  return updatedData;
+}
+
+export async function delete_image(id) {
+  const res = await fetch(`${baseUrl}/api/v1/images/${id}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(msg);
+  }
+  return true;
 }

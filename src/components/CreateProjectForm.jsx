@@ -7,7 +7,7 @@ export default function CreateProjectForm({ onUpdate }) {
   const [description, setDescription] = useState("");
   const [beginsAt, setBeginsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
-  
+
   const MySwal = withReactContent(Swal);
 
   useEffect(() => {
@@ -47,7 +47,6 @@ export default function CreateProjectForm({ onUpdate }) {
             type="datetime-local"
             value={beginsAt}
             onChange={(e) => setBeginsAt(e.target.value)}
-            // !px-2 réduit le padding interne, !text-sm réduit la police pour que l'heure rentre
             className="swal2-input w-full! m-0! px-2! text-sm"
           />
         </div>

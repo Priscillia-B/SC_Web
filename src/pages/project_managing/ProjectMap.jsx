@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import Map from "../../components/map/Map";
-import MeasureList from "../../components/MeasureList";
+import MeasureList from "../../components/measures/MeasureList";
 import "leaflet/dist/leaflet.css";
 import { get_projects_by_id, get_equipements } from "../../api";
 import { useParams } from "react-router";
