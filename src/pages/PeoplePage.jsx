@@ -78,9 +78,8 @@ export default function PeoplePage() {
           errorPopUp("Erreur lors de la suppression du personnel");
         }
       }
-    }); 
+    });
   };
-
 
   const filteredPeople = people.filter((member) => {
     const term = searchTerm.toLowerCase();

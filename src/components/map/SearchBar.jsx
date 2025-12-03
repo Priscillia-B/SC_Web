@@ -8,7 +8,6 @@ export default function SearchBar({ onLocationSelect }) {
   const [isLoading, setIsLoading] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
 
-  // 1. Ref pour bloquer la réouverture automatique lors d'une sélection
   const isSelectionRef = useRef(false);
   const searchContainerRef = useRef(null);
 
@@ -83,7 +82,7 @@ export default function SearchBar({ onLocationSelect }) {
 
   return (
     <div
-      className="absolute top-4 left-20 z-1000 w-80"
+      className="absolute top-4 right-[420px] z-1000 w-80"
       ref={searchContainerRef}
     >
       <div className="relative">
