@@ -1,6 +1,10 @@
 import { Briefcase, CirclePlus, Search } from "lucide-react";
 
-export default function ProjectHeader({ searchTerm, setSearchTerm, onAddClick }) {
+export default function ProjectHeader({
+  searchTerm,
+  setSearchTerm,
+  onAddClick,
+}) {
   return (
     <div className="w-full max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-6 border-b border-gray-200 shrink-0">
       <div className="flex items-center gap-3">
@@ -9,7 +13,9 @@ export default function ProjectHeader({ searchTerm, setSearchTerm, onAddClick })
         </div>
         <div>
           <h1 className="text-2xl font-bold text-gray-800">Mes Projets</h1>
-          <p className="text-gray-500 text-sm">Gérez vos événements et chantiers</p>
+          <p className="text-gray-500 text-sm">
+            Gérez vos événements et chantiers
+          </p>
         </div>
       </div>
       <div className="flex flex-col sm:flex-row gap-3">

@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router";
+import { useParams } from "react-router";
 import { get_projects_by_id } from "../../api/projectsApi.js";
 import { Settings } from "lucide-react";
-import { errorPopUp, notify } from "../../utils/notify";
+import { errorPopUp } from "../../utils/notify";
 import ProjectForm from "../../components/settings/ProjectForm.jsx";
 import DangerZone from "../../components/settings/DangerZone.jsx";
 

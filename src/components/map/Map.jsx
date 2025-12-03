@@ -31,6 +31,7 @@ import EditableGeometry from "./EditableGeometry.jsx";
 import { GeometryForm } from "./GeometryForm.jsx";
 import { errorPopUp, notify } from "../../utils/notify.js";
 import SearchBar from "./SearchBar.jsx";
+import { formatDateToDisplay } from "../../utils/conversion.js";
 
 const MODES = {
   MOUSE: "mouse",
@@ -250,7 +251,18 @@ export default function Map({
         }}
       />
 
-      {/* Barre de recherche connectée */}
+      <div className="absolute top-4 left-20 z-1000 bg-white px-6 py-3.5 rounded-3xl shadow-md border border-gray-200">
+        <h1 className="font-bold text-gray-900 text-base leading-tight mb-1">
+          {project?.name}
+        </h1>
+        <p className="text-xs text-gray-600 leading-relaxed">
+          Date de début : {formatDateToDisplay(project?.beginsAt)}
+        </p>
+        <p className="text-xs text-gray-600 leading-relaxed">
+          Date de fin : {formatDateToDisplay(project?.endsAt)}
+        </p>
+      </div>
+
       <SearchBar onLocationSelect={(loc) => setSearchedLocation(loc)} />
 
       <MapContainer

@@ -23,8 +23,6 @@ export default function ButtonForMobile({ projectId, type = "import" }) {
   const Icon = config.icon;
 
   const handleQRCodeClick = async () => {
-    console.log(`QR Code ${type} button clicked!`);
-
     try {
       try {
         await start();
@@ -32,14 +30,12 @@ export default function ButtonForMobile({ projectId, type = "import" }) {
         if (!err.message.includes("409")) {
           throw err;
         }
-        console.log("Server already running, continuing...");
       }
 
       const datajson = await import_qrcode(projectId);
       const result = await QrCode(datajson);
 
       if (result && result.isConfirmed) {
-        console.log("SweetAlert validated --> sync stopped!");
         stop();
       }
     } catch (err) {

@@ -2,20 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { baseUrl } from "../../../apiUrl.js";
 import ImageItem from "./ImageItem.jsx";
 import { CircleQuestionMark, Plus } from "lucide-react";
-
-const formatDateForInput = (dateString) => {
-  if (!dateString) return "";
-  const date = new Date(dateString);
-  if (isNaN(date.getTime())) return "";
-
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
-
-  return `${year}-${month}-${day}T${hours}:${minutes}`;
-};
+import { formatDateForInput } from "../../utils/conversion.js";
 
 export default function MeasureEditForm({
   initialData,
@@ -123,14 +110,13 @@ export default function MeasureEditForm({
           <input
             type="number"
             min="0"
-            value={equipmentCount}
+            value={equipmentCount || 0}
             onChange={(e) => {
               const val = e.target.value;
               setEquipmentCount(val === "" ? 0 : val);
             }}
             onFocus={(e) => e.target.value === "0" && setEquipmentCount("")}
             onBlur={(e) => e.target.value === "" && setEquipmentCount(0)}
-            placeholder="0"
             className="swal2-input !w-full !m-0 !mt-1 !px-2 !text-base"
           />
         </div>

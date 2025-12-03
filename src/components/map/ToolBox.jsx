@@ -77,12 +77,17 @@ export default function ToolBox({
       <div className="flex gap-2 pointer-events-auto">
         {/* Barre d'outils */}
         <div className="bg-white/90 shadow-2xl p-1.5 rounded-xl flex items-center gap-1">
-          {TOOLS.map((tool) => {
+          {TOOLS.map((tool, index) => {
             const Icon = tool.icon;
             const isActive = activeMode === tool.id;
 
             if (tool.id === "separator")
-              return <div className="border border-neutral-200 h-full"></div>;
+              return (
+                <div
+                  key={`sep-${index}`}
+                  className="border border-neutral-200 h-full"
+                ></div>
+              );
 
             return (
               <button

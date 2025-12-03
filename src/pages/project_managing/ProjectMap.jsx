@@ -24,6 +24,7 @@ export default function ProjectMap() {
         setProject(res);
       } catch (error) {
         console.error("Erreur lors du chargement du projet :", error);
+        console.error("Erreur lors du chargement du projet :", error);
       }
     };
 
@@ -37,8 +38,10 @@ export default function ProjectMap() {
         setEquipments(res);
       } catch (error) {
         console.error("Erreur chargement équipements :", error);
+        console.error("Erreur chargement équipements :", error);
       }
     };
+    loadEquipments();
     loadEquipments();
   }, []);
 
@@ -51,10 +54,7 @@ export default function ProjectMap() {
   }
 
   return (
-    // CONTENEUR RELATIF : Permet de positionner les enfants en 'absolute' par rapport à lui
     <div className="relative w-full h-full overflow-hidden">
-      
-      {/* 1. LA CARTE : En arrière-plan (z-0), prend tout l'espace (inset-0) */}
       <div className="absolute inset-0 z-0">
         <Map
           project={project}
@@ -65,8 +65,8 @@ export default function ProjectMap() {
         />
       </div>
 
-      {/* 2. LA LISTE FLOTTANTE : Par-dessus la carte (z-[1000]) */}
-      <div className="
+      <div
+        className="
           absolute 
           right-4                /* Marge à droite */
           top-4                  /* Collé en haut avec une petite marge */
@@ -80,16 +80,14 @@ export default function ProjectMap() {
           shadow-xl              /* Ombre portée */
           border border-white/50 /* Bordure fine */
           overflow-hidden
-      ">
-        
-        {/* En-tête de la liste */}
+      "
+      >
         <div className="p-4 border-b border-gray-200/50 bg-white/40 backdrop-blur-sm">
           <h2 className="font-bold text-gray-800 text-lg">
             Mesures ({project.securityMeasures?.length || 0})
           </h2>
         </div>
 
-        {/* Zone de contenu scrollable */}
         <div className="flex-1 overflow-y-auto p-2 scrollbar-thin scrollbar-thumb-gray-400/50 scrollbar-track-transparent">
           <MeasureList
             measures={project.securityMeasures}
