@@ -44,7 +44,7 @@ export default function EditableField({
 
   if (isEditing) {
     return (
-      <div className="flex items-center gap-1 border border-indigo-400 rounded-md p-1 bg-white shadow-sm">
+      <div className="flex items-center gap-1 border border-blue-400 rounded-md p-1 bg-white shadow-sm">
         {label && <span className="text-xl font-bold mr-1 text-gray-600">{label}</span>}
         <input
           type={type}
@@ -80,13 +80,13 @@ export default function EditableField({
 
   return (
     <div className={`flex items-center gap-2 ${className}`}>
-      <h2 className="text-2xl font-bold text-indigo-700 flex items-center">
+      <h2 className="text-2xl font-bold text-blue-700 flex items-center">
         {label}
         {value}
       </h2>
       <Pencil
         size={18}
-        className="text-gray-400 hover:text-indigo-600 cursor-pointer transition"
+        className="text-gray-400 hover:text-blue-700 cursor-pointer transition"
         onClick={() => {
           setCurrentValue(value); 
           setIsEditing(true);

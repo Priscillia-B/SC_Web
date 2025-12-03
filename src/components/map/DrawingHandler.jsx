@@ -66,7 +66,6 @@ const DrawingHandler = forwardRef(
 
     /**
      * Finalise la sauvegarde de la géométrie et réinitialise le dessin.
-     * Cette fonction est appelée
      * @param {object} finalOptions - Options finales (nom, couleur) pour la forme.
      * @returns {boolean} Toujours true si la sauvegarde est initiée.
      */

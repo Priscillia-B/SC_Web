@@ -64,10 +64,10 @@ export default function ProjectTimeline() {
     );
 
   return (
-    <div className="w-full h-screen flex flex-col p-4 md:p-6  ">
+    <div className="w-full h-full flex flex-col p-4 md:p-6  ">
       <div className="flex items-center gap-3 mb-4 shrink-0 border-b border-gray-200 pb-4 mx-30">
         <div className="bg-blue-100 p-2 rounded-lg text-blue-600">
-          <History size={26} />
+          <History size={28} />
         </div>
         <div>
           <h1 className="text-2xl font-bold text-gray-800">
