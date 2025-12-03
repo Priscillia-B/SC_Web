@@ -76,6 +76,9 @@ export default function ProjectDetails() {
             >
               <Settings />
             </Link>
+            
+
+
           </nav>
         </div>
       </aside>

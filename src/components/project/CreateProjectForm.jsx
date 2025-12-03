@@ -11,7 +11,6 @@ export default function CreateProjectForm({ onUpdate }) {
   const MySwal = withReactContent(Swal);
 
   useEffect(() => {
-    // Mettre à jour les données du parent
     onUpdate({ name, description, beginsAt, endsAt });
 
     const confirmBtn = MySwal.getConfirmButton();
@@ -62,8 +61,6 @@ export default function CreateProjectForm({ onUpdate }) {
           />
         </div>
       </div>
-
-      {/* Champ Description */}
       <div>
         <label className="block font-semibold text-gray-700 mb-1">
           Description

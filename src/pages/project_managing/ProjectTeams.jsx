@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useParams } from "react-router";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
-import { PlusCircleIcon } from "lucide-react";
+import { PlusCircleIcon, Users, Search } from "lucide-react";
 import TeamCard from "../../components/team/TeamCard.jsx";
 import CreateTeamForm from "../../components/team/CreateTeamForm.jsx";
 import { get_projects_by_id } from "../../api/projectsApi.js";
@@ -19,6 +19,7 @@ export default function ProjectTeams() {
   const [availablePeople, setAvailablePeople] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const fetchTeamsAndPeople = useCallback(async () => {
     if (!projectId) return;
@@ -154,6 +155,36 @@ export default function ProjectTeams() {
     });
   };
 
+  const filteredTeams = teams.filter((team) => {
+    // Fonction utilitaire pour normaliser (minuscules + suppression accents)
+    const normalize = (str) =>
+      str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+
+    const term = normalize(searchTerm.trim());
+    if (!term) return true;
+    const teamName = normalize(team.name || team.teamName || "");
+    const teamNumber = (team.number || "").toString();
+    const membersMatch =
+      Array.isArray(team.members) &&
+      team.members.some((member) => {
+        if (!member) return false;
+        const firstName = normalize(member.firstname || "");
+        const lastName = normalize(member.lastname || "");
+        const fullName = `${firstName} ${lastName}`;
+
+        return (
+          firstName.includes(term) ||
+          lastName.includes(term) ||
+          fullName.includes(term)
+        );
+      });
+
+    return teamName.includes(term) || teamNumber.includes(term) || membersMatch;
+  });
+
   if (!projectId) {
     return (
       <p className="text-center text-red-500 p-10">
@@ -175,37 +206,64 @@ export default function ProjectTeams() {
   if (error) {
     return (
       <div className="flex justify-center items-center min-h-screen">
-        <p className="text-red-500 font-bold text-lg">⚠️ {error}</p>
+        <p className="text-red-500 font-bold text-lg">{error}</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen p-8 bg-gray-100">
-      <h1 className="text-4xl font-extrabold text-center text-gray-800 mb-6">
-        Gestion des Équipes du Projet
-      </h1>
-
-      <div className="max-w-6xl mx-auto">
-        <div className="flex justify-start items-center mb-8">
-          <button
-            onClick={handleShowCreateTeamModal}
-            className="flex items-center gap-2 px-5 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition duration-200 transform hover:-translate-y-0.5 cursor-pointer"
-          >
-            <PlusCircleIcon className="h-6 w-6" />
-            Créer une nouvelle Équipe
-          </button>
+    <div className="h-full p-8 mb-16">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 border-b border-gray-200 pb-6 shrink-0 max-w-7xl mx-auto">
+        <div className="flex items-center gap-3">
+          <div className="bg-blue-100 p-2 rounded-lg text-blue-600">
+            <Users size={28} />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-800">
+              Gestion des Équipes
+            </h1>
+            <p className="text-gray-500 text-sm">
+              Organisation des membres du projet
+            </p>
+          </div>
         </div>
 
-        <div className="flex flex-col gap-6">
-          {teams.length === 0 ? (
+        <div className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center">
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <Search size={18} className="text-gray-400" />
+            </div>
+            <input
+              type="text"
+              placeholder="Rechercher une équipe..."
+              className="pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-shadow bg-white text-sm"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+
+          <button
+            onClick={handleShowCreateTeamModal}
+            className="flex items-center justify-center gap-2 px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 transition duration-200 transform active:scale-95 cursor-pointer whitespace-nowrap"
+          >
+            <PlusCircleIcon size={20} />
+            Créer une Équipe
+          </button>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto">
+        <div className="flex flex-col gap-6 ">
+          {filteredTeams.length === 0 ? (
             <div className="text-center p-10 bg-white rounded-lg shadow-md border border-gray-200">
               <p className="text-gray-500 text-lg">
-                Aucune équipe trouvée pour ce projet.
+                {searchTerm
+                  ? "Aucune équipe ne correspond à votre recherche."
+                  : "Aucune équipe trouvée pour ce projet."}
               </p>
             </div>
           ) : (
-            teams.map((team) => (
+            filteredTeams.map((team) => (
               <TeamCard
                 key={team.id}
                 team={team}

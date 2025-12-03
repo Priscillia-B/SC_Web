@@ -3,21 +3,29 @@ import { get_projects, create_project } from "../api/projectsApi.js";
 import Swal from "sweetalert2";
 import { useNavigate } from "react-router";
 import withReactContent from "sweetalert2-react-content";
-import CreateProjectForm from "../components/CreateProjectForm.jsx";
+import CreateProjectForm from "../components/project/CreateProjectForm.jsx";
 import { errorPopUp, notify } from "../utils/notify.js";
+import ProjectHeader from "../components/project/ProjectHeader.jsx";
+import ProjectList from "../components/project/ProjectList.jsx";
+import ProjectItem from "../components/project/ProjectItem.jsx";
 
 export default function ProjectPage() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
   const MySwal = withReactContent(Swal);
 
   const navigate = useNavigate();
+  const lastVisitedId = localStorage.getItem("lastProject");
 
   const loadProjects = async () => {
     try {
       const data = await get_projects();
-      setProjects(data);
+      const sortedData = data.sort(
+        (a, b) => new Date(b.beginsAt) - new Date(a.beginsAt)
+      );
+      setProjects(sortedData);
     } catch (err) {
       setError(err.message || "Erreur lors du chargement des projets");
     } finally {
@@ -46,9 +54,7 @@ export default function ProjectPage() {
       cancelButtonText: "Annuler",
       didOpen: () => {
         const confirmBtn = MySwal.getConfirmButton();
-        if (confirmBtn) {
-          confirmBtn.disabled = true;
-        }
+        if (confirmBtn) confirmBtn.disabled = true;
       },
       preConfirm: () => {
         if (!formData.name || !formData.beginsAt || !formData.endsAt) {
@@ -57,74 +63,118 @@ export default function ProjectPage() {
           );
           return false;
         }
-
-        // Validation logique des dates
         if (new Date(formData.beginsAt) >= new Date(formData.endsAt)) {
           MySwal.showValidationMessage(
             "La date de fin doit être après la date de début."
           );
           return false;
         }
-
         return formData;
       },
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          // Formatage des données pour l'API (ISO Date)
           const projectData = {
             name: result.value.name,
             description: result.value.description,
             beginsAt: new Date(result.value.beginsAt).toISOString(),
             endsAt: new Date(result.value.endsAt).toISOString(),
           };
-
           await create_project(projectData);
-
           notify(`"${projectData.name}" a été ajouté.`);
           loadProjects();
         } catch {
           errorPopUp("Le projet n'a pas pu être sauvegardé.");
-          console.error("Erreur création projet:", error);
         }
       }
     });
   };
+
   const handleClickProject = (projectId) => {
+    localStorage.setItem("lastProject", projectId);
     navigate(`/projets/${projectId}`);
   };
 
-  if (loading) {
-    return <p className="text-center mt-8">Chargement...</p>;
-  }
+  const filteredProjects = projects.filter((project) => {
+    const term = searchTerm.toLowerCase();
 
-  if (error) {
-    return <p className="text-center text-red-500 mt-8">{error}</p>;
-  }
+    const formatDateForSearch = (d) => {
+      if (!d) return "";
+      return new Date(d)
+        .toLocaleDateString("fr-FR", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        })
+        .toLowerCase();
+    };
+
+    const dateStart = formatDateForSearch(project.beginsAt);
+    const dateEnd = formatDateForSearch(project.endsAt);
+
+    return (
+      project.name.toLowerCase().includes(term) ||
+      (project.description &&
+        project.description.toLowerCase().includes(term)) ||
+      dateStart.includes(term) ||
+      dateEnd.includes(term)
+    );
+  });
+
+  const lastProject = projects.find((p) => String(p.id) === lastVisitedId);
+
+  const projectsToList = filteredProjects.filter((p) => {
+    if (!searchTerm && lastProject && p.id === lastProject.id) {
+      return false;
+    }
+    return true;
+  });
+
+  if (loading)
+    return (
+      <div className="flex w-full h-full items-center justify-center text-gray-500">
+        Chargement...
+      </div>
+    );
+  if (error)
+    return (
+      <div className="flex w-full h-full items-center justify-center text-red-500">
+        {error}
+      </div>
+    );
 
   return (
-    <div className="h-full flex flex-col items-center bg-gray-100">
-      <h1 className="text-4xl text-center mt-8">Gestion des projets</h1>
-      <div className="flex flex-col w-full max-w-4xl p-8">
-        {projects.map((project, index) => (
-          <div
-            key={index}
-            className="mb-4 p-4 bg-white rounded shadow cursor-pointer hover:bg-gray-50 hover:shadow-md transition duration-200"
-            onClick={() => handleClickProject(project.id)}
-          >
-            <h2 className="text-2xl font-semibold">{project.name}</h2>
-            <p className="text-gray-600 mt-2">{project.description}</p>
+    <div className="w-full h-full flex flex-col  p-4 md:p-6 bg-gray-50">
+      <ProjectHeader
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        onAddClick={showCreateProjectPopup}
+      />
+
+      <div className="flex-1 overflow-y-auto w-full max-w-6xl mx-auto">
+        {!searchTerm && lastProject && (
+          <div className="mb-8">
+            <h3 className="text-sm font-bold uppercase tracking-wider mb-2">
+              Dernier projet visité
+            </h3>
+            <ProjectItem project={lastProject} onClick={handleClickProject} />
+            <hr className="mt-6 border-gray-300" />
           </div>
-        ))}
-      </div>
-      <div
-        className="border border-blue-500 bg-white p-4 m-4 rounded-lg shadow-md cursor-pointer 
-             hover:bg-blue-50 hover:shadow-lg transition duration-200"
-        onClick={() => showCreateProjectPopup()}
-      >
-        <p className="text-sm font-medium text-blue-600 text-center">
-          Ajouter un projet
-        </p>
+        )}
+
+        <div className="flex flex-col gap-2">
+          {!searchTerm && (
+            <h3 className="text-sm font-bold uppercase tracking-wider">
+              Tous les projets
+            </h3>
+          )}
+
+          <ProjectList
+            projects={projectsToList}
+            searchTerm={searchTerm}
+            onProjectClick={handleClickProject}
+          />
+        </div>
       </div>
     </div>
   );

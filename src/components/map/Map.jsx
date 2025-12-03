@@ -24,6 +24,7 @@ import {
 } from "../../utils/mapTools.js";
 import MeasurePopUp from "../measures/MeasurePopUp.jsx";
 import question_icon from "../../assets/circle-question-regular-full.svg";
+import plot_image from "../../assets/plot.svg";
 import DrawingHandler from "./DrawingHandler.jsx";
 import ToolBox from "./ToolBox.jsx";
 import EditableGeometry from "./EditableGeometry.jsx";
@@ -226,7 +227,9 @@ export default function Map({
 
   const getIcon = (measure) =>
     new L.Icon({
-      iconUrl: (measure && ICONS[measure.equipment?.name]) || question_icon,
+      iconUrl: measure?.equipment
+        ? ICONS[measure.equipment?.name] || plot_image
+        : question_icon,
       iconSize: [32, 32],
       iconAnchor: [16, 32],
       popupAnchor: [0, -32],

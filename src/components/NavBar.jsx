@@ -1,47 +1,131 @@
-import { NavLink } from "react-router";
+import { NavLink, useNavigate } from "react-router";
 import { useContext } from "react";
-import { AuthContext } from "../utils/authContext.js";
+import { AuthContext } from "../utils/authContext";
+import { Home, Briefcase, Wrench, Users, LogOut, User } from "lucide-react";
 
 function NavBar() {
-  const authContext = useContext(AuthContext);
+  const { user, logOut } = useContext(AuthContext);
+  const navigate = useNavigate();
+
+  const getHomeLinkClass = ({ isActive }) => {
+    const baseClass =
+      "flex items-center gap-2 px-4 py-2 rounded-full font-semibold transition-all duration-200 ease-in-out";
+    return isActive
+      ? `${baseClass} bg-white text-[#95c11f] shadow-md transform scale-105`
+      : `${baseClass} text-white hover:bg-[#8ab51a] hover:shadow-sm hover:text-white/90`;
+  };
+
+  const getProtectedLinkClass = ({ isActive }) => {
+    const baseClass =
+      "flex items-center gap-2 px-4 py-2 rounded-full font-semibold transition-all duration-200 ease-in-out";
+
+    if (!user) {
+      return `${baseClass} text-white/40 cursor-not-allowed`;
+    }
+
+    return isActive
+      ? `${baseClass} bg-white text-[#95c11f] shadow-md transform scale-105`
+      : `${baseClass} text-white hover:bg-[#8ab51a] hover:shadow-sm hover:text-white/90`;
+  };
+
+  const handleProtectedClick = (e) => {
+    if (!user) {
+      e.preventDefault();
+    }
+  };
+
+  const handleLogout = async () => {
+    await logOut(); 
+    navigate("/"); 
+  };
+
   return (
-    <>
-      <header className="bg-violet-500 p-4">
-        <nav className="flex justify-left gap-4">
-          <div className="flex items-center gap-2">
-            <span className="text-white font-bold text-xl">StrasEvent</span>
+    <header className="sticky top-0 z-50 w-full shadow-lg bg-[#95c11f]">
+      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          <div className="flex items-center gap-4 group">
+            <div className="relative">
+              <div className="absolute inset-0 bg-white rounded-2xl blur-md opacity-50 "></div>
+              <div className="relative bg-white p-3 rounded-2xl shadow-2xl transform ">
+                <span className="text-[#95c11f] font-black text-2xl leading-none">
+                  S
+                </span>
+              </div>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-white font-black text-2xl tracking-tight leading-none">
+                Stras<span className="font-light">Event</span>
+              </span>
+              <span className="text-white/60 text-xs font-medium tracking-wider">
+                GESTION D'ÉVÉNEMENTS
+              </span>
+            </div>
           </div>
 
-          {/* --- LIENS --- */}
-          <NavLink
-            to="/"
-            end
-            className="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-semibold transition"
-          >
-            Home
-          </NavLink>
-          <NavLink
-            to={authContext.user ? "/projets" : "/"}
-            end
-            className="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-semibold transition"
-          >
-            Projets
-          </NavLink>
-          <NavLink
-            to={authContext.user ? "/equipements" : "/"}
-            className="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-semibold transition"
-          >
-            Équipements
-          </NavLink>
-          <NavLink
-            to={authContext.user ? "/people" : "/"}
-            className="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-semibold transition"
-          >
-            Personnels
-          </NavLink>
-        </nav>
-      </header>
-    </>
+          <div className="hidden md:flex items-center space-x-1 bg-[#86ad1b]/30 p-1 rounded-full backdrop-blur-sm">
+            <NavLink to="/" end className={getHomeLinkClass}>
+              <Home size={18} />
+              <span>Accueil</span>
+            </NavLink>
+            <NavLink
+              to={user ? "/projets" : "/"}
+              className={getProtectedLinkClass}
+              onClick={handleProtectedClick}
+            >
+              <Briefcase size={18} />
+              <span>Projets</span>
+            </NavLink>
+
+            <NavLink
+              to={user ? "/equipements" : "/"}
+              className={getProtectedLinkClass}
+              onClick={handleProtectedClick}
+            >
+              <Wrench size={18} />
+              <span>Équipements</span>
+            </NavLink>
+
+            <NavLink
+              to={user ? "/people" : "/"}
+              className={getProtectedLinkClass}
+              onClick={handleProtectedClick}
+            >
+              <Users size={18} />
+              <span>Personnels</span>
+            </NavLink>
+          </div>
+          <div className="flex items-center gap-4 min-w-[200px] justify-end">
+            {user ? (
+              <div className="flex items-center gap-3 pl-4 border-l border-white/20">
+                <div className="flex flex-col items-end leading-tight">
+                  <span className="text-white font-bold text-sm tracking-wide">
+                    {user.firstname} {user.lastname}
+                  </span>
+                  <span className="text-white/80 text-xs font-medium">
+                    Connecté
+                  </span>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  className="bg-white/20 hover:bg-red-500 hover:text-white text-white p-2 rounded-full transition-all shadow-sm cursor-pointer"
+                  title="Se déconnecter"
+                >
+                  <LogOut size={18} />
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 opacity-80">
+                <User size={18} className="text-white" />
+                <span className="text-white text-sm font-semibold">
+                  Non connecté
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      </nav>
+    </header>
   );
 }
+
 export default NavBar;

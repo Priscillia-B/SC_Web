@@ -16,9 +16,9 @@ export default function TeamMemberList({
     <div>
       {/* Barre d'ajout */}
       <div className="flex items-center gap-3 mb-4">
-        <UserPlus className="text-indigo-600" size={20} />
+        <UserPlus className="text-blue-700" size={20} />
         <select
-          className="flex-1 p-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer bg-white"
+          className="flex-1 p-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-600 focus:border-blue-600 cursor-pointer bg-white"
           defaultValue=""
           onChange={(e) => {
             if (e.target.value) {
