@@ -4,7 +4,7 @@ import {
   create_people,
   update_people,
   delete_people,
-} from "../api.js";
+} from "../api/peopleApi.js";
 import PeopleMember from "../components/PeopleMember.jsx";
 import Swal from "sweetalert2";
 import { errorPopUp, notify } from "../utils/notify.js";

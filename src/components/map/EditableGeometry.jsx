@@ -99,13 +99,10 @@ export default function EditableGeometry({
     });
   };
 
-  // Leaflet attend [[lat,lng]] pour Polygon et [lat,lng] pour Polyline
-  const visualPositions = isPolygon ? [tempCoordinates] : tempCoordinates;
-
   return (
     <>
       <ShapeComponent
-        positions={visualPositions}
+        positions={tempCoordinates}
         pathOptions={{ color: "black", dashArray: "5, 10", weight: 2 }}
       />
 

@@ -1,5 +1,5 @@
 import { Trash2 } from "lucide-react";
-import { update_team } from "../../api.js";
+import { update_team } from "../../api/teamsApi.js";
 import EditableField from "./EditableField.jsx";
 import { errorPopUp, notify } from "../../utils/notify.js";
 

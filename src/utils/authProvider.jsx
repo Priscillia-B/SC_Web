@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { login, logout, is_logged_in, change_password } from "../api.js";
+import {
+  login,
+  logout,
+  is_logged_in,
+  change_password,
+} from "../api/authApi.js";
 
 import { AuthContext } from "./authContext.js";
 

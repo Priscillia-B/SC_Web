@@ -22,11 +22,12 @@ const MODE_LABELS = {
 
 const TOOLS = [
   { id: "mouse", icon: MousePointer },
+  { id: "edit", icon: Pencil },
+  { id: "trash", icon: Trash2 },
+  { id: "separator", icon: "" },
   { id: "measure", icon: MapPin },
   { id: "polygon", icon: Triangle },
   { id: "line", icon: Slash },
-  { id: "edit", icon: Pencil },
-  { id: "trash", icon: Trash2 },
 ];
 
 export default function ToolBox({
@@ -79,6 +80,9 @@ export default function ToolBox({
           {TOOLS.map((tool) => {
             const Icon = tool.icon;
             const isActive = activeMode === tool.id;
+
+            if (tool.id === "separator")
+              return <div className="border border-neutral-200 h-full"></div>;
 
             return (
               <button

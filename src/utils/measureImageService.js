@@ -1,4 +1,4 @@
-import { upload_image, delete_image } from "../api.js";
+import { upload_image, delete_image } from "../api/imagesApi.js";
 
 // Convertit un fichier en chaîne Base64
 const fileToBase64 = (file) => {
