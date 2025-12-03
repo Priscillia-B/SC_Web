@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { get_projects, create_project } from "../api.js";
+import { get_projects, create_project } from "../api/projectsApi.js";
 import Swal from "sweetalert2";
 import { useNavigate } from "react-router";
 import withReactContent from "sweetalert2-react-content";

@@ -4,7 +4,7 @@ import {
   get_teams_by_id,
   add_member_to_team,
   remove_member_from_team,
-} from "../../api.js";
+} from "../../api/teamsApi.js";
 import TeamHeader from "./TeamHeader.jsx";
 import TeamMemberList from "./TeamMemberList.jsx";
 import { errorPopUp, notify } from "../../utils/notify.js";

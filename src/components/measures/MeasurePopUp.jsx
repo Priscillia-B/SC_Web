@@ -1,11 +1,8 @@
 import { useCallback } from "react";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
-import {
-  update_measures,
-  get_measures_by_id,
-  get_images_by_measure,
-} from "../../api.js";
+import { update_measures, get_measures_by_id } from "../../api/measuresApi.js";
+import { get_images_by_measure } from "../../api/measuresApi.js";
 import { errorPopUp, notify } from "../../utils/notify.js";
 import { processMeasureImages } from "../../utils/measureImageService.js";
 import MeasureEditForm from "./MeasureEditForm.jsx";

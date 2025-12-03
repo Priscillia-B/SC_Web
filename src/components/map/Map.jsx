@@ -13,10 +13,9 @@ import { baseUrl } from "../../../apiUrl.js";
 import {
   create_geometrie,
   delete_geometrie,
-  create_measure,
-  delete_measure,
   update_geometrie,
-} from "../../api.js";
+} from "../../api/geometrieApi.js";
+import { create_measure, delete_measure } from "../../api/measuresApi.js";
 import { ICONS } from "../../utils/constant.js";
 import {
   MapClickMeasureHandler,
@@ -250,6 +249,7 @@ export default function Map({
         center={[48.5839, 7.7455]}
         zoom={14}
         className="h-full w-full"
+        renderer={L.canvas({ tolerance: 0 })}
       >
         <SetViewOnClick coords={centerCoords} />
         <TileLayer
@@ -288,7 +288,18 @@ export default function Map({
               mouseover: () => setHoverMeasureId(m.id),
               mouseout: () => setHoverMeasureId(null),
             }}
-          />
+          >
+            {m.title && (
+              <Tooltip
+                direction="top"
+                offset={[0, -5]}
+                opacity={0.9}
+                permanent={false}
+              >
+                {m.title}
+              </Tooltip>
+            )}
+          </Marker>
         ))}
 
         {/* Géométries */}
@@ -315,15 +326,12 @@ export default function Map({
           if (!data?.coordinates) return null;
 
           const ShapeComp = shape.type === "line" ? Polyline : Polygon;
-          // Leaflet attend [[lat,lng]] pour Polygon et [lat,lng] pour Polyline
-          const positions =
-            shape.type === "polygon" ? [data.coordinates] : data.coordinates;
 
           return (
             <ShapeComp
               key={shape.id}
               pathOptions={GetPolygonStyle(data)}
-              positions={positions}
+              positions={data.coordinates}
               eventHandlers={{
                 click: () => {
                   if (activeMode === MODES.EDIT) {
@@ -336,12 +344,7 @@ export default function Map({
               }}
             >
               {shape.comment && (
-                <Tooltip
-                  direction="top"
-                  offset={[0, -5]}
-                  opacity={0.9}
-                  permanent={false}
-                >
+                <Tooltip direction="top" opacity={0.9} permanent={false}>
                   {shape.comment}
                 </Tooltip>
               )}

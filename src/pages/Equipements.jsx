@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { get_equipements } from "../api.js";
+import { get_equipements } from "../api/projectsApi.js";
 
 function Equipements() {
   const [equipements, setEquipements] = useState([]);

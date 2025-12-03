@@ -5,13 +5,9 @@ import withReactContent from "sweetalert2-react-content";
 import { PlusCircleIcon } from "lucide-react";
 import TeamCard from "../../components/team/TeamCard.jsx";
 import CreateTeamForm from "../../components/team/CreateTeamForm.jsx";
-
-import {
-  get_projects_by_id,
-  get_people,
-  create_team,
-  delete_team,
-} from "../../api.js";
+import { get_projects_by_id } from "../../api/projectsApi.js";
+import { get_people } from "../../api/peopleApi.js";
+import { create_team, delete_team } from "../../api/teamsApi.js";
 import { errorPopUp, notify } from "../../utils/notify.js";
 
 const MySwal = withReactContent(Swal);
