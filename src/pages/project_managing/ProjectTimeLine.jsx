@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback } from "react";
 import { useParams } from "react-router";
 import { History, ArrowUpFromLine, ArrowDownToLine } from "lucide-react";
 
-import { get_measures, get_equipements } from "../../api";
+import { get_measures } from "../../api/measuresApi.js";
+import { get_equipements } from "../../api/projectsApi.js";
 import TimelineColumn from "../../components/timeline/TimelineColumn.jsx";
 
 import MeasurePopUp from "../../components/measures/MeasurePopUp.jsx";

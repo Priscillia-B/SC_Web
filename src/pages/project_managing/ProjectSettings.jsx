@@ -4,8 +4,8 @@ import {
   get_projects_by_id,
   update_project,
   delete_project,
-  delete_all_teams,
-} from "../../api";
+} from "../../api/projectsApi";
+import { delete_all_teams } from "../../api/teamsApi";
 import Swal from "sweetalert2";
 import { Trash2, Save } from "lucide-react";
 import { errorPopUp, notify } from "../../utils/notify";

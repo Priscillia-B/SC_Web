@@ -1,11 +1,11 @@
-import { start, import_qrcode, stop } from "../../api"; 
+import { start, import_qrcode, stop } from "../../api/mobileApi";
 import QrCode from "../QrCode";
 import { errorPopUp } from "../../utils/notify";
 import { Upload, Download } from "lucide-react";
 
 export default function ButtonForMobile({ projectId, type = "import" }) {
   const isExport = type === "export";
-  
+
   const config = isExport
     ? {
         label: "Envoyer vers mobile",
@@ -59,5 +59,5 @@ export default function ButtonForMobile({ projectId, type = "import" }) {
         {config.label}
       </p>
     </button>
-  );  
+  );
 }
