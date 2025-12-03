@@ -17,13 +17,19 @@ export function MapClickMeasureHandler({ isAddingMeasure, onMeasureClick }) {
 }
 
 // Centre la vue de la carte sur de nouvelles coordonnées.
-export function SetViewOnClick({ coords }) {
+export function FlyToLocation({ coords }) {
   const map = useMap();
 
   useEffect(() => {
     if (!coords) return;
-    map.setView(coords, map.getZoom());
-  }, [coords?.[0], coords?.[1], map]);
+    if (coords.lat !== undefined && coords.lng !== undefined) {
+      map.flyTo([coords.lat, coords.lng], 17, {
+        duration: 1.5,
+      });
+    } else if (Array.isArray(coords)) {
+      map.setView(coords, map.getZoom());
+    }
+  }, [coords, map]);
 
   return null;
 }

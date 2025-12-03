@@ -15,8 +15,8 @@ export async function create_equipment(data) {
     throw new Error(msg);
   }
 
-  const newProject = await res.json();
-  return newProject;
+  const equipment = await res.json();
+  return equipment;
 }
 
 export async function update_equipment(id, data) {
@@ -34,8 +34,8 @@ export async function update_equipment(id, data) {
     throw new Error(msg);
   }
 
-  const updatedProject = await res.json();
-  return updatedProject;
+  const equipment = await res.json();
+  return equipment;
 }
 
 export async function delete_equipment(id) {

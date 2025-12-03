@@ -19,8 +19,8 @@ import { create_measure, delete_measure } from "../../api/measuresApi.js";
 import { ICONS } from "../../utils/constant.js";
 import {
   MapClickMeasureHandler,
-  SetViewOnClick,
   GetPolygonStyle,
+  FlyToLocation,
 } from "../../utils/mapTools.js";
 import MeasurePopUp from "../measures/MeasurePopUp.jsx";
 import question_icon from "../../assets/circle-question-regular-full.svg";
@@ -30,6 +30,7 @@ import ToolBox from "./ToolBox.jsx";
 import EditableGeometry from "./EditableGeometry.jsx";
 import { GeometryForm } from "./GeometryForm.jsx";
 import { errorPopUp, notify } from "../../utils/notify.js";
+import SearchBar from "./SearchBar.jsx";
 
 const MODES = {
   MOUSE: "mouse",
@@ -51,6 +52,7 @@ export default function Map({
   const [drawingProps, setDrawingProps] = useState(null);
   const drawingRef = useRef(null);
   const [editingShape, setEditingShape] = useState(null);
+  const [searchedLocation, setSearchedLocation] = useState(null);
 
   const showMeasurePopup = MeasurePopUp(equipments, updateMap);
   const geometries = project?.geometries || [];
@@ -248,13 +250,18 @@ export default function Map({
         }}
       />
 
+      {/* Barre de recherche connectée */}
+      <SearchBar onLocationSelect={(loc) => setSearchedLocation(loc)} />
+
       <MapContainer
         center={[48.5839, 7.7455]}
         zoom={14}
         className="h-full w-full"
         renderer={L.canvas({ tolerance: 0 })}
       >
-        <SetViewOnClick coords={centerCoords} />
+        <FlyToLocation coords={centerCoords} />
+        <FlyToLocation coords={searchedLocation} />
+
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           maxZoom={17}
