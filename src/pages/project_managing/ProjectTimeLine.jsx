@@ -29,7 +29,7 @@ export default function ProjectTimeline() {
         .filter((m) => m.projectId === projectId)
         .map((m) => ({
           ...m,
-          equipmentName: m.equipment ? m.equipment.name : "Type inconnu",
+          equipmentName: m.equipment ? m.equipment.name : "Aucun équipement",
         }));
 
       const sortedPose = [...projectMeasures]
