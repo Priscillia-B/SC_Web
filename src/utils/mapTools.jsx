@@ -1,6 +1,7 @@
 import { useMap } from "react-leaflet";
 import { useEffect } from "react";
 import { useMapEvents } from "react-leaflet";
+import { Marker } from "react-leaflet";
 
 // Composant qui écoute les événements de clic sur la carte
 // et déclenche l'ajout d'une mesure si le mode est actif.
@@ -17,7 +18,7 @@ export function MapClickMeasureHandler({ isAddingMeasure, onMeasureClick }) {
 }
 
 // Centre la vue de la carte sur de nouvelles coordonnées.
-export function FlyToLocation({ coords }) {
+export function FlyToLocation({ coords, markerPosition, setMarkerPosition }) {
   const map = useMap();
 
   useEffect(() => {
@@ -26,12 +27,13 @@ export function FlyToLocation({ coords }) {
       map.flyTo([coords.lat, coords.lng], 17, {
         duration: 1.5,
       });
+      setMarkerPosition([coords.lat, coords.lng]);
     } else if (Array.isArray(coords)) {
       map.setView(coords, map.getZoom());
     }
-  }, [coords, map]);
+  }, [coords, map, setMarkerPosition]);
 
-  return null;
+  return markerPosition ? <Marker position={markerPosition} /> : null;
 }
 
 // Détermine le style de tracé Leaflet pour une forme géométrique donnée.
