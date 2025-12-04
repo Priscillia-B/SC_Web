@@ -28,7 +28,6 @@ export default function MeasureEditForm({
     formatDateForInput(initialData.uninstallDate)
   );
 
-  // 1. On réutilise la Ref (c'est le plus robuste si bien géré)
   const fileInputRef = useRef(null);
 
   // Synchronisation avec le parent
@@ -83,7 +82,7 @@ export default function MeasureEditForm({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Ex: Place des halles"
-          className="swal2-input !w-full !m-0 !mt-1 !px-2 !text-base"
+          className="swal2-input w-full! m-0! mt-1! px-2! text-base!"
         />
       </div>
       <div className="flex gap-3 w-full">
@@ -94,7 +93,7 @@ export default function MeasureEditForm({
           <select
             value={equipmentId}
             onChange={(e) => setEquipmentId(e.target.value)}
-            className="swal2-select !w-full !m-0 !mt-1 !text-base !h-[40px] border border-gray-300 rounded"
+            className="swal2-select w-full! m-0! mt-1! text-base! h-10! border border-gray-300 rounded"
           >
             <option value="">-- Choisir un équipement --</option>
             {equipments.map((eq) => (
@@ -110,14 +109,14 @@ export default function MeasureEditForm({
           <input
             type="number"
             min="0"
-            value={equipmentCount || 0}
+            value={equipmentCount}
             onChange={(e) => {
               const val = e.target.value;
-              setEquipmentCount(val === "" ? 0 : val);
+              setEquipmentCount(val);
             }}
             onFocus={(e) => e.target.value === "0" && setEquipmentCount("")}
             onBlur={(e) => e.target.value === "" && setEquipmentCount(0)}
-            className="swal2-input !w-full !m-0 !mt-1 !px-2 !text-base"
+            className="swal2-input w-full! m-0! mt-1! px-2! text-base!"
           />
         </div>
       </div>
@@ -131,7 +130,7 @@ export default function MeasureEditForm({
             type="datetime-local"
             value={installDate}
             onChange={(e) => setInstallDate(e.target.value)}
-            className="swal2-input !w-full !m-0 !mt-1 !px-2 !text-sm"
+            className="swal2-input w-full! m-0! mt-1! px-2! text-sm!"
           />
         </div>
         <div className="flex-1">
@@ -141,7 +140,7 @@ export default function MeasureEditForm({
             type="datetime-local"
             value={uninstallDate}
             onChange={(e) => setUninstallDate(e.target.value)}
-            className="swal2-input !w-full !m-0 !mt-1 !px-2 !text-sm"
+            className="swal2-input w-full! m-0! mt-1! px-2! text-sm!"
           />
         </div>
       </div>
@@ -152,7 +151,7 @@ export default function MeasureEditForm({
           value={comment}
           onChange={(e) => setComment(e.target.value)}
           placeholder="Détails (optionnel)..."
-          className="swal2-textarea !w-full !m-0 !mt-1 resize-none !text-base"
+          className="swal2-textarea w-full! m-0! mt-1! resize-none text-base!"
         />
       </div>
 
@@ -212,7 +211,7 @@ export default function MeasureEditForm({
           <span>
             Vous pouvez ajouter plusieurs images à la fois. <br />
             Survolez une image pour la supprimer.
-          </span>
+          </span> 
         </div>
       </div>
     </div>

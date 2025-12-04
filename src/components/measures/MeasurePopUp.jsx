@@ -33,7 +33,7 @@ export default function MeasurePopUp(
 
         const initialData = {
           equipmentId: details.equipment?.id?.toString() || "",
-          equipmentCount: details.equipmentCount || "",
+          equipmentCount: details.equipmentCount ?? 0,
           title: details.title || "",
           comment: details.comment || "",
           installDate: details.installDate || "",
