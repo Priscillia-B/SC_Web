@@ -311,7 +311,9 @@ export default function Map({
             icon={getIcon(m)}
             eventHandlers={{
               click: () => {
-                (activeMode === MODES.MOUSE || activeMode === MODES.EDIT) &&
+                (activeMode === MODES.MOUSE ||
+                  activeMode === MODES.EDIT ||
+                  activeMode === MODES.MEASURE) &&
                   showMeasurePopup(m.id),
                   activeMode === MODES.TRASH && handleDeleteMeasure(m.id);
               },
