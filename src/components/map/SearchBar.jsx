@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Search, Loader2, MapPin, X } from "lucide-react";
 import { search_streets } from "../../api/searchApi.js";
 
-export default function SearchBar({ onLocationSelect }) {
+export default function SearchBar({ onLocationSelect, setMarkerPosition }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [results, setResults] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -78,6 +78,7 @@ export default function SearchBar({ onLocationSelect }) {
     setSearchTerm("");
     setResults([]);
     setShowDropdown(false);
+    setMarkerPosition(null);
   };
 
   return (

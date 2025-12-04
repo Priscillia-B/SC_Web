@@ -21,7 +21,7 @@ import {
   MapClickMeasureHandler,
   GetPolygonStyle,
   FlyToLocation,
-} from "../../utils/mapTools.js";
+} from "../../utils/mapTools.jsx";
 import MeasurePopUp from "../measures/MeasurePopUp.jsx";
 import question_icon from "../../assets/circle-question-regular-full.svg";
 import plot_image from "../../assets/plot.svg";
@@ -54,6 +54,7 @@ export default function Map({
   const drawingRef = useRef(null);
   const [editingShape, setEditingShape] = useState(null);
   const [searchedLocation, setSearchedLocation] = useState(null);
+  const [markerPosition, setMarkerPosition] = useState(null);
 
   const showMeasurePopup = MeasurePopUp(equipments, updateMap);
   const geometries = project?.geometries || [];
@@ -263,7 +264,10 @@ export default function Map({
         </p>
       </div>
 
-      <SearchBar onLocationSelect={(loc) => setSearchedLocation(loc)} />
+      <SearchBar
+        onLocationSelect={(loc) => setSearchedLocation(loc)}
+        setMarkerPosition={setMarkerPosition}
+      />
 
       <MapContainer
         center={[48.5839, 7.7455]}
@@ -272,7 +276,11 @@ export default function Map({
         renderer={L.canvas({ tolerance: 0 })}
       >
         <FlyToLocation coords={centerCoords} />
-        <FlyToLocation coords={searchedLocation} />
+        <FlyToLocation
+          coords={searchedLocation}
+          markerPosition={markerPosition}
+          setMarkerPosition={setMarkerPosition}
+        />
 
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -310,18 +318,7 @@ export default function Map({
               mouseover: () => setHoverMeasureId(m.id),
               mouseout: () => setHoverMeasureId(null),
             }}
-          >
-            {m.title && (
-              <Tooltip
-                direction="top"
-                offset={[0, -5]}
-                opacity={0.9}
-                permanent={false}
-              >
-                {m.title}
-              </Tooltip>
-            )}
-          </Marker>
+          />
         ))}
 
         {/* Géométries */}
