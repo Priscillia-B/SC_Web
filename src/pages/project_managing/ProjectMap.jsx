@@ -65,23 +65,7 @@ export default function ProjectMap() {
         />
       </div>
 
-      <div
-        className="
-          absolute 
-          right-4                /* Marge à droite */
-          top-4                  /* Collé en haut avec une petite marge */
-          h-[70%]                /* Hauteur fixe (60% de l'écran) */
-          w-90                   /* Largeur fixe */
-          z-[1000]               /* Au-dessus de la carte Leaflet */
-          flex flex-col 
-          bg-white/80            /* Fond blanc semi-transparent */
-          backdrop-blur-md       /* Effet de flou derrière la liste */
-          rounded-2xl            /* Bords arrondis */
-          shadow-xl              /* Ombre portée */
-          border border-white/50 /* Bordure fine */
-          overflow-hidden
-      "
-      >
+      <div className="absolute right-4 top-4 h-[70%] w-90 flex flex-col bg-white/80 backdrop-blur-md rounded-2xl shadow-xl border border-white/50 overflow-hidden">
         <div className="p-4 border-b border-gray-200/50 bg-white/40 backdrop-blur-sm">
           <h2 className="font-bold text-gray-800 text-lg">
             Mesures ({project.securityMeasures?.length || 0})

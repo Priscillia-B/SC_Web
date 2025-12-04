@@ -11,11 +11,26 @@ import {
   KeyRound,
   Menu,
 } from "lucide-react";
+import { useRef, useEffect } from "react";
 
 function NavBar() {
   const { user, logOut, setNeedPasswordChange } = useContext(AuthContext);
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setIsMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   const getHomeLinkClass = ({ isActive }) => {
     const baseClass =
@@ -128,8 +143,12 @@ function NavBar() {
                   </div>
                   <Menu size={24} className="text-white" />
                 </button>
+
                 {isMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-56 rounded-lg shadow-lg bg-white border border-gray-200 z-10 overflow-hidden">
+                  <div
+                    ref={menuRef}
+                    className="absolute right-0 mt-2 w-56 rounded-lg shadow-lg bg-white border border-gray-200 overflow-hidden"
+                  >
                     <div className="py-1">
                       <button
                         onClick={handleChangePassword}
