@@ -32,7 +32,7 @@ export default function ProjectSettings() {
     return <div className="p-8 text-center">Projet introuvable</div>;
 
   return (
-    <div className="flex flex-col h-full w-full p-4 md:p-6">
+    <div className="flex flex-col h-full w-full p-4">
       <header className="flex flex-col gap-4 border-b border-gray-200 pb-6 mb-6 shrink-0 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-3">
           <div className="rounded-lg bg-blue-100 p-3 text-blue-600 shadow-sm">

@@ -61,3 +61,53 @@ export async function is_logged_in() {
   const data = await res.json();
   return data;
 }
+
+export async function init_user({
+  username,
+  firstname,
+  lastname,
+  password,
+  autoLogin = false,
+}) {
+  const res = await fetch(
+    `${baseUrl}/api/v1/init/create-user?autoLogin=${autoLogin}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password, firstname, lastname }),
+      credentials: "include",
+    }
+  );
+
+  let data;
+  try {
+    data = await res.json();
+  } catch {
+    data = {};
+  }
+
+  if (!res.ok) {
+    throw new Error(
+      data.error || "Erreur lors de la création de l'utilisateur"
+    );
+  }
+
+  return data;
+}
+
+export async function init_user_test() {
+  const res = await fetch(`${baseUrl}/api/v1/init/test`, {
+    credentials: "include",
+  });
+
+  let data;
+  try {
+    data = await res.json();
+  } catch {
+    data = {};
+  }
+
+  if (!res.ok) {
+    throw new Error(data.error || "Erreur lors du test d'initialisation");
+  }
+}

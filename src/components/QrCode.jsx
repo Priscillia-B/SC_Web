@@ -11,7 +11,7 @@ export default async function QrCode(datajson) {
 
     return Swal.fire({
       title: "QR Code de chargement",
-      text: "Voici votre QR Code de chargement. Scanner ce QRCode avec l'application mobile pour transférer vos données.",
+      text: "Scannez ce QRCode avec l'application mobile pour transférer les données.",
       imageUrl: dataUrl,
       imageWidth: 250,
       imageHeight: 250,

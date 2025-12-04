@@ -1,11 +1,21 @@
 import { NavLink, useNavigate } from "react-router";
-import { useContext } from "react";
+import { useState, useContext } from "react";
 import { AuthContext } from "../utils/authContext";
-import { Home, Briefcase, Wrench, Users, LogOut, User } from "lucide-react";
+import {
+  Home,
+  Briefcase,
+  Wrench,
+  Users,
+  LogOut,
+  User,
+  KeyRound,
+  Menu,
+} from "lucide-react";
 
 function NavBar() {
-  const { user, logOut } = useContext(AuthContext);
+  const { user, logOut, setNeedPasswordChange } = useContext(AuthContext);
   const navigate = useNavigate();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const getHomeLinkClass = ({ isActive }) => {
     const baseClass =
@@ -35,8 +45,15 @@ function NavBar() {
   };
 
   const handleLogout = async () => {
-    await logOut(); 
-    navigate("/"); 
+    await logOut();
+    setIsMenuOpen(false);
+    navigate("/");
+  };
+
+  const handleChangePassword = async () => {
+    setNeedPasswordChange(true);
+    setIsMenuOpen(false);
+    navigate("/");
   };
 
   return (
@@ -96,22 +113,41 @@ function NavBar() {
           </div>
           <div className="flex items-center gap-4 min-w-[200px] justify-end">
             {user ? (
-              <div className="flex items-center gap-3 pl-4 border-l border-white/20">
-                <div className="flex flex-col items-end leading-tight">
-                  <span className="text-white font-bold text-sm tracking-wide">
-                    {user.firstname} {user.lastname}
-                  </span>
-                  <span className="text-white/80 text-xs font-medium">
-                    Connecté
-                  </span>
-                </div>
+              <div className="relative">
                 <button
-                  onClick={handleLogout}
-                  className="bg-white/20 hover:bg-red-500 hover:text-white text-white p-2 rounded-full transition-all shadow-sm cursor-pointer"
-                  title="Se déconnecter"
+                  onClick={() => setIsMenuOpen(!isMenuOpen)}
+                  className="flex items-center gap-3 pl-4 border-l border-white/20 cursor-pointer"
                 >
-                  <LogOut size={18} />
+                  <div className="flex flex-col items-end leading-tight">
+                    <span className="text-white font-bold text-sm tracking-wide">
+                      {user.firstname} {user.lastname}
+                    </span>
+                    <span className="text-white/80 text-xs font-medium">
+                      Connecté
+                    </span>
+                  </div>
+                  <Menu size={24} className="text-white" />
                 </button>
+                {isMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-56 rounded-lg shadow-lg bg-white border border-gray-200 z-10 overflow-hidden">
+                    <div className="py-1">
+                      <button
+                        onClick={handleChangePassword}
+                        className="w-full text-left text-gray-700 flex items-center px-4 py-2 text-sm hover:bg-gray-50 transition-colors duration-150 cursor-pointer"
+                      >
+                        <KeyRound className="mr-3 h-5 w-5 text-gray-400" />
+                        <span>Modifier le mot de passe</span>
+                      </button>
+                      <button
+                        onClick={handleLogout}
+                        className="w-full text-left text-red-600 flex items-center px-4 py-2 text-sm hover:bg-red-50 transition-colors duration-150 cursor-pointer"
+                      >
+                        <LogOut className="mr-3 h-5 w-5 text-red-400" />
+                        <span>Se déconnecter</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="flex items-center gap-2 opacity-80">

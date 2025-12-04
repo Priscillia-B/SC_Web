@@ -4,6 +4,8 @@ import {
   logout,
   is_logged_in,
   change_password,
+  init_user,
+  init_user_test,
 } from "../api/authApi.js";
 
 import { AuthContext } from "./authContext.js";
@@ -48,6 +50,29 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const initUser = async ({ username, firstname, lastname, password, autoLogin = false }) => {
+    const data = await init_user({ username, firstname, lastname, password, autoLogin });
+    if (autoLogin) {
+      const currentUser = await is_logged_in();
+      setUser(currentUser);
+      setIsLoggedIn(true);
+    }
+    return data;
+  };
+
+  const isInitializationRequired = async () => {
+    try {
+      await init_user_test();
+    } catch (err) {
+      if (err.message === "Initialization has already been completed") {
+        return false;
+      }
+      console.log("Initialization can proceed");
+      return true;
+    }
+    return true;
+  };
+  
   useEffect(() => {
     const getAuth = async () => {
       try {
@@ -72,6 +97,9 @@ export function AuthProvider({ children }) {
         logIn,
         logOut,
         changePassword,
+        initUser,
+        isInitializationRequired,
+        setNeedPasswordChange
       }}
     >
       {children}
