@@ -24,7 +24,7 @@ export function FlyToLocation({ coords, markerPosition, setMarkerPosition }) {
   useEffect(() => {
     if (!coords) return;
     if (coords.lat !== undefined && coords.lng !== undefined) {
-      map.flyTo([coords.lat, coords.lng], 17, {
+      map.flyTo([coords.lat, coords.lng], 18, {
         duration: 1.5,
       });
       setMarkerPosition([coords.lat, coords.lng]);

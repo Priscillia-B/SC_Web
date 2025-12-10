@@ -284,7 +284,7 @@ export default function Map({
 
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          maxZoom={17}
+          maxZoom={18}
           minZoom={13}
           url={`${baseUrl}/api/v1/map/{z}/{x}/{y}.png`}
           //url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" // carte de base avec tous les commerces dessus (version en ligne)
