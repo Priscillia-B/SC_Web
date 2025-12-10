@@ -1,5 +1,12 @@
 import { useState, forwardRef, useImperativeHandle, useEffect } from "react";
 import { useMapEvents, Polygon, Marker, useMap, Polyline } from "react-leaflet";
+import L from "leaflet";
+
+const handleIcon = new L.DivIcon({
+  className: "bg-white border-2 border-blue-500 rounded-full cursor-pointer",
+  iconSize: [12, 12],
+  iconAnchor: [6, 6],
+});
 
 /**
  * Composant de gestion du dessin Leaflet. Il capture les clics pour créer des formes.
@@ -110,7 +117,7 @@ const DrawingHandler = forwardRef(
     return (
       <>
         {latLngs.map((pos, index) => (
-          <Marker key={index.toString()} position={pos} />
+          <Marker key={index.toString()} position={pos} icon={handleIcon} />
         ))}
 
         {latLngs.length > 1 && (
