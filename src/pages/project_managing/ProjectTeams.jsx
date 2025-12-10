@@ -36,7 +36,7 @@ export default function ProjectTeams() {
     } catch (err) {
       console.error("Erreur lors du chargement des données:", err);
       setError(
-        err.message || "Erreur lors du chargement des équipes ou du personnel."
+        err.message || "Erreur lors du chargement des équipes ou de l'employé."
       );
     } finally {
       setLoading(false);
@@ -55,7 +55,7 @@ export default function ProjectTeams() {
 
   const handleCreateTeam = async (name, number) => {
     if (!projectId) {
-      errorPopUp("ID du projet manquant");
+      errorPopUp("ID de l'événement manquant");
       return;
     }
 
@@ -188,7 +188,7 @@ export default function ProjectTeams() {
   if (!projectId) {
     return (
       <p className="text-center text-red-500 p-10">
-        Erreur : Aucun ID de projet trouvé dans l'URL.
+        Erreur : Aucun ID d'événement trouvé dans l'URL.
       </p>
     );
   }
@@ -223,7 +223,7 @@ export default function ProjectTeams() {
               Gestion des Équipes
             </h1>
             <p className="text-gray-500 text-sm">
-              Organisation des membres du projet
+              Organisation des membres de l'événement
             </p>
           </div>
         </div>
@@ -259,7 +259,7 @@ export default function ProjectTeams() {
               <p className="text-gray-500 text-lg">
                 {searchTerm
                   ? "Aucune équipe ne correspond à votre recherche."
-                  : "Aucune équipe trouvée pour ce projet."}
+                  : "Aucune équipe trouvée pour cet événement."}
               </p>
             </div>
           ) : (

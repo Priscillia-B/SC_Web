@@ -27,11 +27,11 @@ export default function DangerZone({projectId}) {
     if (result.isConfirmed) {
       try {
         await delete_project(projectId);
-        notify("Projet supprimé !");
-        navigate("/projets");
+        notify("Événement supprimé !");
+        navigate("/projects");
       } catch (error) {
         console.error("Error deleting project:", error);
-        errorPopUp("Impossible de supprimer le projet");
+        errorPopUp("Impossible de supprimer l'événement");
       }
     }
   };
@@ -39,7 +39,7 @@ export default function DangerZone({projectId}) {
   const handleDeleteAllTeams = async () => {  
     const result = await Swal.fire({
       title: "Êtes-vous sûr ?",
-      text: "Cette action supprimera toutes les équipes associées au projet !",
+      text: "Cette action supprimera toutes les équipes associées à l'événement !",
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#d33",
@@ -68,7 +68,7 @@ export default function DangerZone({projectId}) {
       <div className="space-y-4">
         <div className={BOX_CLASS}>
           <p className="text-red-800 font-bold mb-2">
-            Supprimer toutes les équipes associées à ce projet.
+            Supprimer toutes les équipes associées à cet événement.
           </p>
           <button onClick={handleDeleteAllTeams} className={BTN_CLASS}>
             <Trash2 size={20} />
@@ -77,11 +77,11 @@ export default function DangerZone({projectId}) {
         </div>
         <div className={BOX_CLASS}>
           <p className="text-red-800 font-bold mb-2">
-            Supprimer définitivement ce projet.
+            Supprimer définitivement cet événement.
           </p>
           <button onClick={handleDelete} className={BTN_CLASS}>
             <Trash2 size={20} />
-            Supprimer le projet
+            Supprimer l'événement
           </button>
         </div>
       </div>

@@ -11,7 +11,7 @@ export default function HomePage() {
   const [initializationRequired, setInitializationRequired] = useState(false);
 
   const handleGoToProject = () => {
-    navigate("/projets");
+    navigate("/projects");
   };
 
   useEffect(() => {

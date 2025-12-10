@@ -40,16 +40,16 @@ npx playwright test tests/auth_test.spec.js -g "admin logs in" --headed --slow-m
 - `PLAYWRIGHT_BROWSERS_PATH=0` : si vous préférez que Playwright télécharge les navigateurs dans le dossier du projet (CI parfois nécessaire).
 
 ## Plan de test 
-Objectif : couvrir les flows principaux de l'application (authentification, navigation, gestion de projets/équipes/équipements, map & mesures, export).
+Objectif : couvrir les flows principaux de l'application (authentification, navigation, gestion d'événements/équipes/équipements, map & points à sécuriser, export).
 
 - Authentification
   - Vérifier affichage du formulaire de connexion, validations et connexion/déconnexion.
 
 - Navigation / UI principale
-  - Vérifier que les pages principales (Projets, Équipements, Équipes, Carte, Personnes) s'ouvrent et affichent leurs composants clés.
+  - Vérifier que les pages principales (Événements, Équipements, Équipes, Carte, Personnes) s'ouvrent et affichent leurs composants clés.
 
-- Projets
-  - Lister projets, ouvrir page projet, vérifier exports (PDF/Excel), vérifier page paramètres du projet.
+- Événements
+  - Lister les événements, ouvrir page événement, vérifier exports (PDF/Excel), vérifier page paramètres de l'événement.
 
 - Équipes
   - Vérifier listing, création d'équipe, affichage des membres.
@@ -57,8 +57,8 @@ Objectif : couvrir les flows principaux de l'application (authentification, navi
 - Équipements
   - Vérifier listing et détails succincts d'un équipement.
 
-- Carte & Mesures
-  - Vérifier que la carte se charge, que les outils de dessin sont disponibles et qu'un ajout de mesure peut être initié.
+- Carte & Points à sécuriser
+  - Vérifier que la carte se charge, que les outils de dessin sont disponibles et qu'un ajout de point à sécuriser peut être initié.
 
 - Export + Import
   - Vérifier les boutons d'export, le démarrage de téléchargements et les états d'UI (loader, messages).

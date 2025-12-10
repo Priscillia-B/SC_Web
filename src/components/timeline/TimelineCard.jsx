@@ -56,7 +56,7 @@ export default function TimelineCard({ measure, date, type, onEdit }) {
             onEdit(measure.id, measure.id);
           }}
           className="p-1.5 text-gray-400 bg-gray-50 hover:bg-blue-50 hover:text-blue-600 rounded-full transition-colors opacity-60 group-hover:opacity-100 cursor-pointer"
-          title="Modifier cette mesure"
+          title="Modifier ce point"
         >
           <Pencil size={14} />
         </button>

@@ -23,8 +23,7 @@ export default function ProjectMap() {
         const res = await get_projects_by_id(projectId);
         setProject(res);
       } catch (error) {
-        console.error("Erreur lors du chargement du projet :", error);
-        console.error("Erreur lors du chargement du projet :", error);
+        console.error("Erreur lors du chargement de l'événement :", error);
       }
     };
 
@@ -38,10 +37,8 @@ export default function ProjectMap() {
         setEquipments(res);
       } catch (error) {
         console.error("Erreur chargement équipements :", error);
-        console.error("Erreur chargement équipements :", error);
       }
     };
-    loadEquipments();
     loadEquipments();
   }, []);
 
@@ -68,7 +65,7 @@ export default function ProjectMap() {
       <div className="absolute right-4 top-4 h-[70%] w-90 flex flex-col bg-white/80 backdrop-blur-md rounded-2xl shadow-xl border border-white/50 overflow-hidden">
         <div className="p-4 border-b border-gray-200/50 bg-white/40 backdrop-blur-sm">
           <h2 className="font-bold text-gray-800 text-lg">
-            Mesures ({project.securityMeasures?.length || 0})
+            Points à sécuriser ({project.securityMeasures?.length || 0})
           </h2>
         </div>
 

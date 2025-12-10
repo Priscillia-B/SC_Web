@@ -22,7 +22,7 @@ export default function PeoplePage() {
         const data = await get_people();
         setPeople(data);
       } catch (err) {
-        setError(err.message || "Erreur lors du chargement des personnels");
+        setError(err.message || "Erreur lors du chargement des employés");
       } finally {
         setLoading(false);
       }
@@ -37,7 +37,7 @@ export default function PeoplePage() {
       setPeople([...people, createdMember]);
       notify("Membre ajouté avec succès !");
     } catch {
-      errorPopUp("Erreur lors de l'ajout du personnel");
+      errorPopUp("Erreur lors de l'ajout de l'employé");
     }
   };
 
@@ -54,7 +54,7 @@ export default function PeoplePage() {
       );
       notify("Informations mises à jour.");
     } catch {
-      errorPopUp("Erreur lors de la mise à jour du personnel");
+      errorPopUp("Erreur lors de la mise à jour de l'employé");
     }
   };
 
@@ -73,9 +73,9 @@ export default function PeoplePage() {
         try {
           await delete_people(memberId);
           setPeople(people.filter((member) => member.id !== memberId));
-          notify("Personnel supprimé !");
+          notify("Employé supprimé !");
         } catch {
-          errorPopUp("Erreur lors de la suppression du personnel");
+          errorPopUp("Erreur lors de la suppression de l'employé");
         }
       }
     });
@@ -115,7 +115,7 @@ export default function PeoplePage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-gray-800">
-              Gestion des Personnels
+              Gestion des Employés
             </h1>
             <p className="text-gray-500 text-sm">
               Gérez les membres de l'équipe

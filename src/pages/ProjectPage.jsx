@@ -27,7 +27,7 @@ export default function ProjectPage() {
       );
       setProjects(sortedData);
     } catch (err) {
-      setError(err.message || "Erreur lors du chargement des projets");
+      setError(err.message || "Erreur lors du chargement des événements");
     } finally {
       setLoading(false);
     }
@@ -41,7 +41,7 @@ export default function ProjectPage() {
     let formData = { name: "", description: "", beginsAt: "", endsAt: "" };
 
     MySwal.fire({
-      title: "Créer un nouveau projet",
+      title: "Créer un nouvel événement",
       html: (
         <CreateProjectForm
           onUpdate={(data) => {
@@ -84,7 +84,7 @@ export default function ProjectPage() {
           notify(`"${projectData.name}" a été ajouté.`);
           loadProjects();
         } catch {
-          errorPopUp("Le projet n'a pas pu être sauvegardé.");
+          errorPopUp("L'événement n'a pas pu être sauvegardé.");
         }
       }
     });
@@ -92,7 +92,7 @@ export default function ProjectPage() {
 
   const handleClickProject = (projectId) => {
     localStorage.setItem("lastProject", projectId);
-    navigate(`/projets/${projectId}`);
+    navigate(`/projects/${projectId}`);
   };
 
   const filteredProjects = projects.filter((project) => {
@@ -155,7 +155,7 @@ export default function ProjectPage() {
         {!searchTerm && lastProject && (
           <div className="mb-8">
             <h3 className="text-sm font-bold uppercase tracking-wider mb-2">
-              Dernier projet visité
+              Dernier événement visité
             </h3>
             <ProjectItem project={lastProject} onClick={handleClickProject} />
             <hr className="mt-6 border-gray-300" />
@@ -165,7 +165,7 @@ export default function ProjectPage() {
         <div className="flex flex-col gap-2">
           {!searchTerm && (
             <h3 className="text-sm font-bold uppercase tracking-wider">
-              Tous les projets
+              Tous les événements
             </h3>
           )}
 

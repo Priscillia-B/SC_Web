@@ -12,7 +12,7 @@ export default function ProjectHeader({
           <Briefcase size={28} />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">Mes Projets</h1>
+          <h1 className="text-2xl font-bold text-gray-800">Mes Événements</h1>
           <p className="text-gray-500 text-sm">
             Gérez vos événements et chantiers
           </p>
@@ -36,7 +36,7 @@ export default function ProjectHeader({
           className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-5 rounded-lg transition-all shadow-sm active:scale-95 whitespace-nowrap cursor-pointer"
         >
           <CirclePlus size={20} />
-          <span>Nouveau projet</span>
+          <span>Nouvel événement</span>
         </button>
       </div>
     </div>

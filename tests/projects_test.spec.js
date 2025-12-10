@@ -8,7 +8,7 @@ test('export page display', async ({ page, login }) => {
     await login();
     await expect(page.getByRole('button', { name: 'Se déconnecter' }).filter({ hasText: 'Se déconnecter' })).toBeVisible();
 
-    await page.getByRole('link', { name: 'Projets' }).click();
+    await page.getByRole('link', { name: 'Événements' }).click();
     await page.getByRole('heading', { name: 'Course contre la faim' }).click();
     await page.getByRole('link').filter({ hasText: /^$/ }).nth(3).click();
 
@@ -27,7 +27,7 @@ test('pdf export', async ({ page, login }) => {
     await login();
     await expect(page.getByRole('button', { name: 'Se déconnecter' }).filter({ hasText: 'Se déconnecter' })).toBeVisible();
 
-    await page.getByRole('link', { name: 'Projets' }).click();
+    await page.getByRole('link', { name: 'Événements' }).click();
     await page.getByRole('heading', { name: 'Course contre la faim' }).click();
     await page.getByRole('link').filter({ hasText: /^$/ }).nth(3).click();
     await page.getByRole('button', { name: 'Exporter les données' }).click();
@@ -49,7 +49,7 @@ test('excel export', async ({ page, login }) => {
     await login();
     await expect(page.getByRole('button', { name: 'Se déconnecter' }).filter({ hasText: 'Se déconnecter' })).toBeVisible();
 
-    await page.getByRole('link', { name: 'Projets' }).click();
+    await page.getByRole('link', { name: 'Événements' }).click();
     await page.getByRole('heading', { name: 'Course contre la faim' }).click();
     await page.getByRole('link').filter({ hasText: /^$/ }).nth(3).click();
     await page.getByRole('button', { name: 'Exporter les données' }).click();

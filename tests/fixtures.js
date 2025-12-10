@@ -8,7 +8,7 @@ import { test as base, expect } from '@playwright/test';
  * Helpers exported:
  * - `login(username?, password?)` : attempts to sign in using many selector fallbacks
  * - `logout()` : attempts to sign out using common selectors
- * - `navigateTo(route)` : navigate to a hash route (e.g. '/projets')
+ * - `navigateTo(route)` : navigate to a hash route (e.g. '/projects')
  *
  * These helpers are intentionally defensive: they try several selector
  * strategies to be resilient to small UI differences. Adjust selectors if
@@ -120,7 +120,7 @@ export const test = base.extend({
   // navigateTo fixture yields a small helper to navigate to app routes
   navigateTo: async ({ page }, use) => {
     const nav = async (route) => {
-      // Accept: '/projets', 'projets', '/#/projets'
+      // Accept: '/projects', 'projets', '/#/projects'
       if (typeof route !== 'string') route = '/';
       if (route.startsWith('/#/')) {
         await page.goto(route);
