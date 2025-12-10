@@ -27,24 +27,24 @@ export default function ProjectForm({ project }) {
         endsAt: new Date(endsAt).toISOString(),
         description,
       });
-      notify("Projet mis à jour !");
+      notify("Événement mis à jour !");
     } catch (error) {
       console.error("Error updating project:", error);
-      errorPopUp("Impossible de mettre à jour le projet");
+      errorPopUp("Impossible de mettre à jour l'événement");
     }
   };
 
   return (
     <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-200 h-full flex flex-col">
       <h2 className="text-xl font-bold text-gray-800 mb-5">
-        Informations du projet
+        Informations de l'événement
       </h2>
 
       <form onSubmit={handleSave} className="space-y-6 flex-1">
         <div>
           <label htmlFor="name" className={LABEL_STYLE}>
             <Type size={16} className="text-blue-500" />
-            Nom du projet
+            Nom de l'événement
           </label>
           <input
             type="text"
@@ -96,7 +96,7 @@ export default function ProjectForm({ project }) {
             name="description"
             defaultValue={project.description}
             className={`${INPUT_STYLE} h-40 resize-none`}
-            placeholder="Décrivez les objectifs et le contexte du projet..."
+            placeholder="Décrivez les objectifs et le contexte de l'événement..."
           />
         </div>
 

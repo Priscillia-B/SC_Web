@@ -8,7 +8,7 @@ export default function ProjectList({ projects, onProjectClick, searchTerm }) {
       <div className="h-64 flex flex-col items-center justify-center text-gray-400">
         <FolderOpen size={64} className="mb-4 opacity-20" />
         <p className="text-lg font-medium">
-          {searchTerm ? "Aucun résultat trouvé" : "Aucun projet pour le moment"}
+          {searchTerm ? "Aucun résultat trouvé" : "Aucun événement pour le moment"}
         </p>
         <p className="text-sm">
           {searchTerm

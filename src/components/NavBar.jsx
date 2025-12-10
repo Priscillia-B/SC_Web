@@ -100,12 +100,12 @@ function NavBar() {
               <span>Accueil</span>
             </NavLink>
             <NavLink
-              to={user ? "/projets" : "/"}
+              to={user ? "/projects" : "/"}
               className={getProtectedLinkClass}
               onClick={handleProtectedClick}
             >
               <Briefcase size={18} />
-              <span>Projets</span>
+              <span>Événements</span>
             </NavLink>
 
             <NavLink
@@ -123,7 +123,7 @@ function NavBar() {
               onClick={handleProtectedClick}
             >
               <Users size={18} />
-              <span>Personnels</span>
+              <span>Employés</span>
             </NavLink>
           </div>
           <div className="flex items-center gap-4 min-w-[200px] justify-end">

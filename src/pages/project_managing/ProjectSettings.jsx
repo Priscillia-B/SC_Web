@@ -18,7 +18,7 @@ export default function ProjectSettings() {
         setProject(data);
       } catch (error) {
         console.error("Error loading project:", error);
-        errorPopUp("Impossible de charger le projet");
+        errorPopUp("Impossible de charger l'événement");
       } finally {
         setLoading(false);
       }
@@ -29,7 +29,7 @@ export default function ProjectSettings() {
 
   if (loading) return <div className="p-8 text-center">Chargement...</div>;
   if (!project)
-    return <div className="p-8 text-center">Projet introuvable</div>;
+    return <div className="p-8 text-center">Événement introuvable</div>;
 
   return (
     <div className="flex flex-col h-full w-full p-4">

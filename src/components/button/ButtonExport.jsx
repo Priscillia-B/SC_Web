@@ -50,7 +50,7 @@ async function handleClickDownloadPDF(blob, filename = "export.pdf") {
 export default function ButtonExport({ projetId }) {
   const handleClickDownload = async () => {
     const result = await Swal.fire({
-      title: "Exporter le projet",
+      title: "Exporter l'événement",
       text: "Choisissez votre type d'export",
       showCloseButton: true,
       showConfirmButton: true,

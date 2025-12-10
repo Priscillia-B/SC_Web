@@ -47,7 +47,7 @@ export default function MeasurePopUp(
         };
 
         const { value: formValues } = await MySwal.fire({
-          title: "Modifier la mesure",
+          title: "Modifier le point à sécuriser",
           html: (
             <MeasureEditForm
               initialData={initialData}
@@ -109,7 +109,7 @@ export default function MeasurePopUp(
 
             ////////// Préparation des données //////////
             const dataToSend = { ...currentFormData };
-            // On retire les images de la mesure, car gérées à part
+            // On retire les images de la measure, car gérées à part
             delete dataToSend.newImages;
             delete dataToSend.deletedImageIds;
 
@@ -145,7 +145,7 @@ export default function MeasurePopUp(
         });
 
         if (formValues) {
-          notify(`Mesure "${currentFormData.title}" mise à jour`);
+          notify(`Point "${currentFormData.title}" mis à jour`);
           onMeasuresUpdated();
         }
       } catch (error) {

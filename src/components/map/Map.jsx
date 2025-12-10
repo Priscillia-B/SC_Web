@@ -65,7 +65,7 @@ export default function Map({
     try {
       await create_measure({ posX: lat, posY: lng, projectId: project.id });
       updateMap();
-      notify("Mesure ajoutée !");
+      notify("Point à sécuriser ajouté !");
     } catch {
       errorPopUp("Échec de l'enregistrement.");
     }
@@ -85,7 +85,7 @@ export default function Map({
       try {
         await delete_measure(id);
         updateMap();
-        notify("Mesure supprimée !");
+        notify("Point à sécuriser supprimé !");
       } catch {
         errorPopUp("Impossible de supprimer.");
       }
@@ -303,7 +303,6 @@ export default function Map({
           onMeasureClick={handleAddMeasure}
         />
 
-        {/* Mesures */}
         {project.securityMeasures?.map((m) => (
           <Marker
             key={m.id}

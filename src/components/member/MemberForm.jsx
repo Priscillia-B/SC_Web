@@ -8,7 +8,7 @@ export default function MemberForm({ member, isNew, onSave, onCancel }) {
     <form className="flex flex-col gap-4" onSubmit={onSave}>
       <div className="flex items-center gap-2 mb-2 text-blue-600 font-medium border-b border-gray-100 pb-2">
         <User size={20} />
-        <span>{isNew ? "Nouveau personnel" : "Modifier le personnel"}</span>
+        <span>{isNew ? "Nouvel employé" : "Modifier l'employé"}</span>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4">

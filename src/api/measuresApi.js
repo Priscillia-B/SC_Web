@@ -68,7 +68,7 @@ export async function update_measures(id, dataToUpdate) {
     const updatedData = await res.json();
     return updatedData;
   } catch (error) {
-    console.error(`Erreur lors de la mise à jour de la mesure ${id}:`, error);
+    console.error(`Erreur lors de la mise à jour du point à sécuriser ${id}:`, error);
     throw error;
   }
 }

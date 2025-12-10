@@ -23,8 +23,8 @@ createRoot(document.getElementById("root")).render(
         <div className="grow overflow-y-auto bg-gray-100">
           <Routes>
             <Route path="/" element={<HomePage />} />
-            <Route path="/projets" element={<ProjectPage />} />
-            <Route path="/projets/:projectId" element={<ProjectDetails />}>
+            <Route path="/projects" element={<ProjectPage />} />
+            <Route path="/projects/:projectId" element={<ProjectDetails />}>
               <Route index element={<ProjectMap />} />
               <Route path="teams" element={<ProjectTeams />} />
               <Route path="timeline" element={<ProjectTimeLine />} />

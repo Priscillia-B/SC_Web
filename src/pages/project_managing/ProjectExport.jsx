@@ -15,7 +15,7 @@ export default function ProjectExport() {
         <div>
           <h1 className="text-2xl font-bold text-gray-800">Synchronisation</h1>
           <p className="text-gray-500 text-sm">
-            Exportez ou importez les données de votre projet
+            Exportez ou importez les données de votre événement
           </p>
         </div>
       </div>

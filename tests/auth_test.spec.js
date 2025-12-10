@@ -32,9 +32,9 @@ test('admin logs in', async ({ page, login }) => {
   await expect(page.getByRole('heading', { name: 'Bienvenue sur StrasEvent' })).toBeVisible();
   // Target the logout button with visible text to avoid ambiguity with title-only buttons
   await expect(page.getByRole('button', { name: 'Se déconnecter' }).filter({ hasText: 'Se déconnecter' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Projets' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Événements' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Équipements' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Personnels' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Employés' })).toBeVisible();
 });
 
 // After logout the login form should be visible again

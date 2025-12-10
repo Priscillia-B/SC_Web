@@ -4,7 +4,7 @@ import { useMapEvents } from "react-leaflet";
 import { Marker } from "react-leaflet";
 
 // Composant qui écoute les événements de clic sur la carte
-// et déclenche l'ajout d'une mesure si le mode est actif.
+// et déclenche l'ajout d'une measure si le mode est actif.
 export function MapClickMeasureHandler({ isAddingMeasure, onMeasureClick }) {
   useMapEvents({
     click: (e) => {

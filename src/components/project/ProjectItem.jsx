@@ -88,7 +88,7 @@ export default function ProjectItem({ project, onClick }) {
               </div>
             </div>
             <p className="text-sm text-gray-600 leading-relaxed line-clamp-2">
-              {project.description || "Aucune description pour ce projet."}
+              {project.description || "Aucune description pour cet événement."}
             </p>
           </div>
         </div>

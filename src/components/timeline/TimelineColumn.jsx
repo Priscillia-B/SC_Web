@@ -23,7 +23,7 @@ export default function TimelineColumn({ title, list, icon: Icon, type, onEdit }
       <div className="flex-1 overflow-y-auto p-3 bg-gray-50/50 space-y-3">
         {list.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-gray-400 italic">
-            <span>Aucune mesure planifiée.</span>
+            <span>Aucun points à sécuriser.</span>
           </div>
         ) : (
           list.map((measure, index) => (

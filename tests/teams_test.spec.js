@@ -8,7 +8,7 @@ test('display project teams', async ({ page, login }) => {
     await login();
     await expect(page.getByRole('button', { name: 'Se déconnecter' }).filter({ hasText: 'Se déconnecter' })).toBeVisible();
 
-    await page.getByRole('link', { name: 'Projets' }).click();
+    await page.getByRole('link', { name: 'Événements' }).click();
     await page.getByRole('heading', { name: 'Course contre la faim' }).click();
     await page.getByRole('link').filter({ hasText: /^$/ }).nth(2).click();
 

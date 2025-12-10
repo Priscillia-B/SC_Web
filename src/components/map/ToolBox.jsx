@@ -13,7 +13,7 @@ import { GeometryForm } from "./GeometryForm.jsx";
 import { errorPopUp } from "../../utils/notify.js";
 
 const MODE_LABELS = {
-  measure: "Ajout de mesure",
+  measure: "Ajout de points à sécuriser",
   polygon: "Dessin de zone",
   line: "Dessin de ligne",
   trash: "Mode suppression",
@@ -54,7 +54,7 @@ export default function ToolBox({
       return;
     }
     const formValues = await GeometryForm({
-      title: "Options de la zone",
+      title: activeMode === "line" ? "Options de la ligne" : "Options de la zone",
     });
 
     if (formValues) {

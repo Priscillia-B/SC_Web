@@ -24,7 +24,7 @@ export default function CreateProjectForm({ onUpdate }) {
       {/* Champ Nom */}
       <div>
         <label className="block font-semibold text-gray-700 mb-1">
-          Nom du projet <span className="text-red-500">*</span>
+          Nom de l'événement <span className="text-red-500">*</span>
         </label>
         <input
           type="text"
@@ -68,7 +68,7 @@ export default function CreateProjectForm({ onUpdate }) {
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Détails du projet (optionnel)..."
+          placeholder="Détails de l'événement (optionnel)..."
           className="swal2-textarea w-full! m-0! h-24! resize-none text-sm"
         />
       </div>
