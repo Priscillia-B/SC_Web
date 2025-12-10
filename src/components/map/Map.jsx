@@ -56,7 +56,7 @@ export default function Map({
   const [searchedLocation, setSearchedLocation] = useState(null);
   const [markerPosition, setMarkerPosition] = useState(null);
 
-  const showMeasurePopup = MeasurePopUp(equipments, updateMap);
+  const showMeasurePopup = MeasurePopUp(equipments, updateMap, project.id);
   const geometries = project?.geometries || [];
 
   /////// Gestion des actions ///////

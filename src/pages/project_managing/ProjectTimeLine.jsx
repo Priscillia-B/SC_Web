@@ -30,6 +30,10 @@ export default function ProjectTimeline() {
         .map((m) => ({
           ...m,
           equipmentName: m.equipment ? m.equipment.name : "Aucun équipement",
+          installTeamName: m.installTeam ? m.installTeam.name : "Aucune équipe",
+          uninstallTeamName: m.uninstallTeam
+            ? m.uninstallTeam.name
+            : "Aucune équipe",
         }));
 
       const sortedPose = [...projectMeasures]
@@ -54,7 +58,7 @@ export default function ProjectTimeline() {
     loadData();
   }, [loadData]);
 
-  const showMeasurePopup = MeasurePopUp(equipments, loadData);
+  const showMeasurePopup = MeasurePopUp(equipments, loadData, projectId);
 
   if (loading)
     return (

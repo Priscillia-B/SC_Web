@@ -3,8 +3,10 @@ import { baseUrl } from "../../../apiUrl.js";
 import ImageItem from "./ImageItem.jsx";
 import { CircleQuestionMark, Plus } from "lucide-react";
 import { formatDateForInput } from "../../utils/conversion.js";
+import { get_projects_by_id } from "../../api/projectsApi.js";
 
 export default function MeasureEditForm({
+  projectId,
   initialData,
   equipments,
   existingImages = [],
@@ -28,7 +30,27 @@ export default function MeasureEditForm({
     formatDateForInput(initialData.uninstallDate)
   );
 
+  const [teams, setTeams] = useState([]);
+
+  const [installTeamId, setinstallTeamId] = useState(initialData.installTeamId);
+  const [uninstallTeamId, setUninstallTeamId] = useState(
+    initialData.uninstallTeamId
+  );
+
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    const loadTeams = async () => {
+      try {
+        const projectData = await get_projects_by_id(projectId);
+        setTeams(projectData.teams || []);
+      } catch (error) {
+        console.error("Error loading teams:", error);
+      }
+    };
+
+    loadTeams();
+  }, [projectId]);
 
   // Synchronisation avec le parent
   useEffect(() => {
@@ -41,6 +63,8 @@ export default function MeasureEditForm({
       deletedImageIds,
       installDate,
       uninstallDate,
+      installTeamId,
+      uninstallTeamId,
     });
   }, [
     equipmentId,
@@ -52,6 +76,8 @@ export default function MeasureEditForm({
     installDate,
     uninstallDate,
     onFormChange,
+    installTeamId,
+    uninstallTeamId,
   ]);
 
   const handleFileChange = (e) => {
@@ -145,6 +171,44 @@ export default function MeasureEditForm({
         </div>
       </div>
 
+      {/* Equipes assignées */}
+      <div className="flex gap-3 w-full">
+        <div className="flex-1">
+          <label className="font-semibold text-gray-700">
+            Equipe d'installation
+          </label>
+          <select
+            value={installTeamId}
+            onChange={(e) => setinstallTeamId(e.target.value)}
+            className="swal2-select w-full! m-0! mt-1! text-sm! h-10! border border-gray-300 rounded"
+          >
+            <option value="">-- Choisir une équipe --</option>
+            {teams.map((team) => (
+              <option key={team.id} value={team.id}>
+                {team.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex-1">
+          <label className="font-semibold text-gray-700">
+            Equipe de retrait
+          </label>
+          <select
+            value={uninstallTeamId}
+            onChange={(e) => setUninstallTeamId(e.target.value)}
+            className="swal2-select w-full! m-0! mt-1! text-sm! h-10! border border-gray-300 rounded"
+          >
+            <option value="">-- Choisir une équipe --</option>
+            {teams.map((team) => (
+              <option key={team.id} value={team.id}>
+                {team.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
       <div>
         <label className="font-semibold text-gray-700">Description</label>
         <textarea
@@ -211,7 +275,7 @@ export default function MeasureEditForm({
           <span>
             Vous pouvez ajouter plusieurs images à la fois. <br />
             Survolez une image pour la supprimer.
-          </span> 
+          </span>
         </div>
       </div>
     </div>

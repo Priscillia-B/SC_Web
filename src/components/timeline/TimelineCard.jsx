@@ -1,6 +1,12 @@
-import { CalendarClock, Box, Pencil, Hammer } from "lucide-react"; // Import Hammer
+import { CalendarClock, Box, Pencil, Hammer, Users } from "lucide-react"; // Import Hammer
 
-export default function TimelineCard({ measure, date, type, onEdit }) {
+export default function TimelineCard({
+  measure,
+  teamName,
+  date,
+  type,
+  onEdit,
+}) {
   const isPose = type === "pose";
   const theme = isPose
     ? {
@@ -82,12 +88,23 @@ export default function TimelineCard({ measure, date, type, onEdit }) {
             </span>
           </div>
         </div>
-        {measure.equipmentCount > 0 && (
-          <span className="flex items-center gap-1.5 bg-gray-100 text-gray-700 px-2.5 py-1 rounded-md text-xs font-bold border border-gray-200">
-            <Box size={14} className="text-gray-500" />
-            {measure.equipmentCount}
-          </span>
-        )}
+        <div className="flex items-end gap-2">
+          <div className="flex flex-col gap-1">
+            <span
+              className="flex items-center gap-1.5 bg-gray-100 text-gray-700 px-2.5 py-1 rounded-md text-xs font-bold border border-gray-200"
+              title={teamName}
+            >
+              <Users size={14} className="text-gray-500" />
+              {teamName}
+            </span>
+          </div>
+          {measure.equipmentCount > 0 && (
+            <span className="flex items-center gap-1.5 bg-gray-100 text-gray-700 px-2.5 py-1 rounded-md text-xs font-bold border border-gray-200">
+              <Box size={14} className="text-gray-500" />
+              {measure.equipmentCount}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );

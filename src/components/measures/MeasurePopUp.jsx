@@ -20,6 +20,7 @@ const fetchMeasureData = async (measureId) => {
 export default function MeasurePopUp(
   equipments,
   onMeasuresUpdated,
+  projectId,
   handleClosePopup
 ) {
   const showPopup = useCallback(
@@ -38,6 +39,8 @@ export default function MeasurePopUp(
           comment: details.comment || "",
           installDate: details.installDate || "",
           uninstallDate: details.uninstallDate || "",
+          installTeamId: details.installTeam?.id || "",
+          uninstallTeamId: details.uninstallTeam?.id || "",
         };
 
         let currentFormData = {
@@ -50,6 +53,7 @@ export default function MeasurePopUp(
           title: "Modifier le point à sécuriser",
           html: (
             <MeasureEditForm
+              projectId={projectId}
               initialData={initialData}
               equipments={equipments}
               existingImages={images}
@@ -155,7 +159,7 @@ export default function MeasurePopUp(
         if (handleClosePopup) handleClosePopup();
       }
     },
-    [equipments, onMeasuresUpdated, handleClosePopup]
+    [equipments, onMeasuresUpdated, handleClosePopup, projectId]
   );
 
   return showPopup;
