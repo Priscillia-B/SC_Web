@@ -4,12 +4,17 @@ import { ClipboardList } from "lucide-react";
 
 export default function MeasureList({
   measures,
+  projectId,
   onMeasuresUpdated,
   setCenterCoords,
   equipments,
   hoverMeasureId,
 }) {
-  const showMeasurePopup = MeasurePopUp(equipments, onMeasuresUpdated);
+  const showMeasurePopup = MeasurePopUp(
+    equipments,
+    onMeasuresUpdated,
+    projectId
+  );
 
   return (
     <div className="h-full space-y-3 p-1 overflow-y-auto">
