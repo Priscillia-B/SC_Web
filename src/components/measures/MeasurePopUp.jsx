@@ -52,13 +52,15 @@ export default function MeasurePopUp(
         const { value: formValues } = await MySwal.fire({
           title: "Modifier le point à sécuriser",
           html: (
-            <MeasureEditForm
-              projectId={projectId}
-              initialData={initialData}
-              equipments={equipments}
-              existingImages={images}
-              onFormChange={(newData) => (currentFormData = newData)}
-            />
+            <div className="max-h-[70vh] overflow-y-auto overflow-x-hidden px-1">
+              <MeasureEditForm
+                projectId={projectId}
+                initialData={initialData}
+                equipments={equipments}
+                existingImages={images}
+                onFormChange={(newData) => (currentFormData = newData)}
+              />
+            </div>
           ),
           showCancelButton: true,
           confirmButtonText: "Enregistrer",
