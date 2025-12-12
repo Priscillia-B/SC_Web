@@ -48,6 +48,8 @@ export default function Map({
   equipments,
   updateMap,
   setHoverMeasureId,
+  measures,
+  hideToolbox = false,
 }) {
   const [activeMode, setActiveMode] = useState(MODES.MOUSE);
   const [drawingProps, setDrawingProps] = useState(null);
@@ -58,6 +60,7 @@ export default function Map({
 
   const showMeasurePopup = MeasurePopUp(equipments, updateMap, project.id);
   const geometries = project?.geometries || [];
+  const measuresToDisplay = measures ?? project.securityMeasures ?? [];
 
   /////// Gestion des actions ///////
 
@@ -241,16 +244,18 @@ export default function Map({
 
   return (
     <div className="relative h-full w-full">
-      <ToolBox
-        activeMode={activeMode}
-        onSetMode={handleModeChange}
-        onValidateDrawing={handleValidateDrawing}
-        onSaveGeometry={handleAddGeometry}
-        onClearDrawing={() => {
-          if (activeMode === MODES.EDIT) setEditingShape(null);
-          else handleClearDrawing();
-        }}
-      />
+      {!hideToolbox && (
+        <ToolBox
+          activeMode={activeMode}
+          onSetMode={handleModeChange}
+          onValidateDrawing={handleValidateDrawing}
+          onSaveGeometry={handleAddGeometry}
+          onClearDrawing={() => {
+            if (activeMode === MODES.EDIT) setEditingShape(null);
+            else handleClearDrawing();
+          }}
+        />
+      )}
 
       <div className="absolute top-4 left-20 z-1000 bg-white px-6 py-3.5 rounded-3xl shadow-md border border-gray-200">
         <h1 className="font-bold text-gray-900 text-base leading-tight mb-1">
@@ -303,7 +308,8 @@ export default function Map({
           onMeasureClick={handleAddMeasure}
         />
 
-        {project.securityMeasures?.map((m) => (
+        {/* Mesures */}
+        {measuresToDisplay.map((m) => (
           <Marker
             key={m.id}
             position={[m.posX, m.posY]}
