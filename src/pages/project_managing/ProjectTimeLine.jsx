@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useParams } from "react-router";
 import { History, ArrowUpFromLine, ArrowDownToLine } from "lucide-react";
 
+import { get_projects_by_id } from "../../api/projectsApi.js";
 import { get_measures } from "../../api/measuresApi.js";
 import { get_equipements } from "../../api/projectsApi.js";
 import TimelineColumn from "../../components/timeline/TimelineColumn.jsx";
@@ -11,10 +12,24 @@ import { errorPopUp } from "../../utils/notify.js";
 
 export default function ProjectTimeline() {
   const { projectId } = useParams();
+  const [project, setProject] = useState(null);
   const [poseList, setPoseList] = useState([]);
   const [deposeList, setDeposeList] = useState([]);
   const [equipments, setEquipments] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const res = await get_projects_by_id(projectId);
+        setProject(res);
+      } catch (error) {
+        console.error("Erreur lors du chargement de l'événement :", error);
+      }
+    };
+
+    loadData();
+  }, [projectId]);
 
   const loadData = useCallback(async () => {
     try {
@@ -68,14 +83,14 @@ export default function ProjectTimeline() {
     );
 
   return (
-    <div className="w-full h-full flex flex-col p-4 md:p-6  ">
-      <div className="flex items-center gap-3 mb-4 shrink-0 border-b border-gray-200 pb-4 mx-30">
+    <div className="w-full h-full flex flex-col p-6 md:p-6  ">
+      <div className="w-full flex items-center gap-3 mb-4 shrink-0 border-b border-gray-200 pb-4">
         <div className="bg-blue-100 p-2 rounded-lg text-blue-600">
           <History size={28} />
         </div>
         <div>
           <h1 className="text-2xl font-bold text-gray-800">
-            Chronologie des Interventions
+            Chronologie des Interventions : {project?.name}
           </h1>
           <p className="text-gray-500 text-sm">Suivi des poses et déposes</p>
         </div>

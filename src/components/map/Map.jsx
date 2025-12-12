@@ -342,7 +342,7 @@ export default function Map({
           }
 
           // Sinon affichage standard
-          const data = JSON.parse(shape.data);
+          const data = shape.data
           if (!data?.coordinates) return null;
 
           const ShapeComp = shape.type === "line" ? Polyline : Polygon;

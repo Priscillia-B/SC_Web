@@ -15,6 +15,7 @@ const MySwal = withReactContent(Swal);
 export default function ProjectTeams() {
   const { projectId } = useParams();
 
+  const [project, setProject] = useState(null);
   const [teams, setTeams] = useState([]);
   const [availablePeople, setAvailablePeople] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -27,6 +28,7 @@ export default function ProjectTeams() {
     try {
       setLoading(true);
       const projectData = await get_projects_by_id(projectId);
+      setProject(projectData);
       setTeams(projectData.teams || []);
 
       const allPeopleData = await get_people();
@@ -212,15 +214,15 @@ export default function ProjectTeams() {
   }
 
   return (
-    <div className="h-full p-8 mb-16">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 border-b border-gray-200 pb-6 shrink-0 max-w-7xl mx-auto">
+    <div className="w-full h-full p-6 mb-16">
+      <div className="w-full flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 border-b border-gray-200 pb-6 shrink-0  mx-auto">
         <div className="flex items-center gap-3">
           <div className="bg-blue-100 p-2 rounded-lg text-blue-600">
             <Users size={28} />
           </div>
           <div>
             <h1 className="text-2xl font-bold text-gray-800">
-              Gestion des Équipes
+              Gestion des Équipes : {project?.name}
             </h1>
             <p className="text-gray-500 text-sm">
               Organisation des membres de l'événement
