@@ -62,7 +62,7 @@ export default function DangerZone({projectId}) {
     <div className="bg-white p-6 rounded-xl border border-red-300 h-full">
       <h2 className="text-xl font-bold text-red-600 mb-4 flex items-center gap-2">
         <Trash2 size={24} />
-        Zone de danger
+        Actions sensibles
       </h2>
 
       <div className="space-y-4">

@@ -1,11 +1,26 @@
 import { useParams } from "react-router";
+import { useState, useEffect } from "react";
 import ButtonExport from "../../components/button/ButtonExport";
 import ButtonForMobile from "../../components/button/ButtonForMobile";
 import { ArrowRightLeft, Download, Upload } from "lucide-react";
+import { get_projects_by_id } from "../../api/projectsApi.js";
 
 export default function ProjectExport() {
   const { projectId } = useParams();
+  const [project, setProject] = useState(null);
 
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const res = await get_projects_by_id(projectId);
+        setProject(res);
+      } catch (error) {
+        console.error("Erreur lors du chargement de l'événement :", error);
+      }
+    };
+
+    loadData();
+  }, [projectId]);
   return (
     <div className="w-ful h-full flex flex-col p-6">
       <div className="flex items-center gap-3 mb-6 pb-4 border-b border-gray-200 shrink-0">
@@ -13,7 +28,7 @@ export default function ProjectExport() {
           <ArrowRightLeft size={28} />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">Synchronisation</h1>
+          <h1 className="text-2xl font-bold text-gray-800">Synchronisation : {project?.name}</h1>
           <p className="text-gray-500 text-sm">
             Exportez ou importez les données de votre événement
           </p>
