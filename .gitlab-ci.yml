@@ -1,6 +1,48 @@
-
 stages:
+  - test
   - build
+
+end_to_end_testing:
+  stage: test
+  image: mcr.microsoft.com/playwright:v1.50.0-noble
+  script: 
+    - echo "installing dependencies ..."
+    - apt-get update -y && apt-get install -y --no-install-recommends git curl
+
+    # Ensure Node.js version supports TypeScript files
+    - apt-get remove -y nodejs npm || true
+    - curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+    - apt-get install -y nodejs build-essential
+
+    - cd ..
+    - echo "cloning back ..."
+    - git clone https://gitlab-ci-token:$CI_GIT_TOKEN@git.unistra.fr/stras_code/sc_back.git
+    - cd ./sc_back
+    - npm install
+    - npx prisma generate
+    - npx prisma db push
+    - node prisma/seed/seed.js -y
+
+    - echo "starting backend server"
+    - npm run start &
+
+    - cd $CI_PROJECT_DIR
+    - npm ci
+    - npx playwright install  
+    - echo "starting frontend server"
+
+    - echo "running playwrights tests ..."
+    - npx playwright test --reporter=html --reporter=junit > junit.xml
+    - echo "finished testing"
+  artifacts:
+    when: always
+    paths:
+      - playwright-report/
+      - test-results/
+    expire_in: 7 days
+    reports:
+      junit: junit.xml
+
 
 build_job:
   stage: build
