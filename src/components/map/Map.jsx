@@ -66,7 +66,11 @@ export default function Map({
 
   const handleAddMeasure = async (lat, lng) => {
     try {
-      await create_measure({ posX: lat, posY: lng, projectId: project.id });
+      // CORRECTION : On envoie un objet { x, y } dans pos
+      await create_measure({ 
+        pos: { x: lat, y: lng }, 
+        projectId: project.id 
+      });
       updateMap();
       notify("Point à sécuriser ajouté !");
     } catch {
@@ -185,7 +189,6 @@ export default function Map({
 
   /////// Gestion de l'état de la carte ///////
 
-  // Nettoyage du dessin en cours
   const handleClearDrawing = () => {
     if (drawingRef.current?.handleCancelAndReset) {
       drawingRef.current.handleCancelAndReset();
@@ -217,15 +220,11 @@ export default function Map({
     }
   };
 
-  // Validation finale du dessin
   const handleValidateDrawing = (finalOptions) => {
-    // Mode édition
     if (activeMode === MODES.EDIT) {
       handleSaveEdit();
       return true;
     }
-
-    // Mode création
     if (!drawingRef.current) return false;
     return finalOptions
       ? drawingRef.current.handleSaveAndReset(finalOptions)
@@ -292,7 +291,6 @@ export default function Map({
           maxZoom={18}
           minZoom={13}
           url={`${baseUrl}/api/v1/map/{z}/{x}/{y}.png`}
-          //url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" // carte de base avec tous les commerces dessus (version en ligne)
         />
 
         <DrawingHandler
@@ -309,28 +307,34 @@ export default function Map({
         />
 
         {/* Mesures */}
-        {measuresToDisplay.map((m) => (
-          <Marker
-            key={m.id}
-            position={[m.posX, m.posY]}
-            icon={getIcon(m)}
-            eventHandlers={{
-              click: () => {
-                (activeMode === MODES.MOUSE ||
-                  activeMode === MODES.EDIT ||
-                  activeMode === MODES.MEASURE) &&
-                  showMeasurePopup(m.id),
-                  activeMode === MODES.TRASH && handleDeleteMeasure(m.id);
-              },
-              mouseover: () => setHoverMeasureId(m.id),
-              mouseout: () => setHoverMeasureId(null),
-            }}
-          />
-        ))}
+        {measuresToDisplay.map((m) => {
+          if (!m.pos || typeof m.pos.x === "undefined" || typeof m.pos.y === "undefined") {
+            return null;
+          }
+
+          return (
+            <Marker
+              key={m.id}
+              // Transformation de l'objet {x,y} en tableau [x,y] pour Leaflet
+              position={[m.pos.x, m.pos.y]} 
+              icon={getIcon(m)}
+              eventHandlers={{
+                click: () => {
+                  (activeMode === MODES.MOUSE ||
+                    activeMode === MODES.EDIT ||
+                    activeMode === MODES.MEASURE) &&
+                    showMeasurePopup(m.id),
+                    activeMode === MODES.TRASH && handleDeleteMeasure(m.id);
+                },
+                mouseover: () => setHoverMeasureId(m.id),
+                mouseout: () => setHoverMeasureId(null),
+              }}
+            />
+          );
+        })}
 
         {/* Géométries */}
         {geometries.map((shape) => {
-          // Forme en cours d'édition ?
           if (activeMode === MODES.EDIT && editingShape?.id === shape.id) {
             return (
               <EditableGeometry
@@ -347,8 +351,7 @@ export default function Map({
             );
           }
 
-          // Sinon affichage standard
-          const data = shape.data
+          const data = shape.data;
           if (!data?.coordinates) return null;
 
           const ShapeComp = shape.type === "line" ? Polyline : Polygon;
