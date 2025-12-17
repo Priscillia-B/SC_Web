@@ -25,7 +25,11 @@ export default function MeasureList({
             measure={measure}
             isHovered={hoverMeasureId === measure.id}
             onClick={() => showMeasurePopup(measure.id)}
-            onMouseEnter={() => setCenterCoords([measure.posX, measure.posY])}
+            onMouseEnter={() => {
+              if (measure.pos && measure.pos.x && measure.pos.y) {
+                setCenterCoords([measure.pos.x, measure.pos.y]);
+              }
+            }}
           />
         ))
       ) : (
