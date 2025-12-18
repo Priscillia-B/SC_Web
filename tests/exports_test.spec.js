@@ -1,17 +1,20 @@
 import { test, expect } from './fixtures.js';
 
-// Project-related tests: list, export and settings checks.
+// Export project related tests
 // Tests rely on the shared `login` helper to authenticate before actions.
 
-// Check the export page UI elements are present
-test('export page display', async ({ page, login }) => {
+test.beforeEach(async ({ page, login, createEvent }) => {
     await login();
-    await expect(page.getByRole('button', { name: 'Se déconnecter' }).filter({ hasText: 'Se déconnecter' })).toBeVisible();
+    const myEvent = await createEvent();
+    const eventName = myEvent.name;
+    
+    await page.getByTestId(`project-card-${eventName}`).click();
+    await expect(page).toHaveURL(/\/projects\/[\w-]+/);
+    await page.locator('a[href*="/export"]').click();
+});
 
-    await page.getByRole('link', { name: 'Événements' }).click();
-    await page.getByRole('heading', { name: 'Course contre la faim' }).click();
-    await page.getByRole('link').filter({ hasText: /^$/ }).nth(3).click();
-
+// Check the export page UI elements are present
+test('export page display', async ({ page }) => {
     await expect(page.getByRole('main')).toContainText('Exporter les données');
     await expect(page.getByRole('button', { name: 'Exporter les données' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Envoyer vers mobile' })).toBeVisible();
@@ -23,13 +26,7 @@ test('export page display', async ({ page, login }) => {
 });
 
 // Trigger PDF export flow and wait for download button to appear
-test('pdf export', async ({ page, login }) => {
-    await login();
-    await expect(page.getByRole('button', { name: 'Se déconnecter' }).filter({ hasText: 'Se déconnecter' })).toBeVisible();
-
-    await page.getByRole('link', { name: 'Événements' }).click();
-    await page.getByRole('heading', { name: 'Course contre la faim' }).click();
-    await page.getByRole('link').filter({ hasText: /^$/ }).nth(3).click();
+test('pdf export', async ({ page }) => {
     await page.getByRole('button', { name: 'Exporter les données' }).click();
     await page.getByRole('button', { name: 'PDF export' }).click();
 
@@ -42,21 +39,18 @@ test('pdf export', async ({ page, login }) => {
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Télécharger' }).click();
     const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('export.pdf');
+
 });
 
 // Trigger Excel export and validate that a download is started
-test('excel export', async ({ page, login }) => {
-    await login();
-    await expect(page.getByRole('button', { name: 'Se déconnecter' }).filter({ hasText: 'Se déconnecter' })).toBeVisible();
-
-    await page.getByRole('link', { name: 'Événements' }).click();
-    await page.getByRole('heading', { name: 'Course contre la faim' }).click();
-    await page.getByRole('link').filter({ hasText: /^$/ }).nth(3).click();
+test('excel export', async ({ page }) => {
     await page.getByRole('button', { name: 'Exporter les données' }).click();
     await page.getByRole('button', { name: 'Excel export' }).click();
     await expect(page.getByRole('button', { name: 'Télécharger' })).toBeVisible();
     const download1Promise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Télécharger' }).click();
     const download1 = await download1Promise;
+    expect(download1.suggestedFilename()).toBe('export.xlsx');
 });
 

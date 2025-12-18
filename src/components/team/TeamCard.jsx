@@ -87,7 +87,10 @@ export default function TeamCard({
   };
 
   return (
-    <div className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition duration-300 flex flex-col">
+    <div
+      className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition duration-300 flex flex-col"
+      data-testid={`team-card-${team.name}`}
+    >
       <TeamHeader
         team={team}
         allTeams={allTeams}

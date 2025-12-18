@@ -60,6 +60,7 @@ export default function ProjectItem({ project, onClick }) {
 
   return (
     <div
+      data-testid={`project-card-${project.name}`}
       onClick={() => onClick(project.id)}
       className={`group bg-white rounded-lg border border-gray-200 p-5 shadow-sm hover:shadow-md ${theme.hoverBorder} transition-all duration-200 cursor-pointer flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4`}
     >

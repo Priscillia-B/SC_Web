@@ -22,10 +22,11 @@ export default function CreateTeamForm({ onUpdate }) {
     <div className="flex flex-col gap-5 p-2 text-left">
       {/* Champ Numéro d'équipe */}
       <div>
-        <label className="block font-semibold text-gray-700 mb-1">
+        <label htmlFor="teamNumber" className="block font-semibold text-gray-700 mb-1">
           Numéro d'équipe <span className="text-red-500">*</span>
         </label>
         <input
+          id="teamNumber"
           type="number"
           min="1"
           value={teamNumber}
@@ -38,10 +39,11 @@ export default function CreateTeamForm({ onUpdate }) {
 
       {/* Champ Nom de l'équipe */}
       <div>
-        <label className="block font-semibold text-gray-700 mb-1">
+        <label htmlFor="teamName" className="block font-semibold text-gray-700 mb-1">
           Nom de l'équipe <span className="text-red-500">*</span>
         </label>
         <input
+          id="teamName"
           type="text"
           value={teamName}
           onChange={(e) => setTeamName(e.target.value)}
