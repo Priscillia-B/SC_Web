@@ -3,11 +3,10 @@ import { test as base, expect } from '@playwright/test';
 /**
  * Centralized fixtures for Playwright tests.
  * Provides robust helpers for authentication and navigation so individual
- * tests don't repeat login/logout/navigation logic.
+ * tests don't repeat login/navigation logic.
  *
  * Helpers exported:
  * - `login(username?, password?)` : attempts to sign in using many selector fallbacks
- * - `logout()` : attempts to sign out using common selectors
  * - `navigateTo(route)` : navigate to a hash route (e.g. '/projects')
  *
  * These helpers are intentionally defensive: they try several selector
@@ -94,29 +93,6 @@ export const test = base.extend({
     await use(doLogin);
   },
 
-  // logout fixture yields function to sign out the current user
-  logout: async ({ page }, use) => {
-    const doLogout = async () => {
-      const logoutSelectors = [
-        'button:has-text("Se déconnecter")',
-        'button:has-text("Logout")',
-        '[data-testid="logout"]',
-        'a:has-text("Se déconnecter")',
-      ];
-
-      for (const sel of logoutSelectors) {
-        const el = page.locator(sel).first();
-        if (await el.count()) {
-          await el.click();
-          await page.waitForLoadState('networkidle').catch(() => {});
-          return;
-        }
-      }
-    };
-
-    await use(doLogout);
-  },
-
   // navigateTo fixture yields a small helper to navigate to app routes
   navigateTo: async ({ page }, use) => {
     const nav = async (route) => {
@@ -134,6 +110,43 @@ export const test = base.extend({
     };
 
     await use(nav);
+  },
+
+  // Helper to create an event
+  createEvent: async ({ page }, use) => {
+    const makeEvent = async (overrides = {}) => {
+      // Generate default data (future dates to avoid validation errors)
+      const timestamp = Date.now();
+      const tomorrow = new Date(timestamp + 86400000).toISOString().slice(0, 16);
+      const afterTomorrow = new Date(timestamp + 172800000).toISOString().slice(0, 16);
+
+      const eventData = {
+        name: overrides.name || `Event Test ${timestamp}`,
+        start: overrides.start || tomorrow,
+        end: overrides.end || afterTomorrow,
+        description: overrides.description || 'Auto-generated test description.',
+      };
+
+      // Ensure we are on the projects page
+      if (!page.url().includes('/projects')) {
+        await page.goto('/#/projects');
+      }
+
+      // Open Modal and fill the form
+      await page.getByRole('button', { name: 'Nouvel événement' }).click();
+      await page.getByPlaceholder('Ex: Marché de Noël 2025').fill(eventData.name);
+      await page.locator('input[type="datetime-local"]').first().fill(eventData.start);
+      await page.locator('input[type="datetime-local"]').last().fill(eventData.end);
+      await page.getByPlaceholder("Détails de l'événement (optionnel)...").fill(eventData.description);
+
+      // Submit and wait for success confirmation
+      await page.getByRole('button', { name: 'Créer' }).click();
+      await expect(page.getByText(`"${eventData.name}" a été ajouté.`)).toBeVisible();
+
+      return eventData;
+    };
+
+    await use(makeEvent);
   },
 });
 

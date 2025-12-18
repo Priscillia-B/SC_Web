@@ -2,6 +2,7 @@ import { useState, useContext } from "react";
 import { AuthContext } from "../../utils/authContext";
 import { Eye, EyeOff, Lock, KeyRound } from "lucide-react";
 import { INPUT_STYLE, LABEL_STYLE, BTN_STYLE } from "../../utils/style";
+import { notify } from "../../utils/notify.js";
 
 export default function ChangePasswordForm() {
   const authContext = useContext(AuthContext);
@@ -10,13 +11,11 @@ export default function ChangePasswordForm() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleChangePassword = async (e) => {
     e.preventDefault();
     setError("");
-    setSuccess("");
     setLoading(true);
 
     const newPassword = e.target.newPassword.value.trim();
@@ -37,7 +36,7 @@ export default function ChangePasswordForm() {
 
     try {
       await authContext.changePassword({ newPassword });
-      setSuccess("Mot de passe modifié avec succès !");
+      notify("Mot de passe modifié avec succès !")
       e.target.reset();
     } catch (err) {
       console.log(err);
@@ -110,12 +109,6 @@ export default function ChangePasswordForm() {
         {error && (
           <div className="p-3 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm text-center font-medium animate-pulse">
             {error}
-          </div>
-        )}
-
-        {success && (
-          <div className="p-3 bg-green-50 border border-green-200 text-green-600 rounded-lg text-sm text-center font-medium">
-            {success}
           </div>
         )}
 

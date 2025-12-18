@@ -4,7 +4,7 @@ import { notify } from "../../utils/notify.js";
 import { errorPopUp } from "../../utils/notify.js";
 import { INPUT_STYLE, LABEL_STYLE, BTN_STYLE } from "../../utils/style";
 
-export default function ProjectForm({ project }) {
+export default function ProjectForm({ project, onUpdate }) {
   const formatDateForInput = (dateString) => {
     if (!dateString) return "";
     const date = new Date(dateString);
@@ -19,14 +19,24 @@ export default function ProjectForm({ project }) {
       const name = e.target.name.value;
       const beginsAt = e.target.beginsAt.value;
       const endsAt = e.target.endsAt.value;
-      console.log(beginsAt, endsAt);
       const description = e.target.description.value;
-      await update_project(project.id, {
+
+      const beginsAtISO = new Date(beginsAt).toISOString();
+      const endsAtISO = new Date(endsAt).toISOString();
+
+      const payload = {
         name,
-        beginsAt: new Date(beginsAt).toISOString(),
-        endsAt: new Date(endsAt).toISOString(),
+        beginsAt: beginsAtISO,
+        endsAt: endsAtISO,
         description,
-      });
+      };
+
+      await update_project(project.id, payload);
+
+      if (onUpdate) {
+        onUpdate(payload);
+      }
+
       notify("Événement mis à jour !");
     } catch (error) {
       console.error("Error updating project:", error);

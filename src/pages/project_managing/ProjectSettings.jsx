@@ -27,6 +27,13 @@ export default function ProjectSettings() {
     loadProject();
   }, [projectId]);
 
+  const handleProjectUpdate = (updatedData) => {
+    setProject((prevProject) => ({
+      ...prevProject,
+      ...updatedData,
+    }));
+  };
+
   if (loading) return <div className="p-8 text-center">Chargement...</div>;
   if (!project)
     return <div className="p-8 text-center">Événement introuvable</div>;
@@ -51,7 +58,7 @@ export default function ProjectSettings() {
       <main className="flex-1 overflow-y-auto">
         <div className="grid grid-cols-1 gap-8 pb-4 md:grid-cols-3">
           <div className="md:col-span-2">
-            <ProjectForm project={project} />
+            <ProjectForm project={project} onUpdate={handleProjectUpdate} />
           </div>
           <div className="md:col-span-1">
             <DangerZone projectId={projectId} />

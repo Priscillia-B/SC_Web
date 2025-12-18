@@ -47,22 +47,19 @@ export default function TeamHeader({ team, allTeams, onUpdate, onDelete }) {
   return (
     <div className="flex justify-between items-center mb-6">
       <div className="flex items-center gap-4">
-        {/* Édition Numéro */}
         <EditableField
           value={team.number}
           onSave={handleSaveNumber}
           type="number"
           label="#"
         />
-
         <span className="text-2xl font-light text-gray-300">|</span>
-
-        {/* Édition Nom */}
         <EditableField value={team.name} onSave={handleSaveName} type="text" />
       </div>
 
       <button
         onClick={() => onDelete(team.id)}
+        data-testid={`delete-team-${team.name}`}
         className="p-2 rounded-lg bg-red-100 text-red-600 hover:bg-red-200 transition cursor-pointer"
       >
         <Trash2 size={20} />
