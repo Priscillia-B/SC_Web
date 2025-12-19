@@ -16,6 +16,7 @@ end_to_end_testing:
 
     - cd ..
     - echo "cloning back ..."
+    - rm -rf sc_back
     - git clone https://gitlab-ci-token:$CI_GIT_TOKEN@git.unistra.fr/stras_code/sc_back.git
     - cd ./sc_back
     - npm install

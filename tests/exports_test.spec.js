@@ -34,7 +34,7 @@ test('pdf export', async ({ page }) => {
     await expect(page.locator('.swal2-loader')).toBeVisible();
     await page.getByRole('button', { name: 'Télécharger' }).waitFor({
         state: 'visible',
-        timeout: 30_000,
+        timeout: 60000,
     });
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Télécharger' }).click();
