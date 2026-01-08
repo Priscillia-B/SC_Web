@@ -49,16 +49,16 @@ export default function ToolBox({
 }) {
   const handleGeneralValidate = async () => {
     if (activeMode === "measure" && isDrawingLine) {
-      onValidateMeasureLine();
+      await onValidateMeasureLine();
       return;
     }
 
     if (activeMode === "edit") {
-      onValidateDrawing();
+      await onValidateDrawing();
       return;
     }
 
-    const shapeData = onValidateDrawing(null);
+    const shapeData = await onValidateDrawing(null);
 
     if (!shapeData?.isValid) {
       errorPopUp(
@@ -74,7 +74,7 @@ export default function ToolBox({
     });
 
     if (formValues) {
-      onSaveGeometry(shapeData, formValues);
+      await onSaveGeometry(shapeData, formValues);
     }
   };
 
