@@ -28,7 +28,6 @@ export default function ProjectTimeline() {
   const [project, setProject] = useState(null);
   const [tasks, setTasks] = useState([]);
   const [viewMode, setViewMode] = useState(ViewMode.Day);
-  const [equipments, setEquipments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [focusDate, setFocusDate] = useState(new Date());
   const ganttContainerRef = useRef(null);
@@ -36,13 +35,11 @@ export default function ProjectTimeline() {
 
   const loadData = useCallback(async () => {
     try {
-      const [allMeasures, equipmentsList, projectData] = await Promise.all([
+      const [allMeasures, projectData] = await Promise.all([
         get_measures(),
-        get_equipements(),
         get_projects_by_id(projectId),
       ]);
 
-      setEquipments(equipmentsList);
       setProject(projectData);
 
       const projectMeasures = allMeasures.filter(
@@ -105,7 +102,7 @@ export default function ProjectTimeline() {
       });
   }, [tasks, viewMode, focusDate, weekRange.startObj]);
 
-  const showMeasurePopup = MeasurePopUp(equipments, loadData, projectId);
+  const showMeasurePopup = MeasurePopUp(loadData, projectId);
 
   const handleTaskClick = (task) => {
     showMeasurePopup(task.id);

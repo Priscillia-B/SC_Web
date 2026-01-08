@@ -4,6 +4,8 @@ import obstacles_icon from "../assets/road-spikes-solid-full.svg";
 import machine_icon from "../assets/snowplow-solid-full.svg";
 import slide from "../assets/ticket-simple-solid-full.svg";
 import vauban_barrier_icon from "../assets/xmarks-lines-solid-full.svg";
+import plot_image from "../assets/plot.svg";
+import question_icon from "../assets/circle-question-regular-full.svg";
 
 export const COLORS = [
   { name: "Bleu", value: "blue" },
@@ -24,4 +26,6 @@ export const ICONS = Object.freeze({
   "Engins de blocage": machine_icon,
   "Blocs de béton": blocs_icon,
   Obstacles: obstacles_icon,
+  "Custom": plot_image,
+  "Default": question_icon,
 });

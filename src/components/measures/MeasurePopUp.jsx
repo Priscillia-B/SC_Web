@@ -18,17 +18,12 @@ const fetchMeasureData = async (measureId) => {
 };
 
 export default function MeasurePopUp(
-  equipments,
   onMeasuresUpdated,
   projectId,
   handleClosePopup
 ) {
   const showPopup = useCallback(
     async (measureId) => {
-      if (!equipments?.length) {
-        return errorPopUp("Liste des équipements vide ou non chargée.");
-      }
-
       try {
         const { details, images } = await fetchMeasureData(measureId);
 
@@ -56,7 +51,6 @@ export default function MeasurePopUp(
               <MeasureEditForm
                 projectId={projectId}
                 initialData={initialData}
-                equipments={equipments}
                 existingImages={images}
                 onFormChange={(newData) => (currentFormData = newData)}
               />
@@ -161,7 +155,7 @@ export default function MeasurePopUp(
         if (handleClosePopup) handleClosePopup();
       }
     },
-    [equipments, onMeasuresUpdated, handleClosePopup, projectId]
+    [onMeasuresUpdated, handleClosePopup, projectId]
   );
 
   return showPopup;

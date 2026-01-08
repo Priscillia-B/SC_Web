@@ -140,7 +140,6 @@ export default function ProjectMap() {
             projectId={projectId}
             onMeasuresUpdated={handleMapUpdated}
             setCenterCoords={setCenterCoords}
-            equipments={equipments}
             hoverMeasureId={hoverMeasureId}
           />
         </div>

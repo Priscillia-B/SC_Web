@@ -7,14 +7,9 @@ export default function MeasureList({
   projectId,
   onMeasuresUpdated,
   setCenterCoords,
-  equipments,
   hoverMeasureId,
 }) {
-  const showMeasurePopup = MeasurePopUp(
-    equipments,
-    onMeasuresUpdated,
-    projectId
-  );
+  const showMeasurePopup = MeasurePopUp(onMeasuresUpdated, projectId);
 
   return (
     <div className="h-full space-y-3 p-1 overflow-y-auto">
@@ -26,8 +21,27 @@ export default function MeasureList({
             isHovered={hoverMeasureId === measure.id}
             onClick={() => showMeasurePopup(measure.id)}
             onMouseEnter={() => {
-              if (measure.pos && measure.pos.x && measure.pos.y) {
-                setCenterCoords([measure.pos.x, measure.pos.y]);
+              // Sécurité de base
+              if (!measure.pos) return;
+              let targetPoint = null;
+
+              // Ligne
+              if (Array.isArray(measure.pos) && measure.pos.length > 0) {
+                targetPoint = measure.pos[0];
+              }
+              // Point
+              else if (
+                !Array.isArray(measure.pos) &&
+                typeof measure.pos === "object"
+              ) {
+                targetPoint = measure.pos;
+              }
+
+              if (targetPoint) {
+                const lat = targetPoint.x ?? targetPoint.lat;
+                const lng = targetPoint.y ?? targetPoint.lng;
+
+                setCenterCoords([lat, lng]);
               }
             }}
           />
