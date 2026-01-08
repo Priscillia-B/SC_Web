@@ -5,17 +5,28 @@ import { Marker } from "react-leaflet";
 
 // Composant qui écoute les événements de clic sur la carte
 // et déclenche l'ajout d'une measure si le mode est actif.
-export function MapClickMeasureHandler({ isAddingMeasure, onMeasureClick }) {
+export const MapClickMeasureHandler = ({
+  isAddingMeasure,
+  selectedEquipment,
+  onAddPoint,
+  onAddLinePoint,
+}) => {
   useMapEvents({
-    click: (e) => {
-      if (isAddingMeasure) {
-        e.originalEvent.stopPropagation();
-        onMeasureClick(e.latlng.lat, e.latlng.lng);
+    click(e) {
+      if (!isAddingMeasure || !selectedEquipment) return;
+      const { lat, lng } = e.latlng;
+
+      if (selectedEquipment.isPolyline) {
+        // Mode ligne
+        onAddLinePoint({ x: lat, y: lng });
+      } else {
+        // Mode point
+        onAddPoint({ x: lat, y: lng });
       }
     },
   });
   return null;
-}
+};
 
 // Centre la vue de la carte sur de nouvelles coordonnées.
 export function FlyToLocation({ coords, markerPosition, setMarkerPosition }) {
@@ -29,7 +40,9 @@ export function FlyToLocation({ coords, markerPosition, setMarkerPosition }) {
       });
       setMarkerPosition([coords.lat, coords.lng]);
     } else if (Array.isArray(coords)) {
-      map.setView(coords, map.getZoom());
+      map.flyTo(coords, 18, {
+        duration: 0.8,
+      });
     }
   }, [coords, map, setMarkerPosition]);
 

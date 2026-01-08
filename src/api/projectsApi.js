@@ -1,5 +1,4 @@
 import { baseUrl } from "../../apiUrl.js";
-import { Equipement } from "../types.js";
 
 export async function get_equipements() {
   const res = await fetch(`${baseUrl}/api/v1/security/equipments`, {
@@ -12,8 +11,7 @@ export async function get_equipements() {
   }
 
   const data = await res.json();
-
-  return data.map((e) => new Equipement(e.id, e.name, e.description));
+  return data;
 }
 
 export async function get_projects() {

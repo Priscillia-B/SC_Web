@@ -8,16 +8,9 @@ import { get_projects_by_id } from "../../api/projectsApi.js";
 export default function MeasureEditForm({
   projectId,
   initialData,
-  equipments,
   existingImages = [],
   onFormChange,
 }) {
-  const [equipmentId, setEquipmentId] = useState(initialData.equipmentId || "");
-
-  const [equipmentCount, setEquipmentCount] = useState(
-    initialData.equipmentCount ?? 0
-  );
-
   const [title, setTitle] = useState(initialData.title || "");
   const [comment, setComment] = useState(initialData.comment || "");
   const [newImages, setNewImages] = useState([]);
@@ -55,8 +48,6 @@ export default function MeasureEditForm({
   // Synchronisation avec le parent
   useEffect(() => {
     onFormChange({
-      equipmentId,
-      equipmentCount: parseInt(equipmentCount, 10) || 0,
       title,
       comment,
       newImages,
@@ -67,8 +58,6 @@ export default function MeasureEditForm({
       uninstallTeamId,
     });
   }, [
-    equipmentId,
-    equipmentCount,
     title,
     comment,
     newImages,
@@ -110,41 +99,6 @@ export default function MeasureEditForm({
           placeholder="Ex: Place des halles"
           className="swal2-input w-full! m-0! mt-1! px-2! text-base!"
         />
-      </div>
-      <div className="flex gap-3 w-full">
-        <div className="w-2/3">
-          <label className="font-semibold text-gray-700">
-            Type d'équipement
-          </label>
-          <select
-            value={equipmentId}
-            onChange={(e) => setEquipmentId(e.target.value)}
-            className="swal2-select w-full! m-0! mt-1! text-base! h-10! border border-gray-300 rounded"
-          >
-            <option value="">-- Choisir un équipement --</option>
-            {equipments.map((eq) => (
-              <option key={eq.id} value={eq.id}>
-                {eq.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="w-1/3">
-          <label className="font-semibold text-gray-700">Quantité</label>
-          <input
-            type="number"
-            min="0"
-            value={equipmentCount}
-            onChange={(e) => {
-              const val = e.target.value;
-              setEquipmentCount(val);
-            }}
-            onFocus={(e) => e.target.value === "0" && setEquipmentCount("")}
-            onBlur={(e) => e.target.value === "" && setEquipmentCount(0)}
-            className="swal2-input w-full! m-0! mt-1! px-2! text-base!"
-          />
-        </div>
       </div>
 
       {/* Dates */}

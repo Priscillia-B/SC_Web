@@ -1,4 +1,10 @@
-import { MapPin, Box, ChevronRight, AlertCircle } from "lucide-react";
+import {
+  MapPin,
+  Box,
+  ChevronRight,
+  AlertCircle,
+  CalendarOff,
+} from "lucide-react";
 import { useEffect, useRef } from "react";
 
 export default function MeasureItem({
@@ -8,7 +14,10 @@ export default function MeasureItem({
   onMouseEnter,
 }) {
   const itemRef = useRef(null);
+
   const hasEquipment = !!measure.equipment;
+  const hasDates = measure.installDate && measure.uninstallDate;
+
   const measureName = measure.title || measure.equipment?.name;
   const equipmentName = measure.equipment ? measure.equipment.name : null;
 
@@ -22,16 +31,57 @@ export default function MeasureItem({
   }, [isHovered]);
 
   const getContainerStyle = () => {
-    if (isHovered) return "bg-blue-50 border-blue-400 shadow-md translate-x-1";
+    if (isHovered) {
+      if (!hasEquipment)
+        return "bg-red-50 border-red-400 shadow-md translate-x-1"; // ROUGE
+      if (!hasDates)
+        return "bg-amber-50 border-amber-400 shadow-md translate-x-1"; // AMBRE
+      return "bg-blue-50 border-blue-400 shadow-md translate-x-1"; // BLEU
+    }
     if (!hasEquipment)
-      return "bg-amber-50 border-amber-300 hover:bg-amber-100 hover:shadow-sm";
-    return "bg-white/60 border-transparent hover:bg-white hover:border-gray-200 hover:shadow-sm";
+      return "bg-red-50 border-red-300 hover:bg-red-100 hover:shadow-sm"; // ROUGE
+    if (!hasDates)
+      return "bg-amber-50 border-amber-300 hover:bg-amber-100 hover:shadow-sm"; // AMBRE
+
+    return "bg-white/60 border-transparent hover:bg-white hover:border-gray-200 hover:shadow-sm"; // DEFAUT
   };
 
   const getIconStyle = () => {
-    if (isHovered) return "bg-blue-500 text-white";
-    if (!hasEquipment) return "bg-amber-100 text-amber-600";
+    if (isHovered) {
+      if (!hasEquipment) return "bg-red-500 text-white";
+      if (!hasDates) return "bg-amber-500 text-white";
+      return "bg-blue-500 text-white";
+    }
+
+    if (!hasEquipment) return "bg-red-100 text-red-600";
+    if (!hasDates) return "bg-amber-100 text-amber-600";
+
     return "bg-gray-100 text-gray-500 group-hover:bg-blue-100 group-hover:text-blue-600";
+  };
+
+  const getTitleColor = () => {
+    if (isHovered) {
+      if (!hasEquipment) return "text-red-700";
+      if (!hasDates) return "text-amber-700";
+      return "text-blue-700";
+    }
+    return "text-gray-800";
+  };
+
+  const getChevronStyle = () => {
+    if (isHovered) {
+      if (!hasEquipment) return "text-red-500 translate-x-1";
+      if (!hasDates) return "text-amber-500 translate-x-1";
+      return "text-blue-400 translate-x-1";
+    }
+
+    let baseColor = "text-gray-300 group-hover:translate-x-1";
+    if (!hasEquipment)
+      return `text-red-300 group-hover:text-red-400 ${baseColor}`;
+    if (!hasDates)
+      return `text-amber-300 group-hover:text-amber-400 ${baseColor}`;
+
+    return `group-hover:text-gray-400 ${baseColor}`;
   };
 
   return (
@@ -52,14 +102,18 @@ export default function MeasureItem({
             ${getIconStyle()}
         `}
         >
-          {!hasEquipment ? <AlertCircle size={20} /> : <MapPin size={20} />}
+          {!hasEquipment ? (
+            <AlertCircle size={20} />
+          ) : !hasDates ? (
+            <CalendarOff size={20} />
+          ) : (
+            <MapPin size={20} />
+          )}
         </div>
 
         <div className="flex flex-col flex-1 min-w-0">
           <h3
-            className={`text-sm font-bold leading-tight mb-1 wrap-break-word ${
-              isHovered ? "text-blue-700" : "text-gray-800"
-            }`}
+            className={`text-sm font-bold leading-tight mb-1 wrap-break-word ${getTitleColor()}`}
           >
             {measureName}
           </h3>
@@ -67,9 +121,9 @@ export default function MeasureItem({
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
             {!hasEquipment ? (
               <span
-                className={`text-amber-600 ${
-                  isHovered && "text-gray-400"
-                } font-medium`}
+                className={`font-medium ${
+                  isHovered ? "text-red-700" : "text-red-600"
+                }`}
               >
                 Aucun équipement
               </span>
@@ -85,6 +139,16 @@ export default function MeasureItem({
                   <Box size={12} />
                   <span>{measure.equipmentCount}</span>
                 </div>
+
+                {!hasDates && (
+                  <span
+                    className={`ml-1 font-medium flex items-center gap-1 ${
+                      isHovered ? "text-amber-700" : "text-amber-600"
+                    }`}
+                  >
+                    Dates manquantes
+                  </span>
+                )}
               </>
             )}
           </div>
@@ -96,12 +160,7 @@ export default function MeasureItem({
         className={`
             shrink-0 ml-2
             transition-transform duration-200 
-            ${
-              isHovered
-                ? "text-blue-400 translate-x-1"
-                : "text-gray-300 group-hover:text-gray-400 group-hover:translate-x-1"
-            }
-            ${!hasEquipment && !isHovered ? "text-amber-300" : ""}
+            ${getChevronStyle()}
         `}
       />
     </div>

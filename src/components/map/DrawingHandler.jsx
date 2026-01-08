@@ -23,16 +23,12 @@ const DrawingHandler = forwardRef(
     useEffect(() => {
       if (isDrawing) {
         // Désactiver les interactions qui pourraient entrer en conflit avec le dessin
-        mapInstance.dragging.disable();
         mapInstance.touchZoom.disable();
         mapInstance.doubleClickZoom.disable();
-        mapInstance.scrollWheelZoom.disable();
       } else {
         // Réactiver les interactions lorsque le mode dessin est inactif
-        mapInstance.dragging.enable();
         mapInstance.touchZoom.enable();
         mapInstance.doubleClickZoom.enable();
-        mapInstance.scrollWheelZoom.enable();
       }
     }, [isDrawing, mapInstance]);
 

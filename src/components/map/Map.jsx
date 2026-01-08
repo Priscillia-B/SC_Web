@@ -2,11 +2,11 @@ import { useState, useRef } from "react";
 import L from "leaflet";
 import {
   MapContainer,
-  Marker,
   TileLayer,
   Polygon,
   Polyline,
   Tooltip,
+  Marker,
 } from "react-leaflet";
 import Swal from "sweetalert2";
 import { baseUrl } from "../../../apiUrl.js";
@@ -15,16 +15,9 @@ import {
   delete_geometrie,
   update_geometrie,
 } from "../../api/geometrieApi.js";
-import { create_measure, delete_measure } from "../../api/measuresApi.js";
-import { ICONS } from "../../utils/constant.js";
-import {
-  MapClickMeasureHandler,
-  GetPolygonStyle,
-  FlyToLocation,
-} from "../../utils/mapTools.jsx";
+import { delete_measure, update_measures } from "../../api/measuresApi.js";
+import { GetPolygonStyle, FlyToLocation } from "../../utils/mapTools.jsx";
 import MeasurePopUp from "../measures/MeasurePopUp.jsx";
-import question_icon from "../../assets/circle-question-regular-full.svg";
-import plot_image from "../../assets/plot.svg";
 import DrawingHandler from "./DrawingHandler.jsx";
 import ToolBox from "./ToolBox.jsx";
 import EditableGeometry from "./EditableGeometry.jsx";
@@ -32,6 +25,9 @@ import { GeometryForm } from "./GeometryForm.jsx";
 import { errorPopUp, notify } from "../../utils/notify.js";
 import SearchBar from "./SearchBar.jsx";
 import { formatDateToDisplay } from "../../utils/conversion.js";
+import { useMeasureManager } from "../../hooks/useMeasureManager.js";
+import { useEquipmentLogic } from "../../hooks/useEquipmentLogic.js";
+import MeasureLayer from "./MeasureLayer";
 
 const MODES = {
   MOUSE: "mouse",
@@ -52,31 +48,52 @@ export default function Map({
   hideToolbox = false,
 }) {
   const [activeMode, setActiveMode] = useState(MODES.MOUSE);
+
+  // Géométries
   const [drawingProps, setDrawingProps] = useState(null);
   const drawingRef = useRef(null);
   const [editingShape, setEditingShape] = useState(null);
+
+  // Navigation
   const [searchedLocation, setSearchedLocation] = useState(null);
   const [markerPosition, setMarkerPosition] = useState(null);
 
-  const showMeasurePopup = MeasurePopUp(equipments, updateMap, project.id);
+  const showMeasurePopup = MeasurePopUp(updateMap, project.id);
   const geometries = project?.geometries || [];
   const measuresToDisplay = measures ?? project.securityMeasures ?? [];
 
-  /////// Gestion des actions ///////
+  // Gestion des measures (Création)
+  const measureManager = useMeasureManager(
+    project,
+    equipments,
+    updateMap,
+    activeMode
+  );
 
-  const handleAddMeasure = async (lat, lng) => {
-    try {
-      // CORRECTION : On envoie un objet { x, y } dans pos
-      await create_measure({ 
-        pos: { x: lat, y: lng }, 
-        projectId: project.id 
-      });
-      updateMap();
-      notify("Point à sécuriser ajouté !");
-    } catch {
-      errorPopUp("Échec de l'enregistrement.");
+  // Nettoyage du dessin en cours
+  const handleClearDrawing = () => {
+    if (drawingRef.current?.handleCancelAndReset) {
+      drawingRef.current.handleCancelAndReset();
     }
   };
+
+  // Gestion des équipements (édition d'une measure)
+  const {
+    currentSelectedEquipment,
+    handleEquipmentChange,
+    handleStartEditingMeasure,
+  } = useEquipmentLogic({
+    activeMode,
+    modes: MODES,
+    editingShape,
+    setEditingShape,
+    equipments,
+    measureManager,
+    handleClearDrawing,
+    setActiveMode,
+  });
+
+  /////// Gestion des actions (Mesures et Géométries) ///////
 
   const handleDeleteMeasure = async (id) => {
     const result = await Swal.fire({
@@ -189,12 +206,6 @@ export default function Map({
 
   /////// Gestion de l'état de la carte ///////
 
-  const handleClearDrawing = () => {
-    if (drawingRef.current?.handleCancelAndReset) {
-      drawingRef.current.handleCancelAndReset();
-    }
-  };
-
   const handleStartEditing = (shape, geometricData) => {
     setEditingShape({
       id: shape.id,
@@ -211,6 +222,7 @@ export default function Map({
     if (activeMode !== MODES.MOUSE) {
       handleClearDrawing();
       setEditingShape(null);
+      measureManager.cancelLine();
     }
 
     setActiveMode(newMode);
@@ -220,26 +232,58 @@ export default function Map({
     }
   };
 
-  const handleValidateDrawing = (finalOptions) => {
-    if (activeMode === MODES.EDIT) {
-      handleSaveEdit();
-      return true;
+  const handleValidateDrawing = async (finalOptions) => {
+    // Validation d'une édition en cours
+    if (activeMode === MODES.EDIT && editingShape) {
+      // Measure
+      if (editingShape.type === "measure") {
+        try {
+          let newPos;
+
+          // Formatage pour le back selon le type actuel (Ligne ou Point)
+          if (editingShape.isPolyline) {
+            // Ligne : {[x, y],[x1, x2]}
+            newPos = editingShape.coordinates.map((p) => ({
+              x: p[0] || p.lat,
+              y: p[1] || p.lng,
+            }));
+          } else {
+            // Point : {x, y}
+            newPos = {
+              x: editingShape.coordinates[0] || editingShape.coordinates.lat,
+              y: editingShape.coordinates[1] || editingShape.coordinates.lng,
+            };
+          }
+
+          await update_measures(editingShape.id, {
+            pos: newPos,
+            equipmentId: editingShape.equipmentId,
+          });
+
+          updateMap();
+          notify("Point à sécuriser mis à jour !");
+          setEditingShape(null);
+          return true;
+        } catch (e) {
+          console.error(e);
+          errorPopUp("Erreur lors de la modification du tracé");
+          return false;
+        }
+      }
+
+      // Géométrie
+      else {
+        handleSaveEdit();
+        return true;
+      }
     }
+
+    // Création nouvelle Géométrie
     if (!drawingRef.current) return false;
     return finalOptions
       ? drawingRef.current.handleSaveAndReset(finalOptions)
       : drawingRef.current.getDrawnShapeData();
   };
-
-  const getIcon = (measure) =>
-    new L.Icon({
-      iconUrl: measure?.equipment
-        ? ICONS[measure.equipment?.name] || plot_image
-        : question_icon,
-      iconSize: [32, 32],
-      iconAnchor: [16, 32],
-      popupAnchor: [0, -32],
-    });
 
   return (
     <div className="relative h-full w-full">
@@ -247,12 +291,23 @@ export default function Map({
         <ToolBox
           activeMode={activeMode}
           onSetMode={handleModeChange}
+          // Géométries
           onValidateDrawing={handleValidateDrawing}
           onSaveGeometry={handleAddGeometry}
           onClearDrawing={() => {
             if (activeMode === MODES.EDIT) setEditingShape(null);
             else handleClearDrawing();
           }}
+          // Mesures
+          equipments={equipments}
+          selectedEquipment={currentSelectedEquipment}
+          setSelectedEquipment={handleEquipmentChange}
+          isEditingMeasure={
+            activeMode === MODES.EDIT && editingShape?.type === "measure"
+          }
+          isDrawingLine={measureManager.tempLineCoords.length > 0}
+          onValidateMeasureLine={measureManager.validateLine}
+          onCancelMeasureLine={measureManager.cancelLine}
         />
       )}
 
@@ -293,6 +348,68 @@ export default function Map({
           url={`${baseUrl}/api/v1/map/{z}/{x}/{y}.png`}
         />
 
+        {/* Gestion des measures */}
+        <MeasureLayer
+          activeMode={activeMode}
+          visibleMeasures={measuresToDisplay}
+          selectedEquipment={measureManager.selectedEquipment}
+          tempLineCoords={measureManager.tempLineCoords}
+          onAddSinglePoint={measureManager.addSinglePoint}
+          onAddLinePoint={measureManager.addLinePoint}
+          showMeasurePopup={showMeasurePopup}
+          setHoverMeasureId={setHoverMeasureId}
+          onDeleteMeasure={handleDeleteMeasure}
+          onEditMeasure={handleStartEditingMeasure}
+          editingMeasureId={
+            editingShape?.type === "measure" ? editingShape.id : null
+          }
+        />
+
+        {activeMode === MODES.EDIT && editingShape?.type === "measure" && (
+          <>
+            {editingShape.isPolyline ? (
+              // Ligne
+              <EditableGeometry
+                key={`edit-measure-line-${editingShape.id}`}
+                shape={{ type: "line" }}
+                tempCoordinates={editingShape.coordinates}
+                onUpdatePoints={(newCoords) =>
+                  setEditingShape((prev) => ({
+                    ...prev,
+                    coordinates: newCoords,
+                  }))
+                }
+              />
+            ) : (
+              // Point
+              <Marker
+                key={`edit-measure-point-${editingShape.id}`}
+                position={editingShape.coordinates}
+                draggable={true}
+                zIndexOffset={1000}
+                icon={
+                  new L.DivIcon({
+                    className:
+                      "bg-white border-2 border-blue-500 rounded-full cursor-pointer",
+                    iconSize: [16, 16],
+                    iconAnchor: [8, 8],
+                  })
+                }
+                eventHandlers={{
+                  dragend: (e) => {
+                    const { lat, lng } = e.target.getLatLng();
+                    setEditingShape((prev) => ({
+                      ...prev,
+                      coordinates: [lat, lng],
+                    }));
+                  },
+                }}
+              />
+            )}
+          </>
+        )}
+
+        {/* Gestion des géométries */}
         <DrawingHandler
           ref={drawingRef}
           isDrawing={activeMode === MODES.POLYGON || activeMode === MODES.LINE}
@@ -301,41 +418,13 @@ export default function Map({
           onStopDrawing={handleClearDrawing}
         />
 
-        <MapClickMeasureHandler
-          isAddingMeasure={activeMode === MODES.MEASURE}
-          onMeasureClick={handleAddMeasure}
-        />
-
-        {/* Mesures */}
-        {measuresToDisplay.map((m) => {
-          if (!m.pos || typeof m.pos.x === "undefined" || typeof m.pos.y === "undefined") {
-            return null;
-          }
-
-          return (
-            <Marker
-              key={m.id}
-              // Transformation de l'objet {x,y} en tableau [x,y] pour Leaflet
-              position={[m.pos.x, m.pos.y]} 
-              icon={getIcon(m)}
-              eventHandlers={{
-                click: () => {
-                  (activeMode === MODES.MOUSE ||
-                    activeMode === MODES.EDIT ||
-                    activeMode === MODES.MEASURE) &&
-                    showMeasurePopup(m.id),
-                    activeMode === MODES.TRASH && handleDeleteMeasure(m.id);
-                },
-                mouseover: () => setHoverMeasureId(m.id),
-                mouseout: () => setHoverMeasureId(null),
-              }}
-            />
-          );
-        })}
-
-        {/* Géométries */}
         {geometries.map((shape) => {
-          if (activeMode === MODES.EDIT && editingShape?.id === shape.id) {
+          // Forme en cours d'édition ?
+          if (
+            activeMode === MODES.EDIT &&
+            editingShape?.id === shape.id &&
+            editingShape?.type !== "measure"
+          ) {
             return (
               <EditableGeometry
                 key={shape.id}
@@ -351,6 +440,7 @@ export default function Map({
             );
           }
 
+          // Sinon affichage standard
           const data = shape.data;
           if (!data?.coordinates) return null;
 
