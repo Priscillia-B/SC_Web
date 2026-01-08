@@ -1,15 +1,13 @@
-import React from "react";
-import { useEffect } from "react";
-import {
-  useMapEvents,
-  Polyline,
-  CircleMarker,
-  Marker,
-  Tooltip,
-  useMap,
-} from "react-leaflet";
+import React, { useEffect } from "react";
+import { useMapEvents, Polyline, Marker, Tooltip, useMap } from "react-leaflet";
 import L from "leaflet";
 import { ICONS } from "../../utils/constant";
+
+const handleIcon = new L.DivIcon({
+  className: "bg-white border-2 border-blue-500 rounded-full cursor-pointer",
+  iconSize: [12, 12],
+  iconAnchor: [6, 6],
+});
 
 export default function MeasureLayer({
   activeMode,
@@ -99,14 +97,14 @@ export default function MeasureLayer({
         <>
           <Polyline
             positions={tempLineCoords.map((p) => [p.x, p.y])}
-            pathOptions={{ color: "red", dashArray: "5, 10", weight: 4 }}
+            pathOptions={{ color: "red", weight: 3 }}
           />
+
           {tempLineCoords.map((p, idx) => (
-            <CircleMarker
+            <Marker
               key={`temp-${idx}`}
-              center={[p.x, p.y]}
-              pathOptions={{ color: "red", fillColor: "white", fillOpacity: 1 }}
-              radius={4}
+              position={[p.x, p.y]}
+              icon={handleIcon}
             />
           ))}
         </>
