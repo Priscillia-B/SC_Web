@@ -43,62 +43,84 @@ export default function Timeline({
     const graduations = [];
     const duration = endDate - startDate;
     const hourInMs = 60 * 60 * 1000;
+    const dayInMs = 24 * hourInMs;
     const durationInHours = duration / hourInMs;
+    const durationInDays = duration / dayInMs;
     
-    /* Déterminer l'intervalle optimal selon la durée
-    -  Moins de 6h : toutes les heures
-    -  Moins de 12h : toutes les 2h
-    -  Moins de 24h : toutes les 4h
-    -  Moins de 2 jours : toutes les 6h
-    -  Moins de 4 jours : toutes les 12h
-    -  Plus de 4 jours : tous les jours
-    */
-    let intervalHours;
-    if (durationInHours <= 6) {
-      intervalHours = 1; 
-    } else if (durationInHours <= 12) {
-      intervalHours = 2; 
-    } else if (durationInHours <= 24) {
-      intervalHours = 4; 
-    } else if (durationInHours <= 48) {
-      intervalHours = 6; 
-    } else if (durationInHours <= 96) {
+    // Cible : 8-10 graduations pour une lecture optimale
+    const targetTicks = 9;
+    
+    let intervalMs, formatType;
+    
+    // Choisir l'unité et l'intervalle en fonction de la durée totale
+    if (durationInHours < 12) {
+      // Très court intervalles en heures (1h ou 2h)
+      const intervalHours = durationInHours / targetTicks < 1 ? 1 : 2;
+      intervalMs = intervalHours * hourInMs;
+      formatType = 'hour';
+    } else if (durationInHours < 48) {
+      // Court intervalles de 3h, 6h ou 12h
+      const rawHours = durationInHours / targetTicks;
+      const intervalHours = rawHours <= 3 ? 3 : rawHours <= 6 ? 6 : 12;
+      intervalMs = intervalHours * hourInMs;
+      formatType = 'hour';
+    } else if (durationInDays < 14) {
+      // Moyen intervalles d'1 ou 2 jours
+      const intervalDays = durationInDays / targetTicks < 1.5 ? 1 : 2;
+      intervalMs = intervalDays * dayInMs;
+      formatType = 'day';
+    } else if (durationInDays < 60) {
+      // Long intervalles de 3, 5 ou 7 jours
+      const rawDays = durationInDays / targetTicks;
+      const intervalDays = rawDays <= 4 ? 3 : rawDays <= 6 ? 5 : 7;
+      intervalMs = intervalDays * dayInMs;
+      formatType = 'day';
     } else {
-      intervalHours = 24; 
+      // Très long intervalles de 10, 15 ou 30 jours
+      const rawDays = durationInDays / targetTicks;
+      const intervalDays = rawDays <= 12 ? 10 : rawDays <= 20 ? 15 : 30;
+      intervalMs = intervalDays * dayInMs;
+      formatType = 'day';
     }
     
-    // Trouver le premier point d'ancrage (heure ronde selon l'intervalle)
-    const start = new Date(startDate);
-    const firstAnchor = new Date(start);
+    // Trouver le premier point d'ancrage aligné
+    const firstAnchor = new Date(startDate);
     firstAnchor.setMinutes(0, 0, 0);
     
-    // Aligner sur l'intervalle
-    const currentHour = firstAnchor.getHours();
-    const alignedHour = Math.ceil(currentHour / intervalHours) * intervalHours;
-    firstAnchor.setHours(alignedHour);
-    
-    if (firstAnchor.getTime() < startDate) {
-      firstAnchor.setTime(firstAnchor.getTime() + intervalHours * hourInMs);
+    if (formatType === 'hour') {
+      const intervalHours = intervalMs / hourInMs;
+      const currentHour = firstAnchor.getHours();
+      const alignedHour = Math.ceil(currentHour / intervalHours) * intervalHours;
+      firstAnchor.setHours(alignedHour);
+    } else {
+      // Pour les jours, aligner à minuit
+      firstAnchor.setHours(0);
+      const intervalDays = intervalMs / dayInMs;
+      const daysSinceEpoch = Math.floor(firstAnchor.getTime() / dayInMs);
+      const alignedDays = Math.ceil(daysSinceEpoch / intervalDays) * intervalDays;
+      firstAnchor.setTime(alignedDays * dayInMs);
     }
     
-    // Générer les graduations
-    for (let t = firstAnchor.getTime(); t <= endDate; t += intervalHours * hourInMs) {
+    if (firstAnchor.getTime() < startDate) {
+      firstAnchor.setTime(firstAnchor.getTime() + intervalMs);
+    }
+    
+    // Générer les graduations avec format uniforme
+    for (let t = firstAnchor.getTime(); t <= endDate; t += intervalMs) {
       const percent = ((t - startDate) / duration) * 100;
       const date = new Date(t);
-      const hour = date.getHours();
-      const isDay = hour === 0; 
       
       let label;
-      if (isDay) {
-        label = date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+      if (formatType === 'hour') {
+        label = `${date.getHours()}h`;
       } else {
-        label = `${hour}h`;
+        label = date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
       }
       
       graduations.push({
         position: percent,
         label,
-        isDay
+        isDay: formatType === 'day'
       });
     }
     
@@ -112,7 +134,7 @@ export default function Timeline({
       {/* Toggle Button même style que la toolbox mais sans le fond externe */}
       <button
         onClick={onToggle}
-        className={`absolute bottom-6 right-4 z-[1000] h-11 px-4 rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xl ${
+        className={`absolute bottom-6 right-4 z-1000 h-11 px-4 rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xl ${
           show
             ? "bg-blue-500 shadow-md text-white"
             : "bg-white hover:bg-gray-100 text-gray-700"
@@ -157,18 +179,14 @@ export default function Timeline({
                       className={`absolute ${
                         grad.isDay 
                           ? 'w-0.5 h-4 bg-gray-400 -bottom-1' 
-                          : 'w-px h-2 bg-gray-300 top-0'
+                          : 'w-0.5 h-3 bg-gray-400 -bottom-0.5'
                       }`}
                       style={{ left: `${grad.position}%`, transform: 'translateX(-50%)' }}
                     />
                   ))}
                   
                   <div 
-                    className="absolute top-0 left-0 h-full bg-blue-500 rounded-full"
-                    style={{ width: `${percentage}%` }}
-                  />
-                  
-                  <div 
+
                     className="absolute top-1/2 -translate-y-1/2 w-3.5 h-3.5 bg-white border-2 border-blue-600 rounded-full shadow pointer-events-none"
                     style={{ left: `calc(${percentage}% - 7px)` }}
                   />
@@ -183,8 +201,8 @@ export default function Timeline({
                     >
                       <span className={`text-center whitespace-nowrap ${
                         grad.isDay 
-                          ? 'text-[11px] font-bold text-gray-700' 
-                          : 'text-[10px] text-gray-400'
+                          ? 'text-[11px] font-semibold text-gray-700' 
+                          : 'text-[11px] font-medium text-gray-600'
                       }`}>
                         {grad.label}
                       </span>
@@ -211,7 +229,7 @@ export default function Timeline({
           </div>
         </div>
       )}
-      {/* Message si aucune mesure valide */}
+      {/* Message si aucune mesure/point valide */}
       {show && !hasValidRange && (
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-[999] max-w-lg">
           <div className="bg-orange-50 border border-orange-200 rounded-lg px-6 py-4 shadow-lg">
