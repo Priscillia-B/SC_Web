@@ -21,6 +21,12 @@ export default function MeasureItem({
   const measureName = measure.title || measure.equipment?.name;
   const equipmentName = measure.equipment ? measure.equipment.name : null;
 
+  const length = measure.equipment?.length
+    ? measure.equipment.length / 10 + "m"
+    : null;
+  const displayEquipmentName =
+    equipmentName && length ? `${equipmentName} - ${length}` : equipmentName;
+
   useEffect(() => {
     if (isHovered && itemRef.current) {
       itemRef.current.scrollIntoView({
@@ -129,9 +135,9 @@ export default function MeasureItem({
               </span>
             ) : (
               <>
-                {equipmentName && (
+                {displayEquipmentName && (
                   <span className="text-gray-400 border-r border-gray-300 pr-2 mr-0">
-                    {equipmentName}
+                    {displayEquipmentName}
                   </span>
                 )}
 
