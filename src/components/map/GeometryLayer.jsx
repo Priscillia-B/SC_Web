@@ -49,7 +49,7 @@ export default function GeometryLayer({
         const data = shape.data;
         if (!data?.coordinates || data.coordinates.length === 0) return null;
 
-        const isPath = !!data.startDate;
+        const isPath = !!shape.startDate;
         const color = data.style?.color || "#3388ff";
 
         // Cas point
@@ -121,7 +121,7 @@ export default function GeometryLayer({
                             Départ
                           </span>
                           <span className="text-gray-900">
-                            {formatDateToDisplay(data.startDate)}
+                            {formatDateToDisplay(shape.startDate)}
                           </span>
                         </div>
                         <div className="flex justify-between gap-4 text-gray-600">
@@ -129,7 +129,7 @@ export default function GeometryLayer({
                             Vit. Min
                           </span>
                           <span className="text-gray-900 font-mono">
-                            {data.slowestSpeed} m/s
+                            {shape.slowestSpeed} m/s
                           </span>
                         </div>
                         <div className="flex justify-between gap-4 text-gray-600">
@@ -137,7 +137,7 @@ export default function GeometryLayer({
                             Vit. Max
                           </span>
                           <span className="text-gray-900 font-mono">
-                            {data.fastestSpeed} m/s
+                            {shape.fastestSpeed} m/s
                           </span>
                         </div>
                       </div>

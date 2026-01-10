@@ -6,7 +6,7 @@ export async function create_equipment(data) {
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({...data, isPolyline: false}),
+    body: JSON.stringify(data),
     credentials: "include",
   });
 
@@ -39,7 +39,7 @@ export async function update_equipment(id, data) {
 }
 
 export async function delete_equipment(id) {
-  const res = await fetch(`${baseUrl}/api/v1/equipments/${id}`, {
+  const res = await fetch(`${baseUrl}/api/v1/security/equipments/${id}`, {
     method: "DELETE",
     credentials: "include",
   });

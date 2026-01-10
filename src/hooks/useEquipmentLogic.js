@@ -26,49 +26,53 @@ export const useEquipmentLogic = ({
   ]);
 
   const handleEquipmentChange = (newEquipment) => {
-    // Création
-    if (activeMode === modes.MEASURE) {
-      measureManager.setSelectedEquipment(newEquipment);
-    }
+    measureManager.setSelectedEquipment(newEquipment);
 
-    // Edition
-    if (activeMode === modes.EDIT && editingShape?.type === "measure") {
+    const isEditing =
+      editingShape &&
+      (editingShape.type === "measure" || editingShape.id === "temp-measure");
+
+    if (isEditing) {
       const oldEquipment = equipments.find(
         (e) => e.id === editingShape.equipmentId
       );
 
+      const wasPolyline =
+        editingShape.isPolyline ?? oldEquipment?.isPolyline ?? false;
+      const isBecomingPolyline = newEquipment.isPolyline;
+
       let currentCoords = editingShape.coordinates;
       let newCoordinates = currentCoords;
 
-      // Si on change de type
-      if (oldEquipment?.isPolyline !== newEquipment.isPolyline) {
-        // Passage d'une ligne à un point
-        if (!newEquipment.isPolyline) {
-          if (Array.isArray(currentCoords) && Array.isArray(currentCoords[0])) {
-            newCoordinates = currentCoords[0]; // [lat, lng]
-          }
+      // Changement de forme
+      if (wasPolyline !== isBecomingPolyline) {
+        // Ligne --> Point (On garde le premier point)
+        if (!isBecomingPolyline) {
+          newCoordinates = Array.isArray(currentCoords[0])
+            ? currentCoords[0]
+            : currentCoords;
         }
 
-        // Passage d'un point à une ligne
+        // Point --> Ligne (On crée un segment)
         else {
-          const startPoint =
-            Array.isArray(currentCoords) && !Array.isArray(currentCoords[0])
-              ? currentCoords
-              : [0, 0];
+          const startPoint = Array.isArray(currentCoords[0])
+            ? currentCoords[0]
+            : currentCoords;
 
-          // Point d'arrivée décalé
-          const endPoint = [startPoint[0] + 0.0002, startPoint[1] + 0.0002];
+          if (startPoint && !isNaN(startPoint[0])) {
+            const offset = 0.0002;
+            const endPoint = [startPoint[0] + offset, startPoint[1] + offset];
 
-          newCoordinates = [startPoint, endPoint];
+            newCoordinates = [[startPoint[0], startPoint[1]], endPoint];
+          }
         }
       }
 
-      // Mise à jour de l'état d'édition
       setEditingShape((prev) => ({
         ...prev,
         equipmentId: newEquipment.id,
         coordinates: newCoordinates,
-        isPolyline: newEquipment.isPolyline,
+        isPolyline: isBecomingPolyline,
       }));
     }
   };

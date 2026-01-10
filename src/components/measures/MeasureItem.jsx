@@ -24,7 +24,7 @@ export default function MeasureItem({
   const equipmentName = measure.equipment ? measure.equipment.name : null;
 
   const length = measure.equipment?.length
-    ? measure.equipment.length / 10 + "m"
+    ? measure.equipment.length / 1000 + "m"
     : null;
   const displayEquipmentName =
     equipmentName && length ? `${equipmentName} - ${length}` : equipmentName;

@@ -52,7 +52,7 @@ export default function PathPanel({ config, setConfig, project }) {
         <div className="flex gap-2">
           <div className="flex-1">
             <label className="block text-[9px] font-bold text-gray-400 uppercase tracking-tight mb-1.5 flex items-center gap-1">
-              <Gauge size={10} /> Min (m/s)
+              <Gauge size={10} /> Vitesse min (m/s)
             </label>
             <input
               type="number"
@@ -67,7 +67,7 @@ export default function PathPanel({ config, setConfig, project }) {
           </div>
           <div className="flex-1">
             <label className="block text-[9px] font-bold text-gray-400 uppercase tracking-tight mb-1.5 flex items-center gap-1">
-              <FastForward size={10} /> Max (m/s)
+              <FastForward size={10} /> Vitesse max (m/s)
             </label>
             <input
               type="number"
