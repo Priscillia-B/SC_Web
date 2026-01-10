@@ -2,7 +2,11 @@ import { useState, useEffect, useRef } from "react";
 import { Search, Loader2, MapPin, X } from "lucide-react";
 import { search_streets } from "../../api/searchApi.js";
 
-export default function SearchBar({ onLocationSelect, setMarkerPosition }) {
+export default function SearchBar({
+  onLocationSelect,
+  setMarkerPosition,
+  isSidebarOpen = true,
+}) {
   const [searchTerm, setSearchTerm] = useState("");
   const [results, setResults] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -83,7 +87,9 @@ export default function SearchBar({ onLocationSelect, setMarkerPosition }) {
 
   return (
     <div
-      className="absolute top-4 right-[420px] z-1000 w-80"
+      className={`absolute top-4 z-1000 w-80 transition-all duration-300 ${
+        isSidebarOpen ? "right-[480px]" : "right-[80px]"
+      }`}
       ref={searchContainerRef}
     >
       <div className="relative">

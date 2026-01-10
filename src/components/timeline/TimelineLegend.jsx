@@ -56,8 +56,7 @@ export default function TimelineLegend({ tasks, viewMode, weekRange }) {
               <AlertTriangle className="shrink-0 text-amber-700" size={18} />
                <p>
               <strong>Dates par défaut :</strong> Les éléments affichés en{" "}
-              <span className="font-bold">orange</span> n'ont pas de date de
-              pose ou de dépose renseignée. La date de l'événement est utilisée
+              <span className="font-bold">orange</span> n'ont pas de date d'installation ou de désinstallation renseignée. La date de l'événement est utilisée
               à la place.
             </p>
             </div>

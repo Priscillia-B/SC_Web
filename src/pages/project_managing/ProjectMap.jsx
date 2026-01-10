@@ -6,6 +6,7 @@ import MeasureList from "../../components/measures/MeasureList";
 import Timeline from "../../components/map/Timeline";
 import MapFilter from "../../components/map/MapFilter";
 import "leaflet/dist/leaflet.css";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export default function ProjectMap() {
   const { projectId } = useParams();
@@ -21,6 +22,7 @@ export default function ProjectMap() {
   const [activeDate, setActiveDate] = useState(null);
   const [filterEquipmentIds, setFilterEquipmentIds] = useState([]); // Array vide = ALL
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   const handleMapUpdated = () => {
     setRefreshKey(!refreshKey);
@@ -136,6 +138,7 @@ export default function ProjectMap() {
           setHoverMeasureId={setHoverMeasureId}
           measures={filteredMeasures}
           hideToolbox={showTimeline}
+          isSidebarOpen={isSidebarOpen}
         />
       </div>
 
@@ -151,31 +154,54 @@ export default function ProjectMap() {
         hasValidRange={measuresWithDates.length > 0}
       />
 
-      <div className="absolute right-4 top-4 h-[75%] w-96 flex flex-col bg-white/90 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/60 overflow-hidden transition-all duration-300 transform">
-        {isFilterOpen && (
-          <div
-            className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm z-40 transition-opacity duration-300"
-            onClick={() => setIsFilterOpen(false)}
-          />
-        )}
+      {/* Sidebar avec bouton de toggle */}
+      <div
+        className={`absolute top-4 right-0 h-[75%] flex items-start z-[500] transition-transform duration-300 pointer-events-none ${
+          isSidebarOpen ? "translate-x-0" : "translate-x-[calc(100%-48px)]"
+        }`}
+      >
+        <div className="h-full pt-2 pointer-events-auto">
+          <button
+            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+            className="bg-white/90 backdrop-blur-xl p-2 rounded-l-xl rounded-r-none shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.1)] border border-r-0 border-white/60 cursor-pointer hover:bg-white text-gray-700 hover:text-blue-600 outline-none transition-colors relative"
+            title={isSidebarOpen ? "Masquer la liste" : "Afficher la liste"}
+            style={{ marginRight: -1 }} 
+          >
+            {isSidebarOpen ? (
+              <ChevronRight size={20} />
+            ) : (
+              <ChevronLeft size={20} />
+            )}
+          </button>
+        </div>
 
-        <MapFilter
-          equipments={equipments}
-          filterEquipmentIds={filterEquipmentIds}
-          setFilterEquipmentIds={setFilterEquipmentIds}
-          filteredMeasuresCount={filteredMeasures?.length || 0}
-          isFilterOpen={isFilterOpen}
-          setIsFilterOpen={setIsFilterOpen}
-        />
+        <div className="w-96 h-full flex flex-col bg-white/90 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/60 overflow-hidden mr-4 pointer-events-auto relative">
+          {isFilterOpen && (
+            <div
+              className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm z-40 transition-opacity duration-300"
+              onClick={() => setIsFilterOpen(false)}
+            />
+          )}
 
-        <div className="flex-1 overflow-y-auto p-2 scrollbar-thin scrollbar-thumb-gray-300/50 scrollbar-track-transparent bg-gray-50/30">
-          <MeasureList
-            measures={filteredMeasures}
-            projectId={projectId}
-            onMeasuresUpdated={handleMapUpdated}
-            setCenterCoords={setCenterCoords}
-            hoverMeasureId={hoverMeasureId}
+          <MapFilter
+            equipments={equipments}
+            filterEquipmentIds={filterEquipmentIds}
+            setFilterEquipmentIds={setFilterEquipmentIds}
+            filteredMeasuresCount={filteredMeasures?.length || 0}
+            isFilterOpen={isFilterOpen}
+            setIsFilterOpen={setIsFilterOpen}
           />
+
+          <div className="flex-1 overflow-y-auto p-2 scrollbar-thin scrollbar-thumb-gray-300/50 scrollbar-track-transparent bg-gray-50/30">
+            <MeasureList
+              measures={filteredMeasures}
+              projectId={projectId}
+              onMeasuresUpdated={handleMapUpdated}
+              setCenterCoords={setCenterCoords}
+              hoverMeasureId={hoverMeasureId}
+              isSidebarOpen={isSidebarOpen}
+            />
+          </div>
         </div>
       </div>
     </div>
