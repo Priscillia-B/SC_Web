@@ -1,15 +1,5 @@
-import React from "react";
-import { Triangle, Slash, Palette } from "lucide-react";
-
-const PRESET_COLORS = [
-  "#3388ff", // Bleu
-  "#ef4444", // Rouge
-  "#22c55e", // Vert
-  "#eab308", // Jaune
-  "#a855f7", // Violet
-  "#f97316", // Orange
-  "#000000", // Noir
-];
+import { Triangle, Slash, Shapes, AlertCircle } from "lucide-react";
+import ColorPicker from "./ColorPicker";
 
 export default function GeometryPanel({ config, setConfig, isEditMode }) {
   const handleColorChange = (newColor) => {
@@ -19,8 +9,13 @@ export default function GeometryPanel({ config, setConfig, isEditMode }) {
 
   return (
     <div className="pointer-events-auto bg-white/90 backdrop-blur-md shadow-2xl p-3 rounded-xl border border-white/20 animate-in fade-in slide-in-from-bottom-4 mb-1 w-64">
-      <h3 className="text-[10px] font-bold text-gray-400 uppercase mb-2 px-1 flex items-center gap-2">
-        <Palette size={12} />{" "}
+      <h3 className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-3 px-1 flex items-center gap-2">
+        {config.type === "point" ? (
+          <AlertCircle size={12} />
+        ) : (
+          <Shapes size={12} />
+        )}
+
         {isEditMode
           ? config.type === "point"
             ? "Modifier le point d'attention"
@@ -58,9 +53,8 @@ export default function GeometryPanel({ config, setConfig, isEditMode }) {
         </div>
       )}
 
-      {/* Input nom */}
       <div className="mb-3 px-1">
-        <label className="block text-[10px] font-bold text-gray-400 uppercase mb-1">
+        <label className="block text-[9px] font-bold text-gray-400 uppercase tracking-tight mb-1.5">
           {config.type === "point" ? "Description" : "Nom de l'élément"}
         </label>
         <input
@@ -74,36 +68,15 @@ export default function GeometryPanel({ config, setConfig, isEditMode }) {
               ? "Nom de la ligne..."
               : "Ajouter une description..."
           }
-          className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-md focus:ring-2 focus:ring-blue-500 outline-none bg-white/50"
+          className="w-full px-2 py-1.5 text-xs text-gray-700 border border-gray-200 rounded-md focus:ring-2 focus:ring-blue-500 outline-none bg-white/50"
         />
       </div>
 
-      {/* Sélecteur couleur */}
-      <div className="px-1">
-        <label className="block text-[10px] font-bold text-gray-400 uppercase mb-2">
-          Couleur d'affichage
-        </label>
-        <div className="flex flex-wrap gap-2">
-          {PRESET_COLORS.map((c) => {
-            const isSelected = config.color?.toLowerCase() === c.toLowerCase();
-
-            return (
-              <button
-                key={c}
-                type="button"
-                onClick={() => handleColorChange(c)}
-                className={`w-5 h-5 rounded-full border-2 transition-transform hover:scale-110 cursor-pointer ${
-                  isSelected
-                    ? "border-gray-600 scale-110 ring-1 ring-offset-1 ring-gray-400"
-                    : "border-transparent"
-                }`}
-                style={{ backgroundColor: c }}
-                title={c}
-              />
-            );
-          })}
-        </div>
-      </div>
+      <ColorPicker
+        label="Couleur d'affichage"
+        selectedColor={config.color}
+        onChange={handleColorChange}
+      />
     </div>
   );
 }

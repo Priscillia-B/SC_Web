@@ -1,13 +1,6 @@
 import React, { useState } from "react";
 import L from "leaflet";
-import {
-  MapContainer,
-  TileLayer,
-  Polygon,
-  Polyline,
-  Tooltip,
-  Marker,
-} from "react-leaflet";
+import { MapContainer, TileLayer } from "react-leaflet";
 import Swal from "sweetalert2";
 import { baseUrl } from "../../../apiUrl.js";
 import {
@@ -20,15 +13,16 @@ import {
   update_measures,
   create_measure,
 } from "../../api/measuresApi.js";
-import { GetPolygonStyle, FlyToLocation } from "../../utils/mapTools.jsx";
+import { FlyToLocation } from "../../utils/mapTools.jsx";
 import { errorPopUp, notify } from "../../utils/notify.js";
-import { formatDateToDisplay } from "../../utils/conversion.js";
 import MapClickHandler from "./MapClickHandler.jsx";
 import ToolBox from "./toolbox/ToolBox.jsx";
-import EditableGeometry from "./EditableGeometry.jsx";
 import SearchBar from "./SearchBar.jsx";
 import MeasureLayer from "./MeasureLayer";
 import MeasurePopUp from "../measures/MeasurePopUp.jsx";
+import ProjectHeader from "./ProjectHeader";
+import ActiveEditingLayer from "./ActiveEditingLayer";
+import GeometryLayer from "./GeometryLayer";
 import { useMeasureManager } from "../../hooks/useMeasureManager.js";
 import { useEquipmentLogic } from "../../hooks/useEquipmentLogic.js";
 
@@ -40,7 +34,9 @@ const MODES = {
   LINE: "line",
   POINT: "point",
   EDIT: "edit",
+  PATH: "path",
 };
+
 
 export default function Map({
   project,
@@ -97,12 +93,12 @@ export default function Map({
   const handleMapClick = (latlng) => {
     const { lat, lng } = latlng;
 
-    // Géométries classiques
+    // Géométries classiques (Polygon, Line, Point, Path)
     if (
-      activeMode === MODES.POLYGON ||
-      activeMode === MODES.LINE ||
-      activeMode === MODES.POINT
+      [MODES.POLYGON, MODES.LINE, MODES.POINT, MODES.PATH].includes(activeMode)
     ) {
+      const shapeType = activeMode === MODES.PATH ? "line" : activeMode;
+
       if (
         !editingShape ||
         editingShape.id !== "temp-creation" ||
@@ -110,7 +106,8 @@ export default function Map({
       ) {
         setEditingShape({
           id: "temp-creation",
-          type: activeMode,
+          type: shapeType,
+          isPath: activeMode === MODES.PATH,
           coordinates: activeMode === MODES.POINT ? [lat, lng] : [[lat, lng]],
           comment: "",
           fillColor: tempColor,
@@ -159,7 +156,49 @@ export default function Map({
   const handleValidateDrawing = async (finalOptions) => {
     if (!editingShape) return false;
 
-    // Measure
+    if (editingShape.isPath) {
+      const isCreation = editingShape.id === "temp-creation";
+      const pathData = {
+        coordinates: editingShape.coordinates,
+        startDate: finalOptions.pathData.startDate,
+        slowestSpeed: parseFloat(finalOptions.pathData.slowestSpeed),
+        fastestSpeed: parseFloat(finalOptions.pathData.fastestSpeed),
+        style: {
+          color: finalOptions.fillColor,
+          weight: 3,
+          opacity: 0.8,
+          fill: false,
+          fillColor: "transparent",
+          fillOpacity: 0,
+        },
+      };
+
+      try {
+        if (isCreation) {
+          await create_geometrie({
+            type: "line",
+            comment: finalOptions.name,
+            projectId: project.id,
+            data: pathData,
+          });
+        } else {
+          await update_geometrie(editingShape.id, {
+            type: "line",
+            comment: finalOptions.name,
+            projectId: project.id,
+            data: pathData,
+          });
+        }
+        notify("Parcours enregistré !");
+        updateMap();
+        handleClearDrawing();
+        return true;
+      } catch {
+        errorPopUp("Erreur lors de l'enregistrement du parcours.");
+        return false;
+      }
+    }
+
     if (editingShape.type === "measure") {
       const isCreation = editingShape.id === "temp-measure";
       const eqId = currentSelectedEquipment?.id || editingShape.equipmentId;
@@ -194,20 +233,24 @@ export default function Map({
             equipmentId: eqId,
           });
         }
-        notify(isCreation ? "Points à sécuriser ajoutée !" : "Points à sécuriser modifiée !");
+        notify(isCreation ? "Mesure ajoutée !" : "Mesure modifiée !");
         updateMap();
         handleClearDrawing();
         return true;
       } catch {
-        errorPopUp("Erreur lors de l'enregistrement");
+        errorPopUp("Erreur lors de l'enregistrement de la mesure");
         return false;
       }
     }
 
-    // Géométrie
+    // --- CAS C : GÉOMÉTRIES CLASSIQUES ---
     const isCreation = editingShape.id === "temp-creation";
     const minPoints =
-      editingShape.type === "polygon" ? 3 : editingShape.type === "line" ? 2 : 1;
+      editingShape.type === "polygon"
+        ? 3
+        : editingShape.type === "line"
+        ? 2
+        : 1;
 
     if (
       (editingShape.type === "polygon" || editingShape.type === "line") &&
@@ -253,16 +296,11 @@ export default function Map({
         });
       }
 
-      if (editingShape.type === "point") {
-        notify(
-          isCreation
-            ? "Point d'attention ajouté !"
-            : "Point d'attention modifié !"
-        );
-      } else {
-        notify(isCreation ? "Géométrie ajoutée !" : "Géométrie modifiée !");
-      }
-
+      notify(
+        editingShape.type === "point"
+          ? "Point d'attention enregistré !"
+          : "Géométrie enregistrée !"
+      );
       updateMap();
       handleClearDrawing();
       return true;
@@ -286,7 +324,7 @@ export default function Map({
         updateMap();
         notify("Supprimé !");
       } catch {
-        errorPopUp("Erreur lors de la suppression.");
+        errorPopUp("Erreur suppression.");
       }
     }
   };
@@ -304,26 +342,28 @@ export default function Map({
         updateMap();
         notify("Géométrie supprimée !");
       } catch {
-        errorPopUp("Erreur lors de la suppression.");
+        errorPopUp("Erreur suppression.");
       }
     }
   };
 
   const handleStartEditing = (shape, geometricData) => {
-    // Si fillColor est "transparent" (cas des points d'attention), on prend la couleur du contour
-    const isTransparentFill = geometricData.style?.fillColor === "transparent";
-
-    const actualColor =
-      shape.type === "line" || isTransparentFill
-        ? geometricData.style?.color
-        : geometricData.style?.fillColor || geometricData.style?.color;
-
+    const isPath = !!geometricData.startDate;
     setEditingShape({
       id: shape.id,
       type: shape.type,
+      isPath,
       comment: shape.comment || "",
-      fillColor: actualColor || "#3388ff",
+      fillColor: geometricData.style?.color || "#3388ff",
       coordinates: geometricData.coordinates,
+      pathData: isPath
+        ? {
+            startDate: geometricData.startDate,
+            slowestSpeed: geometricData.slowestSpeed,
+            fastestSpeed: geometricData.fastestSpeed,
+            name: shape.comment,
+          }
+        : null,
     });
     setActiveMode(MODES.EDIT);
   };
@@ -341,6 +381,7 @@ export default function Map({
     <div className="relative h-full w-full">
       {!hideToolbox && (
         <ToolBox
+          project={project}
           activeMode={activeMode}
           onSetMode={handleModeChange}
           editingShape={editingShape}
@@ -356,18 +397,10 @@ export default function Map({
         />
       )}
 
-      <div className="absolute top-4 left-20 z-1000 bg-white px-6 py-3.5 rounded-3xl shadow-md border border-gray-200">
-        <h1 className="font-bold text-gray-900 text-base leading-tight mb-1">
-          {project?.name}
-        </h1>
-        <p className="text-xs text-gray-600 leading-relaxed">
-          Du {formatDateToDisplay(project?.beginsAt)} au{" "}
-          {formatDateToDisplay(project?.endsAt)}
-        </p>
-      </div>
+      <ProjectHeader project={project} />
 
       <SearchBar
-        onLocationSelect={(loc) => setSearchedLocation(loc)}
+        onLocationSelect={setSearchedLocation}
         setMarkerPosition={setMarkerPosition}
         isSidebarOpen={isSidebarOpen}
       />
@@ -407,129 +440,20 @@ export default function Map({
           }
         />
 
-        {/* Elément en cours d'étiqion/création */}
-        {editingShape &&
-          (editingShape.isPolyline ||
-          (editingShape.type !== "measure" &&
-            editingShape.type !== MODES.POINT) ? (
-            /* Lignes, Polygones, Measures linéaires */
-            <EditableGeometry
-              key={editingShape.id}
-              shape={editingShape}
-              tempCoordinates={editingShape.coordinates}
-              onUpdatePoints={(newCoords) =>
-                setEditingShape((prev) => ({
-                  ...prev,
-                  coordinates: newCoords,
-                }))
-              }
-            />
-          ) : (
-            /* Point de measure unique */
-            <Marker
-              key={editingShape.id}
-              position={editingShape.coordinates}
-              draggable={true}
-              zIndexOffset={1000}
-              icon={
-                editingShape.type === MODES.POINT
-                  ? new L.DivIcon({
-                      className: "", 
-                      html: `<div class="w-6 h-6 ring-2 ring-blue-500 ring-offset-1 text-white font-bold rounded-full shadow-xl flex items-center justify-center border-2 border-white text-sm" style="background-color: ${
-                        editingShape.fillColor || "#ef4444"
-                      }; transform: translate(-50%, -50%);">!</div>`,
-                      iconSize: [0, 0], 
-                      iconAnchor: [0, 0], 
-                    })
-                  : new L.DivIcon({
-                      className:
-                        "bg-white border-2 border-blue-600 rounded-full shadow-lg cursor-move",
-                      iconSize: [16, 16],
-                      iconAnchor: [8, 8],
-                    })
-              }
-              eventHandlers={{
-                dragend: (e) => {
-                  const { lat, lng } = e.target.getLatLng();
-                  setEditingShape((prev) => ({
-                    ...prev,
-                    coordinates: [lat, lng],
-                  }));
-                },
-              }}
-            />
-          ))}
+        <ActiveEditingLayer
+          editingShape={editingShape}
+          setEditingShape={setEditingShape}
+          MODES={MODES}
+        />
 
-        {/* Géométries existantes */}
-        {geometries.map((shape) => {
-          if (editingShape?.id === shape.id) return null;
-
-          const data = shape.data;
-          if (!data?.coordinates) return null;
-
-          if (shape.type === MODES.POINT) {
-            return (
-              <Marker
-                key={shape.id}
-                position={data.coordinates}
-                icon={
-                  new L.DivIcon({
-                    className: "",
-                    html: `<div class="w-6 h-6 text-white font-bold rounded-full shadow-lg flex items-center justify-center border-2 border-white text-sm" style="background-color: ${
-                      data.style?.color || "#ef4444"
-                    }; transform: translate(-50%, -50%);">!</div>`,
-                    iconSize: [0, 0],
-                    iconAnchor: [0, 0],
-                  })
-                }
-                eventHandlers={{
-                  click: (e) => {
-                    L.DomEvent.stopPropagation(e);
-                    if (activeMode === MODES.EDIT) {
-                      handleStartEditing(shape, data);
-                    }
-                    if (activeMode === MODES.TRASH) {
-                      handleDeleteGeometry(shape.id);
-                    }
-                  },
-                }}
-              >
-                {shape.comment && (
-                  <Tooltip direction="top" opacity={0.9}>
-                    {shape.comment}
-                  </Tooltip>
-                )}
-              </Marker>
-            );
-          }
-
-          const ShapeComp = shape.type === "line" ? Polyline : Polygon;
-
-          return (
-            <ShapeComp
-              key={shape.id}
-              pathOptions={GetPolygonStyle(data)}
-              positions={data.coordinates}
-              eventHandlers={{
-                click: (e) => {
-                  L.DomEvent.stopPropagation(e);
-                  if (activeMode === MODES.EDIT) {
-                    handleStartEditing(shape, data);
-                  }
-                  if (activeMode === MODES.TRASH) {
-                    handleDeleteGeometry(shape.id);
-                  }
-                },
-              }}
-            >
-              {shape.comment && (
-                <Tooltip direction="top" opacity={0.9}>
-                  {shape.comment}
-                </Tooltip>
-              )}
-            </ShapeComp>
-          );
-        })}
+        <GeometryLayer
+          geometries={geometries}
+          editingShape={editingShape}
+          activeMode={activeMode}
+          MODES={MODES}
+          handleStartEditing={handleStartEditing}
+          handleDeleteGeometry={handleDeleteGeometry}
+        />
       </MapContainer>
     </div>
   );

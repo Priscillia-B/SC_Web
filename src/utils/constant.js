@@ -29,3 +29,13 @@ export const ICONS = Object.freeze({
   "Custom": plot_image,
   "Default": question_icon,
 });
+
+export const PRESET_COLORS = [
+  "#3388ff", // Bleu
+  "#ef4444", // Rouge
+  "#22c55e", // Vert
+  "#eab308", // Jaune
+  "#a855f7", // Violet
+  "#f97316", // Orange
+  "#000000", // Noir
+];

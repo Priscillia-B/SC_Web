@@ -1,0 +1,178 @@
+import React from "react";
+import { Polygon, Polyline, Marker, Tooltip } from "react-leaflet";
+import L from "leaflet";
+import { GetPolygonStyle } from "../../utils/mapTools.jsx";
+import { formatDateToDisplay } from "../../utils/conversion.js";
+
+// Helpers pour les icônes de parcours
+const startIcon = (color) =>
+  L.divIcon({
+    className: "bg-transparent",
+    html: `
+    <div class="flex items-center justify-center w-6 h-6 bg-white border-2 rounded-full shadow-md" style="border-color: ${color}">
+      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="animate-pulse" style="color: ${color}; fill: ${color}22">
+        <circle cx="12" cy="12" r="10"/>
+      </svg>
+    </div>
+  `,
+    iconSize: [24, 24],
+    iconAnchor: [12, 12],
+  });
+
+const endIcon = (color) =>
+  L.divIcon({
+    className: "bg-transparent",
+    html: `
+    <div class="flex items-center justify-center w-6 h-6 bg-white border-2 rounded-full shadow-md" style="border-color: ${color}">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-800 fill-gray-800">
+        <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>
+      </svg>
+    </div>
+  `,
+    iconSize: [24, 24],
+    iconAnchor: [12, 12],
+  });
+
+export default function GeometryLayer({
+  geometries,
+  editingShape,
+  activeMode,
+  MODES,
+  handleStartEditing,
+  handleDeleteGeometry,
+}) {
+  return (
+    <>
+      {geometries.map((shape) => {
+        if (editingShape?.id === shape.id) return null;
+
+        const data = shape.data;
+        if (!data?.coordinates || data.coordinates.length === 0) return null;
+
+        const isPath = !!data.startDate;
+        const color = data.style?.color || "#3388ff";
+
+        // Cas point
+        if (shape.type === MODES.POINT) {
+          return (
+            <Marker
+              key={shape.id}
+              position={data.coordinates}
+              icon={
+                new L.DivIcon({
+                  className: "",
+                  html: `<div class="w-6 h-6 text-white font-bold rounded-full shadow-lg flex items-center justify-center border-2 border-white text-sm" style="background-color: ${
+                    data.style?.color || "#ef4444"
+                  }; transform: translate(-50%, -50%);">!</div>`,
+                  iconSize: [0, 0],
+                  iconAnchor: [0, 0],
+                })
+              }
+              eventHandlers={{
+                click: (e) => {
+                  L.DomEvent.stopPropagation(e);
+                  if (activeMode === MODES.EDIT)
+                    handleStartEditing(shape, data);
+                  if (activeMode === MODES.TRASH)
+                    handleDeleteGeometry(shape.id);
+                },
+              }}
+            >
+              {shape.comment && (
+                <Tooltip direction="top" opacity={0.9}>
+                  {shape.comment}
+                </Tooltip>
+              )}
+            </Marker>
+          );
+        }
+
+        // Cas ligne / polygone
+        const ShapeComp = shape.type === "line" ? Polyline : Polygon;
+
+        const shouldShowTooltip = isPath || !!shape.comment;
+        return (
+          <React.Fragment key={shape.id}>
+            <ShapeComp
+              pathOptions={GetPolygonStyle(data)}
+              positions={data.coordinates}
+              eventHandlers={{
+                click: (e) => {
+                  L.DomEvent.stopPropagation(e);
+                  if (activeMode === MODES.EDIT)
+                    handleStartEditing(shape, data);
+                  if (activeMode === MODES.TRASH)
+                    handleDeleteGeometry(shape.id);
+                },
+              }}
+            >
+              {shouldShowTooltip && (
+                <Tooltip direction="top" opacity={0.9} sticky>
+                  {isPath ? (
+                    <div className="p-1 leading-relaxed">
+                      {shape.comment && (
+                        <div className="font-bold text-blue-700 border-b border-gray-200 mb-1.5 pb-0.5">
+                          {shape.comment}
+                        </div>
+                      )}
+                      <div className="space-y-0.5 text-[11px]">
+                        <div className="flex justify-between gap-4 text-gray-600">
+                          <span className="font-semibold uppercase text-[9px]">
+                            Départ
+                          </span>
+                          <span className="text-gray-900">
+                            {formatDateToDisplay(data.startDate)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-4 text-gray-600">
+                          <span className="font-semibold uppercase text-[9px]">
+                            Vit. Min
+                          </span>
+                          <span className="text-gray-900 font-mono">
+                            {data.slowestSpeed} m/s
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-4 text-gray-600">
+                          <span className="font-semibold uppercase text-[9px]">
+                            Vit. Max
+                          </span>
+                          <span className="text-gray-900 font-mono">
+                            {data.fastestSpeed} m/s
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <span className="font-medium">{shape.comment}</span>
+                  )}
+                </Tooltip>
+              )}
+            </ShapeComp>
+
+            {/* Icones de parcours */}
+            {isPath &&
+              shape.type === "line" &&
+              data.coordinates.length >= 2 && (
+                <>
+                  <Marker
+                    position={data.coordinates[0]}
+                    icon={startIcon(color)}
+                    eventHandlers={{
+                      click: (e) => L.DomEvent.stopPropagation(e),
+                    }}
+                  />
+                  <Marker
+                    position={data.coordinates[data.coordinates.length - 1]}
+                    icon={endIcon(color)}
+                    eventHandlers={{
+                      click: (e) => L.DomEvent.stopPropagation(e),
+                    }}
+                  />
+                </>
+              )}
+          </React.Fragment>
+        );
+      })}
+    </>
+  );
+}
