@@ -7,7 +7,6 @@ export const useEquipmentLogic = ({
   setEditingShape,
   equipments,
   measureManager,
-  handleClearDrawing,
   setActiveMode,
 }) => {
   const currentSelectedEquipment = useMemo(() => {
@@ -15,14 +14,14 @@ export const useEquipmentLogic = ({
       return measureManager.selectedEquipment;
     }
     if (activeMode === modes.EDIT && editingShape?.type === "measure") {
-      return equipments.find((e) => e.id === editingShape.equipmentId);
+      return equipments.find((e) => e.id == editingShape.equipmentId);
     }
     return null;
   }, [
     activeMode,
     modes,
     measureManager.selectedEquipment,
-    editingShape,
+    editingShape?.equipmentId,
     equipments,
   ]);
 
@@ -75,10 +74,12 @@ export const useEquipmentLogic = ({
   };
 
   const handleStartEditingMeasure = (measure) => {
-    const equipment = equipments.find((e) => e.id === measure.equipment?.id);
+    const eqId = measure.equipment?.id || measure.equipmentId;
+    const equipment = equipments.find((e) => e.id == eqId);
     const isPolyline = equipment?.isPolyline;
 
     let coordinates;
+    // Conversion des données {x, y} vers [lat, lng]
     if (isPolyline && Array.isArray(measure.pos)) {
       coordinates = measure.pos.map((p) => [p.x, p.y]);
     } else if (!isPolyline && measure.pos) {
@@ -90,15 +91,11 @@ export const useEquipmentLogic = ({
     setEditingShape({
       id: measure.id,
       type: "measure",
-      equipmentId: measure.equipment?.id,
-      isPolyline: isPolyline,
-      comment: measure.title,
-      fillColor: "#2563eb",
+      equipmentId: eqId,
+      isPolyline: !!isPolyline,
+      comment: measure.title || "",
       coordinates: coordinates,
-      originalData: measure,
     });
-
-    handleClearDrawing();
     setActiveMode(modes.EDIT);
   };
 

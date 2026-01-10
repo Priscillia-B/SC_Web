@@ -22,7 +22,7 @@ export default function EditableGeometry({
   tempCoordinates,
   onUpdatePoints,
 }) {
-  const isPolygon = shape.type === "polygon";
+  const isPolygon = String(shape.type).toLowerCase() === "polygon";
   const ShapeComponent = isPolygon ? Polygon : Polyline;
   const points = tempCoordinates;
 
@@ -93,7 +93,6 @@ export default function EditableGeometry({
             },
           }}
           opacity={0.6}
-          title="Cliquez pour ajouter un point"
         />
       );
     });
@@ -102,30 +101,35 @@ export default function EditableGeometry({
   return (
     <>
       <ShapeComponent
+        key={`editable-${shape.id}-${shape.type}`}
         positions={tempCoordinates}
-        pathOptions={{ color: "black", dashArray: "5, 10", weight: 2 }}
+        pathOptions={{
+          color: "black",
+          dashArray: "5, 10",
+          weight: 3,
+          fill: isPolygon,
+          fillColor: isPolygon ? "black" : "transparent",
+          fillOpacity: isPolygon ? 0.2 : 0,
+          interactive: false,
+        }}
       />
 
-      {/* Points à modifier */}
-      {points &&
-        points.map((pos, idx) => (
-          <Marker
-            key={`handle-${idx}`}
-            position={pos}
-            icon={handleIcon}
-            draggable={true}
-            title="Glisser pour déplacer, Clic pour supprimer"
-            eventHandlers={{
-              drag: (e) => handleDrag(idx, e),
-              click: (e) => {
-                L.DomEvent.stopPropagation(e); // Ne pas provoquer un clic sur la map
-                handleDeletePoint(idx);
-              },
-            }}
-          />
-        ))}
+      {points.map((pos, idx) => (
+        <Marker
+          key={`handle-${idx}`}
+          position={pos}
+          icon={handleIcon}
+          draggable={true}
+          eventHandlers={{
+            drag: (e) => handleDrag(idx, e),
+            click: (e) => {
+              L.DomEvent.stopPropagation(e);
+              handleDeletePoint(idx);
+            },
+          }}
+        />
+      ))}
 
-      {/* Points milieux pour ajout */}
       {renderMidpoints()}
     </>
   );

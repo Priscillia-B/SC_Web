@@ -1,21 +1,11 @@
 import React, { useEffect } from "react";
-import { useMapEvents, Polyline, Marker, Tooltip, useMap } from "react-leaflet";
+import { Marker, Tooltip, Polyline, useMap } from "react-leaflet";
 import L from "leaflet";
 import { ICONS } from "../../utils/constant";
-
-const handleIcon = new L.DivIcon({
-  className: "bg-white border-2 border-blue-500 rounded-full cursor-pointer",
-  iconSize: [12, 12],
-  iconAnchor: [6, 6],
-});
 
 export default function MeasureLayer({
   activeMode,
   visibleMeasures,
-  selectedEquipment,
-  tempLineCoords,
-  onAddSinglePoint,
-  onAddLinePoint,
   showMeasurePopup,
   setHoverMeasureId,
   onDeleteMeasure,
@@ -24,10 +14,11 @@ export default function MeasureLayer({
 }) {
   const mapInstance = useMap();
 
+  // Gestion des interactions de la carte selon le mode
   useEffect(() => {
     if (!mapInstance) return;
 
-    if (activeMode === "measure") {
+    if (activeMode === "measure" || activeMode === "edit") {
       mapInstance.doubleClickZoom.disable();
       mapInstance.touchZoom.disable();
     } else {
@@ -36,22 +27,6 @@ export default function MeasureLayer({
     }
   }, [activeMode, mapInstance]);
 
-  useMapEvents({
-    click(e) {
-      if (activeMode === "edit") return;
-
-      if (activeMode !== "measure" || !selectedEquipment) return;
-      const { lat, lng } = e.latlng;
-      const pos = { x: lat, y: lng };
-
-      if (selectedEquipment.isPolyline) {
-        onAddLinePoint(pos);
-      } else {
-        onAddSinglePoint(pos);
-      }
-    },
-  });
-
   const createCustomIcon = (measure) => {
     const iconUrl = measure?.equipment
       ? ICONS[measure.equipment?.name] || ICONS["Custom"]
@@ -59,7 +34,6 @@ export default function MeasureLayer({
 
     const count =
       measure.equipmentCount !== undefined ? measure.equipmentCount : 1;
-
     const isLine = Array.isArray(measure.pos);
 
     const size = 24;
@@ -73,7 +47,7 @@ export default function MeasureLayer({
         <div class="relative w-6 h-6 group">
           <img 
             src="${iconUrl}" 
-            class="w-full h-full object-contain drop-shadow-md filter"
+            class="w-full h-full object-contain drop-shadow-md"
           />
           ${
             count > -1
@@ -92,26 +66,8 @@ export default function MeasureLayer({
 
   return (
     <>
-      {/* Ligne en cours de tracé */}
-      {activeMode === "measure" && tempLineCoords.length > 0 && (
-        <>
-          <Polyline
-            positions={tempLineCoords.map((p) => [p.x, p.y])}
-            pathOptions={{ color: "red", weight: 3 }}
-          />
-
-          {tempLineCoords.map((p, idx) => (
-            <Marker
-              key={`temp-${idx}`}
-              position={[p.x, p.y]}
-              icon={handleIcon}
-            />
-          ))}
-        </>
-      )}
-
-      {/* Measures existantes */}
       {visibleMeasures.map((m) => {
+        // On cache la measure si elle est en cours d'édition (car EditableGeometry prend le relais)
         if (!m.pos || m.id === editingMeasureId) return null;
 
         const isLine = Array.isArray(m.pos);
@@ -157,7 +113,7 @@ export default function MeasureLayer({
               </Polyline>
             )}
 
-            {/* Point ou début de ligne */}
+            {/* Point unique ou début de ligne */}
             <Marker
               position={markerPos}
               icon={createCustomIcon(m)}
