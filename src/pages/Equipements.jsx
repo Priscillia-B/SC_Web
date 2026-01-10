@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { get_equipements } from "../api/projectsApi.js";
-import { Wrench, Search, Box, Cone, CirclePlus } from "lucide-react";
+import { Wrench, Search, Box, CirclePlus, Pencil, Trash2, MapPin, Activity } from "lucide-react";
 import { notify, errorPopUp } from "../utils/notify.js";
-import { create_equipment } from "../api/equipmentsApi.js";
+import { create_equipment, update_equipment, delete_equipment } from "../api/equipmentsApi.js";
 import EquipmentForm from "../components/equipments/EquipmentForm.jsx";
+import Swal from "sweetalert2";
 
 export default function Equipements() {
   const [equipements, setEquipements] = useState([]);
@@ -39,6 +40,10 @@ export default function Equipements() {
       const data = {
         name: formValues.name,
         description: formValues.description,
+        isPolyline: formValues.isPolyline,
+        length: formValues.isPolyline && formValues.length 
+          ? Math.round(formValues.length * 1000) 
+          : null,
       };
 
       try {
@@ -48,6 +53,30 @@ export default function Equipements() {
       } catch (e) {
         console.error(e);
         errorPopUp("Création échouée.");
+      }
+    }
+  };
+
+  const handleDelete = async (id) => {
+    const result = await Swal.fire({
+      title: "Êtes-vous sûr ?",
+      text: "Cette action est irréversible !",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: "Oui, supprimer !",
+      cancelButtonText: "Annuler",
+    });
+
+    if (result.isConfirmed) {
+      try {
+        await delete_equipment(id);
+        notify("Equipement supprimé !");
+        fetchEquipements();
+      } catch (e) {
+        console.error(e);
+        errorPopUp("Suppression échouée.");
       }
     }
   };
@@ -119,11 +148,38 @@ export default function Equipements() {
           {filteredEquipements.map((equipement) => (
             <div
               key={equipement.id}
-              className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-blue-300 transition-all duration-200 group flex flex-col"
+              className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-blue-300 transition-all duration-200 group flex flex-col relative"
             >
-              <h2 className="text-lg font-bold text-gray-800 mb-2 group-hover:text-blue-700 transition-colors">
-                {equipement.name}
-              </h2>
+              <div className="flex justify-between items-start mb-2">
+                <h2 className="text-lg font-bold text-gray-800 group-hover:text-blue-700 transition-colors flex items-center gap-2">
+                  {equipement.name}
+                </h2>
+                <div className="flex gap-2">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDelete(equipement.id);
+                    }}
+                    className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
+                    title="Supprimer"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              </div>
+              
+              <div className="mb-3 flex items-center gap-2">
+                {equipement.isPolyline ? (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100 cursor-pointer">
+                    <Activity size={12} /> Ligne
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-green-600 bg-green-50 px-2 py-0.5 rounded-full border border-green-100 cursor-pointer">
+                    <MapPin size={12} /> Point
+                  </span>
+                )}
+              </div>
+
               <p className="text-sm text-gray-500 leading-relaxed grow">
                 {equipement.description || "Aucune description disponible."}
               </p>

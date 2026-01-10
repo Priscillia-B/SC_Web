@@ -32,7 +32,7 @@ export default function EquipmentPanel({
             <div className="flex flex-col leading-none">
               <span className="font-medium">
                 {eq.name}
-                {eq.length && <> - {eq.length / 10}m</>}
+                {eq.length && <> - {eq.length / 1000}m</>}
               </span>
               <span
                 className={`text-[10px] ${

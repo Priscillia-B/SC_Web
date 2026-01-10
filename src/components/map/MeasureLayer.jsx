@@ -27,24 +27,37 @@ export default function MeasureLayer({
     }
   }, [activeMode, mapInstance]);
 
-  const createCustomIcon = (measure) => {
+  const getCenterOfLine = (points) => {
+    if (!points || points.length === 0) return [0, 0];
+    if (points.length === 1) return [points[0].x, points[0].y];
+
+    const midIndex = Math.floor(points.length / 2);
+
+    if (points.length % 2 !== 0) {
+      return [points[midIndex].x, points[midIndex].y];
+    } else {
+      const p1 = points[midIndex - 1];
+      const p2 = points[midIndex];
+      return [(p1.x + p2.x) / 2, (p1.y + p2.y) / 2];
+    }
+  };
+
+  const createCustomIcon = (measure, isLine) => {
     const iconUrl = measure?.equipment
       ? ICONS[measure.equipment?.name] || ICONS["Custom"]
       : ICONS["Default"];
-
-    const count =
-      measure.equipmentCount !== undefined ? measure.equipmentCount : 1;
-    const isLine = Array.isArray(measure.pos);
-
+  
+    const count = measure.equipmentCount !== undefined ? measure.equipmentCount : 1;
+    
     const size = 24;
-    const anchorX = size / 2;
-    const anchorY = isLine ? 42 : size / 2;
-    const popupAnchorY = -anchorY - 2;
-
+    const anchor = size / 2;
+  
+    const offsetStyle = isLine ? "transform: translate(18px, -18px);" : "";
+  
     return new L.DivIcon({
       className: "bg-transparent border-none",
       html: `
-        <div class="relative w-6 h-6 group">
+        <div class="relative w-6 h-6 group" style="${offsetStyle}">
           <img 
             src="${iconUrl}" 
             class="w-full h-full object-contain drop-shadow-md"
@@ -59,15 +72,14 @@ export default function MeasureLayer({
         </div>
       `,
       iconSize: [size, size],
-      iconAnchor: [anchorX, anchorY],
-      popupAnchor: [0, popupAnchorY],
+      iconAnchor: [anchor, anchor],
+      popupAnchor: [isLine ? 18 : 0, isLine ? -32 : -anchor],
     });
   };
 
   return (
     <>
       {visibleMeasures.map((m) => {
-        // On cache la measure si elle est en cours d'édition (car EditableGeometry prend le relais)
         if (!m.pos || m.id === editingMeasureId) return null;
 
         const isLine = Array.isArray(m.pos);
@@ -75,7 +87,7 @@ export default function MeasureLayer({
           ? m.pos.map((p) => [p.x, p.y])
           : [m.pos.x, m.pos.y];
 
-        const markerPos = isLine ? [m.pos[0].x, m.pos[0].y] : positions;
+        const markerPos = isLine ? getCenterOfLine(m.pos) : positions;
         const title = m.title || m.equipment?.name || "Point à sécuriser";
 
         const eventHandlers = {
@@ -116,13 +128,13 @@ export default function MeasureLayer({
             {/* Point unique ou début de ligne */}
             <Marker
               position={markerPos}
-              icon={createCustomIcon(m)}
+              icon={createCustomIcon(m, isLine)}
               eventHandlers={eventHandlers}
               zIndexOffset={100}
             >
               <Tooltip
                 direction="top"
-                offset={[0, isLine ? -44 : -14]}
+                offset={[0, -14]}
                 className="font-bold text-xs border-none shadow-md"
                 opacity={1}
               >

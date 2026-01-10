@@ -86,7 +86,7 @@ export default function MapFilter({
                       (e) => String(e.id) === filterEquipmentIds[0]
                     );
                     const len =
-                      eq?.length && eq.length > 0 ? eq.length / 10 + "m" : "";
+                      eq?.length && eq.length > 0 ? eq.length / 1000 + "m" : "";
                     return eq
                       ? len
                         ? `${eq.name} - ${len}`
@@ -144,7 +144,7 @@ export default function MapFilter({
               <div className="h-px bg-gray-100 my-1 mx-2" />
 
               {equipments?.map((eq) => {
-                const displayLength = eq.length ? eq.length / 10 + "m" : null;
+                const displayLength = eq.length ? eq.length / 1000 + "m" : null;
                 const fullLabel = displayLength
                   ? `${eq.name} - ${displayLength}`
                   : eq.name;

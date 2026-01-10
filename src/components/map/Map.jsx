@@ -25,6 +25,7 @@ import ActiveEditingLayer from "./ActiveEditingLayer";
 import GeometryLayer from "./GeometryLayer";
 import { useMeasureManager } from "../../hooks/useMeasureManager.js";
 import { useEquipmentLogic } from "../../hooks/useEquipmentLogic.js";
+import { formatDateForInput } from "../../utils/conversion.js";
 
 const MODES = {
   MOUSE: "mouse",
@@ -36,7 +37,6 @@ const MODES = {
   EDIT: "edit",
   PATH: "path",
 };
-
 
 export default function Map({
   project,
@@ -160,9 +160,6 @@ export default function Map({
       const isCreation = editingShape.id === "temp-creation";
       const pathData = {
         coordinates: editingShape.coordinates,
-        startDate: finalOptions.pathData.startDate,
-        slowestSpeed: parseFloat(finalOptions.pathData.slowestSpeed),
-        fastestSpeed: parseFloat(finalOptions.pathData.fastestSpeed),
         style: {
           color: finalOptions.fillColor,
           weight: 3,
@@ -179,6 +176,9 @@ export default function Map({
             type: "line",
             comment: finalOptions.name,
             projectId: project.id,
+            startDate: new Date(finalOptions.startDate).toISOString(),
+            slowestSpeed: parseFloat(finalOptions.slowestSpeed),
+            fastestSpeed: parseFloat(finalOptions.fastestSpeed),
             data: pathData,
           });
         } else {
@@ -186,6 +186,9 @@ export default function Map({
             type: "line",
             comment: finalOptions.name,
             projectId: project.id,
+            startDate: new Date(finalOptions.startDate).toISOString(),
+            slowestSpeed: parseFloat(finalOptions.slowestSpeed),
+            fastestSpeed: parseFloat(finalOptions.fastestSpeed),
             data: pathData,
           });
         }
@@ -348,19 +351,29 @@ export default function Map({
   };
 
   const handleStartEditing = (shape, geometricData) => {
-    const isPath = !!geometricData.startDate;
+    const isPath = !!shape.startDate;
+    const isPoint = shape.type === "point";
+
+    // Pour un point, les coordonnées sont [lat, lng]
+    // Pour une ligne/polygone, les coordonnées sont [[lat1, lng1], [lat2, lng2], ...]
+    const coordinates = isPoint
+      ? Array.isArray(geometricData.coordinates)
+        ? geometricData.coordinates
+        : [geometricData.coordinates.x, geometricData.coordinates.y]
+      : geometricData.coordinates;
+
     setEditingShape({
       id: shape.id,
       type: shape.type,
       isPath,
       comment: shape.comment || "",
       fillColor: geometricData.style?.color || "#3388ff",
-      coordinates: geometricData.coordinates,
+      coordinates: coordinates,
       pathData: isPath
         ? {
-            startDate: geometricData.startDate,
-            slowestSpeed: geometricData.slowestSpeed,
-            fastestSpeed: geometricData.fastestSpeed,
+            startDate: formatDateForInput(shape.startDate),
+            slowestSpeed: shape.slowestSpeed,
+            fastestSpeed: shape.fastestSpeed,
             name: shape.comment,
           }
         : null,

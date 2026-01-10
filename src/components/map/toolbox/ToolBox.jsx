@@ -89,11 +89,18 @@ export default function ToolBox({
       onColorChange(geoConfig.color);
     }
     if (onUpdateShape && (isCreatingGeometry || isEditingGeometry)) {
-      onUpdateShape({
+      // Ne pas changer le type si on est en mode édition (le type vient de l'objet édité)
+      const updates = {
         fillColor: geoConfig.color,
         comment: geoConfig.name,
-        type: geoConfig.type,
-      });
+      };
+
+      // Ajouter le type seulement si on est en création
+      if (isCreatingGeometry) {
+        updates.type = geoConfig.type;
+      }
+
+      onUpdateShape(updates);
     }
   }, [geoConfig, isCreatingGeometry, isEditingGeometry]);
 
@@ -201,15 +208,23 @@ export default function ToolBox({
       name: isPath ? pathConfig.name : geoConfig.name,
       fillColor: isPath ? pathConfig.color : geoConfig.color,
       pathData: isPath ? pathConfig : null,
+      startDate: isPath ? pathConfig.startDate : null,
+      slowestSpeed: isPath ? pathConfig.slowestSpeed : null,
+      fastestSpeed: isPath ? pathConfig.fastestSpeed : null,
     };
 
     const success = await onValidateDrawing(options);
 
     if (success) {
       if (isPath) {
-        setPathConfig(initialPathConfig);
+        setPathConfig({
+          ...initialPathConfig,
+        });
       } else {
-        setGeoConfig(initialGeoConfig);
+        setGeoConfig((prev) => ({
+          ...initialGeoConfig,
+          type: prev.type,
+        }));
       }
     }
   };
@@ -238,9 +253,6 @@ export default function ToolBox({
           selectedEquipment={selectedEquipment}
           onSelect={(eq) => {
             setSelectedEquipment(eq);
-            if (activeMode === "measure" && isDrawingLine) {
-              onClearDrawing();
-            }
           }}
           title={isEditingMeasure ? "Modifier le type" : "Type d'équipement"}
         />
