@@ -7,6 +7,7 @@ import {
   Trash2,
   Pencil,
   Shapes,
+  AlertCircle,
 } from "lucide-react";
 import EquipmentPanel from "./EquipmentPanel";
 import GeometryPanel from "./GeometryPanel";
@@ -15,6 +16,7 @@ const MODE_LABELS = {
   measure: "Ajout de points à sécuriser",
   polygon: "Dessin de zone",
   line: "Dessin de ligne",
+  point: "Ajout de point d'attention",
   trash: "Mode suppression",
   edit: "Mode édition : Sélectionnez un objet",
 };
@@ -26,6 +28,7 @@ const TOOLS = [
   { id: "separator", icon: "" },
   { id: "measure", icon: Plus },
   { id: "geometry_group", icon: Shapes },
+  { id: "point", icon: AlertCircle },
 ];
 
 export default function ToolBox({
@@ -33,6 +36,8 @@ export default function ToolBox({
   onSetMode,
   onValidateDrawing,
   onClearDrawing,
+  onUpdateShape,
+  onColorChange,
   editingShape,
   equipments = [],
   selectedEquipment,
@@ -46,7 +51,8 @@ export default function ToolBox({
     color: "#3388ff",
   });
 
-  const isCreatingGeometry = activeMode === "polygon" || activeMode === "line";
+  const isCreatingGeometry =
+    activeMode === "polygon" || activeMode === "line" || activeMode === "point";
   const isEditingGeometry =
     activeMode === "edit" && editingShape && !isEditingMeasure;
 
@@ -59,6 +65,20 @@ export default function ToolBox({
     isEditingGeometry ||
     isEditingMeasure ||
     (activeMode === "measure" && isDrawingLine);
+
+    
+  useEffect(() => {
+    if (onColorChange) {
+      onColorChange(geoConfig.color);
+    }
+    if (onUpdateShape && (isCreatingGeometry || isEditingGeometry)) {
+      onUpdateShape({
+        fillColor: geoConfig.color,
+        comment: geoConfig.name,
+        type: geoConfig.type,
+      });
+    }
+  }, [geoConfig, isCreatingGeometry, isEditingGeometry]);
 
   // Synchronisation du mode avec le type de géométrie choisi
   useEffect(() => {
@@ -91,7 +111,15 @@ export default function ToolBox({
 
   const handleToolClick = (toolId) => {
     if (toolId === "geometry_group") {
-      onSetMode(geoConfig.type);
+      if (geoConfig.type === "point") {
+        setGeoConfig((prev) => ({ ...prev, type: "polygon" }));
+        onSetMode("polygon");
+      } else {
+        onSetMode(geoConfig.type);
+      }
+    } else if (toolId === "point") {
+      setGeoConfig((prev) => ({ ...prev, type: "point" }));
+      onSetMode("point");
     } else {
       onSetMode(toolId);
     }
@@ -161,7 +189,7 @@ export default function ToolBox({
             const Icon = tool.icon;
             const isActive =
               tool.id === "geometry_group"
-                ? isCreatingGeometry
+                ? activeMode === "polygon" || activeMode === "line"
                 : activeMode === tool.id;
 
             return (

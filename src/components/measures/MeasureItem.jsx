@@ -12,8 +12,10 @@ export default function MeasureItem({
   isHovered,
   onClick,
   onMouseEnter,
+  isSidebarOpen,
 }) {
   const itemRef = useRef(null);
+  const hoverTimeoutRef = useRef(null);
 
   const hasEquipment = !!measure.equipment;
   const hasDates = measure.installDate && measure.uninstallDate;
@@ -28,13 +30,33 @@ export default function MeasureItem({
     equipmentName && length ? `${equipmentName} - ${length}` : equipmentName;
 
   useEffect(() => {
-    if (isHovered && itemRef.current) {
+    if (isHovered && itemRef.current && isSidebarOpen) {
       itemRef.current.scrollIntoView({
         behavior: "smooth",
         block: "nearest",
       });
     }
-  }, [isHovered]);
+  }, [isHovered, isSidebarOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+    };
+  }, []);
+
+  const handleMouseEnter = () => {
+    if (!isSidebarOpen) return;
+    hoverTimeoutRef.current = setTimeout(() => {
+      onMouseEnter && onMouseEnter();
+    }, 400); // Délai pour éviter le déclenchement pendant l'animation d'ouverture
+  };
+
+  const handleMouseLeave = () => {
+    if (hoverTimeoutRef.current) {
+      clearTimeout(hoverTimeoutRef.current);
+      hoverTimeoutRef.current = null;
+    }
+  };
 
   const getContainerStyle = () => {
     if (isHovered) {
@@ -94,7 +116,8 @@ export default function MeasureItem({
     <div
       ref={itemRef}
       onClick={onClick}
-      onMouseEnter={onMouseEnter}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
       className={`
       group relative flex items-center justify-between p-3 rounded-xl cursor-pointer border transition-all duration-200 ease-in-out
         ${getContainerStyle()}

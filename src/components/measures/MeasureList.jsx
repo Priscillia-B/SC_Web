@@ -8,6 +8,7 @@ export default function MeasureList({
   onMeasuresUpdated,
   setCenterCoords,
   hoverMeasureId,
+  isSidebarOpen,
 }) {
   const showMeasurePopup = MeasurePopUp(onMeasuresUpdated, projectId);
 
@@ -19,6 +20,7 @@ export default function MeasureList({
             key={measure.id}
             measure={measure}
             isHovered={hoverMeasureId === measure.id}
+            isSidebarOpen={isSidebarOpen}
             onClick={() => showMeasurePopup(measure.id)}
             onMouseEnter={() => {
               // Sécurité de base

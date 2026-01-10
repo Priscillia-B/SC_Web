@@ -21,11 +21,15 @@ export default function GeometryPanel({ config, setConfig, isEditMode }) {
     <div className="pointer-events-auto bg-white/90 backdrop-blur-md shadow-2xl p-3 rounded-xl border border-white/20 animate-in fade-in slide-in-from-bottom-4 mb-1 w-64">
       <h3 className="text-[10px] font-bold text-gray-400 uppercase mb-2 px-1 flex items-center gap-2">
         <Palette size={12} />{" "}
-        {isEditMode ? "Modifier la géométrie" : "Options de dessin"}
+        {isEditMode
+          ? config.type === "point"
+            ? "Modifier le point d'attention"
+            : "Modifier la géométrie"
+          : "Options"}
       </h3>
 
       {/* Switch type */}
-      {!isEditMode && (
+      {!isEditMode && config.type !== "point" && (
         <div className="flex bg-gray-100 p-1 rounded-lg mb-3">
           <button
             onClick={() => setConfig((p) => ({ ...p, type: "polygon" }))}
@@ -57,7 +61,7 @@ export default function GeometryPanel({ config, setConfig, isEditMode }) {
       {/* Input nom */}
       <div className="mb-3 px-1">
         <label className="block text-[10px] font-bold text-gray-400 uppercase mb-1">
-          Nom de l'élément
+          {config.type === "point" ? "Description" : "Nom de l'élément"}
         </label>
         <input
           type="text"
@@ -66,7 +70,9 @@ export default function GeometryPanel({ config, setConfig, isEditMode }) {
           placeholder={
             config.type === "polygon"
               ? "Nom de la zone..."
-              : "Nom de la ligne..."
+              : config.type === "line"
+              ? "Nom de la ligne..."
+              : "Ajouter une description..."
           }
           className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-md focus:ring-2 focus:ring-blue-500 outline-none bg-white/50"
         />
