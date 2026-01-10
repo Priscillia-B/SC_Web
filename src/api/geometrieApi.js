@@ -60,3 +60,16 @@ export async function delete_geometrie(id) {
     throw new Error(msg);
   }
 }
+
+export const get_runner_zone = async (id) => {
+  const res = await fetch(`${baseUrl}/api/v1/geometries/${id}/zone-at`, {
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(`Erreur API: ${msg}`);
+  }
+  const data = await res.json();
+  return data;
+};

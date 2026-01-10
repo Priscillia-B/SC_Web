@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   Check,
   X,
@@ -7,10 +7,17 @@ import {
   Trash2,
   Pencil,
   Shapes,
+  Route,
   AlertCircle,
 } from "lucide-react";
 import EquipmentPanel from "./EquipmentPanel";
 import GeometryPanel from "./GeometryPanel";
+import PathPanel from "./PathPanel";
+import { errorPopUp } from "../../../utils/notify";
+import {
+  formatDateForInput,
+  formatDateToDisplay,
+} from "../../../utils/conversion";
 
 const MODE_LABELS = {
   measure: "Ajout de points à sécuriser",
@@ -19,6 +26,7 @@ const MODE_LABELS = {
   point: "Ajout de point d'attention",
   trash: "Mode suppression",
   edit: "Mode édition : Sélectionnez un objet",
+  path: "Ajout d'un parcours",
 };
 
 const TOOLS = [
@@ -27,11 +35,13 @@ const TOOLS = [
   { id: "trash", icon: Trash2 },
   { id: "separator", icon: "" },
   { id: "measure", icon: Plus },
+  { id: "path", icon: Route },
   { id: "geometry_group", icon: Shapes },
   { id: "point", icon: AlertCircle },
 ];
 
 export default function ToolBox({
+  project,
   activeMode,
   onSetMode,
   onValidateDrawing,
@@ -45,28 +55,35 @@ export default function ToolBox({
   isDrawingLine,
   isEditingMeasure,
 }) {
-  const [geoConfig, setGeoConfig] = useState({
+  const initialGeoConfig = {
     type: "polygon",
     name: "",
     color: "#3388ff",
-  });
+  };
+
+  const initialPathConfig = {
+    name: "",
+    color: "#3388ff",
+    startDate: formatDateForInput(project?.beginsAt),
+    slowestSpeed: "2.5",
+    fastestSpeed: "6.0",
+  };
+
+  // Configuration pour les géométries classiques
+  const [geoConfig, setGeoConfig] = useState(initialGeoConfig);
+
+  // Configuration pour le mode parcours
+  const [pathConfig, setPathConfig] = useState(initialPathConfig);
 
   const isCreatingGeometry =
     activeMode === "polygon" || activeMode === "line" || activeMode === "point";
+  const isCreatingPath = activeMode === "path";
   const isEditingGeometry =
     activeMode === "edit" && editingShape && !isEditingMeasure;
 
-  const showGeometryPanel = isCreatingGeometry || isEditingGeometry;
-  const showEquipmentPanel = activeMode === "measure" || isEditingMeasure;
+  const isPathEditing = isEditingGeometry && editingShape?.isPath;
+  const isClassicEditing = isEditingGeometry && !editingShape?.isPath;
 
-  // Les actions (valider/annuler) s'affichent si on dessine ou si on édite
-  const showFloatingActions =
-    isCreatingGeometry ||
-    isEditingGeometry ||
-    isEditingMeasure ||
-    (activeMode === "measure" && isDrawingLine);
-
-    
   useEffect(() => {
     if (onColorChange) {
       onColorChange(geoConfig.color);
@@ -80,32 +97,47 @@ export default function ToolBox({
     }
   }, [geoConfig, isCreatingGeometry, isEditingGeometry]);
 
-  // Synchronisation du mode avec le type de géométrie choisi
+  // Synchronisation création : on clear si on change de type dans le panel géo
   useEffect(() => {
-    if (isCreatingGeometry) {
-      if (activeMode !== geoConfig.type) {
-        onClearDrawing();
-        onSetMode(geoConfig.type);
-      }
+    if (isCreatingGeometry && activeMode !== geoConfig.type) {
+      onClearDrawing();
+      onSetMode(geoConfig.type);
     }
   }, [geoConfig.type]);
 
-  // Initialisation du panel de géométrie lors de l'entrée en mode édition
+  // Chargement des données dans les panels
   useEffect(() => {
     if (isEditingGeometry && editingShape) {
-      const normalizedColor = String(editingShape.fillColor).toLowerCase();
-      setGeoConfig({
-        type: editingShape.type || "polygon",
-        name: editingShape.comment || "",
-        color: normalizedColor,
-      });
+      const color = String(editingShape.fillColor).toLowerCase();
+
+      if (editingShape.isPath) {
+        // Path
+        setPathConfig({
+          name: editingShape.comment || "Parcours",
+          color: color,
+          startDate:
+            editingShape.pathData?.startDate ||
+            new Date().toISOString().slice(0, 16),
+          slowestSpeed: editingShape.pathData?.slowestSpeed || "2.5",
+          fastestSpeed: editingShape.pathData?.fastestSpeed || "6.0",
+        });
+      } else {
+        // Géométrie classique
+        setGeoConfig({
+          type: editingShape.type || "polygon",
+          name: editingShape.comment || "",
+          color: color,
+        });
+      }
     }
   }, [editingShape?.id, isEditingGeometry]);
 
-  // Reset du nom lors du changement de mode
+  // Reset des formulaires quand on quitte les modes création
   useEffect(() => {
     if (!isCreatingGeometry && !isEditingGeometry) {
-      setGeoConfig((prev) => ({ ...prev, name: "" }));
+      setGeoConfig(initialGeoConfig);
+    } else if (!isCreatingPath && !isPathEditing) {
+      setPathConfig(initialPathConfig);
     }
   }, [activeMode]);
 
@@ -125,18 +157,75 @@ export default function ToolBox({
     }
   };
 
-  const handleGlobalValidate = async () => {
-    const options = { name: geoConfig.name, fillColor: geoConfig.color };
-    const success = await onValidateDrawing(options);
+  const validatePath = () => {
+    if (
+      !pathConfig.startDate ||
+      String(pathConfig.slowestSpeed).trim() === "" ||
+      String(pathConfig.fastestSpeed).trim() === ""
+    ) {
+      errorPopUp("La date et les vitesses sont obligatoires.");
+      return false;
+    }
 
-    if (success) {
-      setGeoConfig((prev) => ({ ...prev, name: "" }));
+    // Cohérence des dates
+    const start = new Date(pathConfig.startDate);
+    const projectStart = new Date(project.beginsAt);
+    const projectEnd = new Date(project.endsAt);
+
+    if (start < projectStart || start > projectEnd) {
+      errorPopUp(
+        `La date de départ doit être comprise entre le ${formatDateToDisplay(
+          project.beginsAt
+        )} et le ${formatDateToDisplay(project.endsAt)}.`
+      );
+      return false;
+    }
+
+    // Vitesses => 0)
+    if (
+      parseFloat(pathConfig.slowestSpeed) <= 0 ||
+      parseFloat(pathConfig.fastestSpeed) <= 0
+    ) {
+      errorPopUp("Les vitesses doivent être supérieures à 0 m/s.");
+      return false;
+    }
+    return true;
+  };
+
+  const handleGlobalValidate = async () => {
+    const isPath = isCreatingPath || isPathEditing;
+
+    if (isPath) {
+      // Validation
+      if (!validatePath()) return;
+
+      const options = {
+        name: isPath ? pathConfig.name : geoConfig.name,
+        fillColor: isPath ? pathConfig.color : geoConfig.color,
+        pathData: isPath ? pathConfig : null,
+      };
+
+      const success = await onValidateDrawing(options);
+      if (success && !isPath) {
+        setGeoConfig((prev) => ({ ...prev, name: "" }));
+      }
     }
   };
 
   const handleGlobalCancel = () => {
     onClearDrawing();
   };
+
+  const showPathPanel = isCreatingPath || isPathEditing;
+  const showGeometryPanel = isCreatingGeometry || isClassicEditing;
+  const showEquipmentPanel = activeMode === "measure" || isEditingMeasure;
+
+  const showFloatingActions =
+    isCreatingGeometry ||
+    isCreatingPath ||
+    isEditingGeometry ||
+    isEditingMeasure ||
+    (activeMode === "measure" && isDrawingLine);
 
   return (
     <div className="absolute bottom-4 left-4 z-1000 flex flex-col gap-2 items-start pointer-events-none">
@@ -161,6 +250,15 @@ export default function ToolBox({
           config={geoConfig}
           setConfig={setGeoConfig}
           isEditMode={isEditingGeometry}
+        />
+      )}
+
+      {/* Panel de configuration d'un parcours */}
+      {showPathPanel && (
+        <PathPanel
+          config={pathConfig}
+          setConfig={setPathConfig}
+          project={project}
         />
       )}
 
