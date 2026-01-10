@@ -243,7 +243,7 @@ export default function Map({
       }
     }
 
-    // --- CAS C : GÉOMÉTRIES CLASSIQUES ---
+    // Géométries classiques
     const isCreation = editingShape.id === "temp-creation";
     const minPoints =
       editingShape.type === "polygon"

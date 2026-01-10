@@ -195,19 +195,21 @@ export default function ToolBox({
   const handleGlobalValidate = async () => {
     const isPath = isCreatingPath || isPathEditing;
 
-    if (isPath) {
-      // Validation
-      if (!validatePath()) return;
+    if (isPath && !validatePath()) return;
 
-      const options = {
-        name: isPath ? pathConfig.name : geoConfig.name,
-        fillColor: isPath ? pathConfig.color : geoConfig.color,
-        pathData: isPath ? pathConfig : null,
-      };
+    const options = {
+      name: isPath ? pathConfig.name : geoConfig.name,
+      fillColor: isPath ? pathConfig.color : geoConfig.color,
+      pathData: isPath ? pathConfig : null,
+    };
 
-      const success = await onValidateDrawing(options);
-      if (success && !isPath) {
-        setGeoConfig((prev) => ({ ...prev, name: "" }));
+    const success = await onValidateDrawing(options);
+
+    if (success) {
+      if (isPath) {
+        setPathConfig(initialPathConfig);
+      } else {
+        setGeoConfig(initialGeoConfig);
       }
     }
   };
