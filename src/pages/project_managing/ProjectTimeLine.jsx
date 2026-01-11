@@ -4,24 +4,24 @@ import { History } from "lucide-react";
 import { Gantt, ViewMode } from "gantt-task-react";
 import "gantt-task-react/dist/index.css";
 
-import { get_projects_by_id, get_equipements } from "../../api/projectsApi.js";
+import { get_projects_by_id } from "../../api/projectsApi.js";
 import { get_measures } from "../../api/measuresApi.js";
 import MeasurePopUp from "../../components/measures/MeasurePopUp.jsx";
 import { errorPopUp } from "../../utils/notify.js";
 
-import CustomTooltip from "../../components/timeline/CustomTooltip.jsx";
-import CustomTaskListHeader from "../../components/timeline/CustomTaskListHeader.jsx";
-import TimelineLegend from "../../components/timeline/TimelineLegend.jsx";
+import CustomTooltip from "../../components/timeline_gantt/CustomTooltip.jsx";
+import CustomTaskListHeader from "../../components/timeline_gantt/CustomTaskListHeader.jsx";
+import TimelineLegend from "../../components/timeline_gantt/TimelineLegend.jsx";
 import CustomTaskListTable, {
   TimelineContext,
-} from "../../components/timeline/CustomTaskListTable.jsx";
-import TimelineControls from "../../components/timeline/TimelineControls.jsx";
+} from "../../components/timeline_gantt/CustomTaskListTable.jsx";
+import TimelineControls from "../../components/timeline_gantt/TimelineControls.jsx";
 
 import {
   transformToGanttTasks,
   getWeekRangeLabels,
   calculateGanttColumnWidth,
-} from "../../utils/timelineUtils.js";
+} from "../../hooks/useTimelineGantt.js";
 
 export default function ProjectTimeline() {
   const { projectId } = useParams();

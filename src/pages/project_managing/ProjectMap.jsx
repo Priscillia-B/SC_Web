@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router";
 import { get_projects_by_id, get_equipements } from "../../api/projectsApi";
+import { get_runner_zone } from "../../api/geometrieApi";
 import Map from "../../components/map/Map";
 import MeasureList from "../../components/measures/MeasureList";
-import Timeline from "../../components/map/Timeline";
+import Timeline from "../../components/map/timeline/Timeline";
 import MapFilter from "../../components/map/MapFilter";
 import "leaflet/dist/leaflet.css";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -20,9 +21,11 @@ export default function ProjectMap() {
   const [showTimeline, setShowTimeline] = useState(false);
   const [timelineValue, setTimelineValue] = useState(null);
   const [activeDate, setActiveDate] = useState(null);
+  const [showIncomplete, setShowIncomplete] = useState(false);
   const [filterEquipmentIds, setFilterEquipmentIds] = useState([]); // Array vide = ALL
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [runnerZones, setRunnerZones] = useState([]); // Zones des coureurs
 
   const handleMapUpdated = () => {
     setRefreshKey(!refreshKey);
@@ -34,21 +37,29 @@ export default function ProjectMap() {
         const res = await get_projects_by_id(projectId);
         setProject(res);
 
-        // Initialize timeline with calculated start based on measures
-        if (res.securityMeasures && timelineValue === null) {
-          const measuresWithDates = res.securityMeasures.filter(
-            (m) => m.installDate && m.uninstallDate
-          );
-          if (measuresWithDates.length > 0) {
-            const installDates = measuresWithDates.map((m) =>
-              new Date(m.installDate).getTime()
+        // Initialize timeline with calculated start based on project dates and measures
+        if (timelineValue === null && res.beginsAt) {
+          let startTime = new Date(res.beginsAt).getTime();
+          const oneHour = 60 * 60 * 1000;
+
+          if (res.securityMeasures) {
+            const measuresWithDates = res.securityMeasures.filter(
+              (m) => m.installDate && m.uninstallDate
             );
-            const earliestInstall = Math.min(...installDates);
-            const oneHour = 60 * 60 * 1000;
-            const start = earliestInstall - oneHour;
-            setTimelineValue(start);
-            setActiveDate(start);
+            if (measuresWithDates.length > 0) {
+              const installDates = measuresWithDates.map((m) =>
+                new Date(m.installDate).getTime()
+              );
+              const earliestInstall = Math.min(...installDates);
+              if (earliestInstall < startTime) {
+                startTime = earliestInstall;
+              }
+            }
           }
+
+          const start = startTime - oneHour;
+          setTimelineValue(start);
+          setActiveDate(start);
         }
       } catch (error) {
         console.error("Erreur lors du chargement du projet :", error);
@@ -70,6 +81,79 @@ export default function ProjectMap() {
     loadEquipments();
   }, []);
 
+  // Récupérer les zones des coureurs quand la timeline change
+  useEffect(() => {
+    const fetchRunnerZones = async () => {
+      if (!showTimeline || !project?.geometries) {
+        setRunnerZones([]);
+        return;
+      }
+
+      const currentTime = activeDate ?? timelineValue;
+      if (currentTime === null) {
+        setRunnerZones([]);
+        return;
+      }
+
+      // Filtrer les géométries qui sont des parcours (lignes avec startDate, slowestSpeed, fastestSpeed)
+      const pathGeometries = project.geometries.filter(
+        (geom) =>
+          geom.type === "line" &&
+          geom.startDate &&
+          geom.slowestSpeed &&
+          geom.fastestSpeed
+      );
+
+      if (pathGeometries.length === 0) {
+        setRunnerZones([]);
+        return;
+      }
+
+      // Convertir le timestamp en format ISO
+      if (!currentTime || isNaN(currentTime)) {
+        setRunnerZones([]);
+        return;
+      }
+      const currentTimeISO = new Date(currentTime).toISOString();
+
+      // Récupérer les zones pour chaque parcours
+      const zonePromises = pathGeometries.map(async (geom) => {
+        try {
+          // Ne pas appeler l'API si l'heure actuelle est avant le début du parcours
+          if (
+            geom.startDate &&
+            currentTime < new Date(geom.startDate).getTime()
+          ) {
+            return null;
+          }
+
+          const result = await get_runner_zone(geom.id, currentTimeISO);
+          return {
+            geometryId: geom.id,
+            coordinates: result.runnerZoneCoordinates,
+            info: result.info,
+          };
+        } catch (error) {
+          // Ignorer silencieusement les erreurs 400 (Bad Request) courantes lors du défilement
+          if (error?.message?.includes("before start date")) {
+            return null;
+          }
+
+          console.error(
+            `Erreur lors de la récupération de la zone pour le parcours ${geom.id}:`,
+            error
+          );
+          return null;
+        }
+      });
+
+      const zones = await Promise.all(zonePromises);
+      setRunnerZones(zones.filter((zone) => zone !== null));
+    };
+
+    fetchRunnerZones();
+  }, [showTimeline, activeDate, timelineValue, project]);
+
   if (!project || !equipments) {
     return (
       <div className="flex w-full h-full items-center justify-center text-xl text-gray-500 bg-gray-50 animate-pulse">
@@ -78,11 +162,6 @@ export default function ProjectMap() {
     );
   }
 
-  // Calculer la plage de la timeline basée sur les mesures
-  const measuresWithDates =
-    project?.securityMeasures?.filter(
-      (m) => m.installDate && m.uninstallDate
-    ) || [];
   const measuresWithoutDates =
     project?.securityMeasures?.filter(
       (m) => !m.installDate || !m.uninstallDate
@@ -91,33 +170,97 @@ export default function ProjectMap() {
   let startDate = 0;
   let endDate = 0;
 
-  if (measuresWithDates.length > 0) {
-    const installDates = measuresWithDates.map((m) =>
-      new Date(m.installDate).getTime()
-    );
-    const uninstallDates = measuresWithDates.map((m) =>
-      new Date(m.uninstallDate).getTime()
-    );
+  if (project?.beginsAt && project?.endsAt) {
+    let startTime = new Date(project.beginsAt).getTime();
+    let endTime = new Date(project.endsAt).getTime();
 
-    const earliestInstall = Math.min(...installDates);
-    const latestUninstall = Math.max(...uninstallDates);
+    // Récupérer toutes les dates valides pour étendre la timeline
+    const allInstallDates =
+      project?.securityMeasures
+        ?.map((m) => (m.installDate ? new Date(m.installDate).getTime() : null))
+        .filter((d) => d !== null) || [];
+
+    const allUninstallDates =
+      project?.securityMeasures
+        ?.map((m) =>
+          m.uninstallDate ? new Date(m.uninstallDate).getTime() : null
+        )
+        .filter((d) => d !== null) || [];
+
+    if (allInstallDates.length > 0) {
+      const earliestInstall = Math.min(...allInstallDates);
+      if (earliestInstall < startTime) startTime = earliestInstall;
+    }
+
+    if (allUninstallDates.length > 0) {
+      const latestUninstall = Math.max(...allUninstallDates);
+      if (latestUninstall > endTime) endTime = latestUninstall;
+    }
 
     // 1h avant la première mesure et 1h après la dernière
     const oneHour = 60 * 60 * 1000;
-    startDate = earliestInstall - oneHour;
-    endDate = latestUninstall + oneHour;
+    startDate = startTime - oneHour;
+    endDate = endTime + oneHour;
   }
+
+  // Recupérer toutes les dates d'interventions pour le mode pas à pas
+  let interventionDates = [];
+  if (project?.securityMeasures) {
+    project.securityMeasures.forEach((m) => {
+      if (m.installDate)
+        interventionDates.push(new Date(m.installDate).getTime());
+      if (m.uninstallDate)
+        interventionDates.push(new Date(m.uninstallDate).getTime());
+
+      if (showIncomplete) {
+        if (!m.installDate && project.beginsAt) {
+          interventionDates.push(new Date(project.beginsAt).getTime());
+        }
+        if (!m.uninstallDate && project.endsAt) {
+          interventionDates.push(new Date(project.endsAt).getTime());
+        }
+      }
+    });
+  }
+
+  // Ajouter les bornes de la timeline comme points d'arrêt
+  if (startDate !== 0) interventionDates.push(startDate);
+  if (endDate !== 0) interventionDates.push(endDate);
+
+  // Trier et dédoublonner
+  const uniqueInterventionDates = [...new Set(interventionDates)].sort(
+    (a, b) => a - b
+  );
 
   // Filtrer les mesures selon la timeline avec date complete
   const timelineFilteredMeasures = project?.securityMeasures?.filter((m) => {
     if (!showTimeline) return true;
-    if (!m.installDate || !m.uninstallDate) return false;
 
-    const currentTime = activeDate ?? timelineValue;
-    if (currentTime === null) return true;
+    // Si pas de dates du tout et showIncomplete est faux, on filtre
+    if ((!m.installDate || !m.uninstallDate) && !showIncomplete) return false;
 
-    const install = new Date(m.installDate).getTime();
-    const uninstall = new Date(m.uninstallDate).getTime();
+    const rawTime = activeDate ?? timelineValue;
+    if (rawTime === null) return true;
+
+    const currentTime = Number(rawTime);
+    if (isNaN(currentTime)) return false;
+
+    let install, uninstall;
+
+    if (showIncomplete && (!m.installDate || !m.uninstallDate)) {
+      install = m.installDate
+        ? new Date(m.installDate).getTime()
+        : new Date(project.beginsAt).getTime();
+
+      uninstall = m.uninstallDate
+        ? new Date(m.uninstallDate).getTime()
+        : new Date(project.endsAt).getTime();
+    } else {
+      if (!m.installDate || !m.uninstallDate) return false;
+      install = new Date(m.installDate).getTime();
+      uninstall = new Date(m.uninstallDate).getTime();
+    }
+
     return currentTime >= install && currentTime <= uninstall;
   });
 
@@ -139,6 +282,7 @@ export default function ProjectMap() {
           measures={filteredMeasures}
           hideToolbox={showTimeline}
           isSidebarOpen={isSidebarOpen}
+          runnerZones={runnerZones}
         />
       </div>
 
@@ -149,14 +293,22 @@ export default function ProjectMap() {
         endDate={endDate}
         value={timelineValue}
         onChange={setTimelineValue}
-        onRelease={() => setActiveDate(timelineValue)}
+        onRelease={(val) => {
+          const v = val ?? timelineValue;
+          if (typeof v === "number" && !isNaN(v)) {
+            setActiveDate(v);
+          }
+        }}
         hiddenMeasuresCount={measuresWithoutDates.length}
-        hasValidRange={measuresWithDates.length > 0}
+        hasValidRange={startDate !== 0 && endDate !== 0}
+        interventionDates={uniqueInterventionDates}
+        showIncomplete={showIncomplete}
+        onToggleIncomplete={() => setShowIncomplete(!showIncomplete)}
       />
 
       {/* Sidebar avec bouton de toggle */}
       <div
-        className={`absolute top-4 right-0 h-[75%] flex items-start z-[500] transition-transform duration-300 pointer-events-none ${
+        className={`absolute top-4 right-0 h-[75%] flex items-start z-500 transition-transform duration-300 pointer-events-none ${
           isSidebarOpen ? "translate-x-0" : "translate-x-[calc(100%-48px)]"
         }`}
       >
@@ -165,7 +317,7 @@ export default function ProjectMap() {
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
             className="bg-white/90 backdrop-blur-xl p-2 rounded-l-xl rounded-r-none shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.1)] border border-r-0 border-white/60 cursor-pointer hover:bg-white text-gray-700 hover:text-blue-600 outline-none transition-colors relative"
             title={isSidebarOpen ? "Masquer la liste" : "Afficher la liste"}
-            style={{ marginRight: -1 }} 
+            style={{ marginRight: -1 }}
           >
             {isSidebarOpen ? (
               <ChevronRight size={20} />
