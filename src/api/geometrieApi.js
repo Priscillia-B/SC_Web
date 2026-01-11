@@ -62,12 +62,9 @@ export async function delete_geometrie(id) {
 }
 
 export const get_runner_zone = async (id, currentTime) => {
-  const url = new URL(`${baseUrl}/api/v1/geometries/${id}/zone-at`);
-  if (currentTime) {
-    url.searchParams.append('currentTime', currentTime);
-  }
+  const url = `${baseUrl}/api/v1/geometries/${id}/zone-at${currentTime ? `?currentTime=${currentTime}` : ''}`;
   
-  const res = await fetch(url.toString(), {
+  const res = await fetch(url, {
     credentials: "include",
   });
 
