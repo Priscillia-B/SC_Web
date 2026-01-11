@@ -50,8 +50,8 @@ const INITIAL_GEO_CONFIG = {
 const INITIAL_PATH_DEFAULTS = {
   name: "",
   color: "#3388ff",
-  slowestSpeed: 2.0,
-  fastestSpeed: 4.5,
+  slowestSpeed: 8.0,
+  fastestSpeed: 15.0,
 };
 
 export default function ToolBox({
@@ -143,15 +143,27 @@ export default function ToolBox({
       const color = (editingShape.fillColor || "#3388ff").toLowerCase();
 
       if (editingShape.isPath) {
-        // Path
+        const rawSlow = editingShape.pathData?.slowestSpeed;
+        const rawFast = editingShape.pathData?.fastestSpeed;
+
+        const slowKm =
+          rawSlow !== undefined && rawSlow !== null
+            ? parseFloat(rawSlow / 1000)
+            : 8.0;
+
+        const fastKm =
+          rawFast !== undefined && rawFast !== null
+            ? parseFloat(rawFast / 1000)
+            : 15.0;
+
         setPathConfig({
           name: editingShape.comment || "Parcours",
           color: color,
           startDate:
             editingShape.pathData?.startDate ||
             new Date().toISOString().slice(0, 16),
-          slowestSpeed: editingShape.pathData?.slowestSpeed || 2.0,
-          fastestSpeed: editingShape.pathData?.fastestSpeed || 4.5,
+          slowestSpeed: slowKm,
+          fastestSpeed: fastKm,
         });
       } else {
         // Géométrie classique
@@ -223,7 +235,7 @@ export default function ToolBox({
       parseFloat(pathConfig.slowestSpeed) <= 0 ||
       parseFloat(pathConfig.fastestSpeed) <= 0
     ) {
-      errorPopUp("Les vitesses doivent être supérieures à 0 m/s.");
+      errorPopUp("Les vitesses doivent être supérieures à 0 km/h.");
       return false;
     }
 
@@ -242,13 +254,21 @@ export default function ToolBox({
   const handleGlobalValidate = async () => {
     if (showPathPanel && !validatePath()) return;
 
+    // Convert km/h to m/h
+    const speedMinMs = showPathPanel
+      ? parseFloat(pathConfig.slowestSpeed) * 1000
+      : null;
+    const speedMaxMs = showPathPanel
+      ? parseFloat(pathConfig.fastestSpeed) * 1000
+      : null;
+
     const options = {
       name: showPathPanel ? pathConfig.name : geoConfig.name,
       fillColor: showPathPanel ? pathConfig.color : geoConfig.color,
       pathData: showPathPanel ? pathConfig : null,
       startDate: showPathPanel ? pathConfig.startDate : null,
-      slowestSpeed: showPathPanel ? pathConfig.slowestSpeed : null,
-      fastestSpeed: showPathPanel ? pathConfig.fastestSpeed : null,
+      slowestSpeed: speedMinMs,
+      fastestSpeed: speedMaxMs,
     };
 
     const success = await onValidateDrawing(options);

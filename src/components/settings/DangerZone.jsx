@@ -8,7 +8,7 @@ import { errorPopUp, notify } from "../../utils/notify.js";
 
 const BTN_CLASS =
   "w-full bg-red-600 hover:bg-red-700 text-white p-2 rounded-lg cursor-pointer flex justify-center gap-2";
-const BOX_CLASS = "bg-red-100 p-4 rounded border border-red-400";
+const BOX_CLASS = "bg-red-100 p-4 rounded border border-red-400 flex-1 flex flex-col items-center text-center justify-between";
 
 export default function DangerZone({projectId}) {
   const navigate = useNavigate();
@@ -65,24 +65,32 @@ export default function DangerZone({projectId}) {
         Actions sensibles
       </h2>
 
-      <div className="space-y-4">
-        <div className={BOX_CLASS}>
-          <p className="text-red-800 font-bold mb-2">
-            Supprimer toutes les équipes associées à cet événement.
-          </p>
-          <button onClick={handleDeleteAllTeams} className={BTN_CLASS}>
-            <Trash2 size={20} />
-            Supprimer les équipes
-          </button>
+      <div className="flex flex-col md:flex-row gap-4 w-full">
+        <div className={BOX_CLASS} style={{minHeight: '180px'}}>
+          <div className="flex-1 flex items-center justify-center w-full">
+            <p className="text-red-800 font-bold mb-2">
+              Supprimer toutes les équipes associées à cet événement.
+            </p>
+          </div>
+          <div className="flex justify-center w-full mt-auto">
+            <button onClick={handleDeleteAllTeams} className={BTN_CLASS}>
+              <Trash2 size={20} />
+              Supprimer les équipes
+            </button>
+          </div>
         </div>
-        <div className={BOX_CLASS}>
-          <p className="text-red-800 font-bold mb-2">
-            Supprimer définitivement cet événement.
-          </p>
-          <button onClick={handleDelete} className={BTN_CLASS}>
-            <Trash2 size={20} />
-            Supprimer l'événement
-          </button>
+        <div className={BOX_CLASS} style={{minHeight: '180px'}}>
+          <div className="flex-1 flex items-center justify-center w-full">
+            <p className="text-red-800 font-bold mb-2">
+              Supprimer définitivement cet événement.
+            </p>
+          </div>
+          <div className="flex justify-center w-full mt-auto">
+            <button onClick={handleDelete} className={BTN_CLASS}>
+              <Trash2 size={20} />
+              Supprimer l'événement
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { Save, Calendar, Type, FileText } from "lucide-react";
+import { Save, Calendar, Type, FileText, PencilLine } from "lucide-react";
 import { update_project } from "../../api/projectsApi.js";
 import { notify } from "../../utils/notify.js";
 import { errorPopUp } from "../../utils/notify.js";
@@ -51,7 +51,8 @@ export default function ProjectForm({ project, onUpdate }) {
 
   return (
     <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-200 h-full flex flex-col">
-      <h2 className="text-xl font-bold text-gray-800 mb-5">
+      <h2 className="text-xl font-bold text-gray-800 mb-5 flex items-center gap-2">
+        <PencilLine size={24} />
         Informations de l'événement
       </h2>
 
