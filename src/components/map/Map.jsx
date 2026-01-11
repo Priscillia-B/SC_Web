@@ -23,6 +23,7 @@ import MeasurePopUp from "../measures/MeasurePopUp.jsx";
 import ProjectHeader from "./ProjectHeader";
 import ActiveEditingLayer from "./ActiveEditingLayer";
 import GeometryLayer from "./GeometryLayer";
+import RunnerZoneLayer from "./RunnerZoneLayer";
 import { useMeasureManager } from "../../hooks/useMeasureManager.js";
 import { useEquipmentLogic } from "../../hooks/useEquipmentLogic.js";
 import { formatDateForInput } from "../../utils/conversion.js";
@@ -47,6 +48,7 @@ export default function Map({
   measures,
   hideToolbox = false,
   isSidebarOpen = true,
+  runnerZones = [],
 }) {
   const [activeMode, setActiveMode] = useState(MODES.MOUSE);
   const [editingShape, setEditingShape] = useState(null);
@@ -467,6 +469,9 @@ export default function Map({
           handleStartEditing={handleStartEditing}
           handleDeleteGeometry={handleDeleteGeometry}
         />
+
+        {/* Zones des coureurs */}
+        <RunnerZoneLayer runnerZones={runnerZones} />
       </MapContainer>
     </div>
   );
