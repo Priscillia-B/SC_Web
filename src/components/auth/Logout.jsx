@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { AuthContext } from "../../utils/authContext.js";
+import { AuthContext } from "../../utils/auth/authContext.js";
 
 export default function Logout() {
   const authContext = useContext(AuthContext);

@@ -1,6 +1,6 @@
 import { NavLink, useNavigate } from "react-router";
 import { useState, useContext } from "react";
-import { AuthContext } from "../utils/authContext";
+import { AuthContext } from "../utils/auth/authContext";
 import {
   Home,
   Briefcase,

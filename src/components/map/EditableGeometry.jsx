@@ -1,6 +1,7 @@
 import { Marker, Polygon, Polyline } from "react-leaflet";
 import L from "leaflet";
 import { errorPopUp } from "../../utils/notify";
+import { MODES } from "../../utils/constant";
 
 // Points existants
 const handleIcon = new L.DivIcon({
@@ -22,9 +23,11 @@ export default function EditableGeometry({
   tempCoordinates,
   onUpdatePoints,
 }) {
-  const isPolygon = String(shape.type).toLowerCase() === "polygon";
+  const isPolygon = String(shape.type).toLowerCase() === MODES.POLYGON;
   const ShapeComponent = isPolygon ? Polygon : Polyline;
   const points = tempCoordinates;
+
+  const displayColor = shape.fillColor || "black";
 
   // Déplacement d'un point existant
   const handleDrag = (index, e) => {
@@ -104,11 +107,11 @@ export default function EditableGeometry({
         key={`editable-${shape.id}-${shape.type}`}
         positions={tempCoordinates}
         pathOptions={{
-          color: "black",
+          color: displayColor,
           dashArray: "5, 10",
           weight: 3,
           fill: isPolygon,
-          fillColor: isPolygon ? "black" : "transparent",
+          fillColor: isPolygon ? displayColor : "transparent",
           fillOpacity: isPolygon ? 0.2 : 0,
           interactive: false,
         }}

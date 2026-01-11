@@ -5,7 +5,7 @@ import { Palette } from "lucide-react";
 export default function ColorPicker({ label, selectedColor, onChange }) {
   return (
     <div className="px-1">
-      <label className="block text-[9px] font-bold text-gray-400 uppercase tracking-tight mb-2 flex items-center gap-1">
+      <label className="block text-[9px] font-bold text-gray-600 uppercase tracking-tight mb-2 flex items-center gap-1">
         <Palette size={10} />
         {label}
       </label>

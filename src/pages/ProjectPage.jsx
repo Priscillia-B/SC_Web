@@ -65,7 +65,7 @@ export default function ProjectPage() {
         }
         if (new Date(formData.beginsAt) >= new Date(formData.endsAt)) {
           MySwal.showValidationMessage(
-            "La date de fin doit être après la date de début."
+            "La date de début doit être antérieure à la date de fin."
           );
           return false;
         }

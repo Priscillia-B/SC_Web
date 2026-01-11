@@ -3,6 +3,7 @@ import { Polygon, Polyline, Marker, Tooltip } from "react-leaflet";
 import L from "leaflet";
 import { GetPolygonStyle } from "../../utils/mapTools.jsx";
 import { formatDateToDisplay } from "../../utils/conversion.js";
+import { MODES } from "../../utils/constant.js";
 
 // Helpers pour les icônes de parcours
 const startIcon = (color) =>
@@ -37,7 +38,6 @@ export default function GeometryLayer({
   geometries,
   editingShape,
   activeMode,
-  MODES,
   handleStartEditing,
   handleDeleteGeometry,
 }) {
@@ -88,7 +88,7 @@ export default function GeometryLayer({
         }
 
         // Cas ligne / polygone
-        const ShapeComp = shape.type === "line" ? Polyline : Polygon;
+        const ShapeComp = shape.type === MODES.LINE ? Polyline : Polygon;
 
         const shouldShowTooltip = isPath || !!shape.comment;
         return (
@@ -121,7 +121,7 @@ export default function GeometryLayer({
                             Départ
                           </span>
                           <span className="text-gray-900">
-                            {formatDateToDisplay(shape.startDate)}
+                            {formatDateToDisplay(shape.startDate, true)}
                           </span>
                         </div>
                         <div className="flex justify-between gap-4 text-gray-600">
@@ -151,7 +151,7 @@ export default function GeometryLayer({
 
             {/* Icones de parcours */}
             {isPath &&
-              shape.type === "line" &&
+              shape.type === MODES.LINE &&
               data.coordinates.length >= 2 && (
                 <>
                   <Marker

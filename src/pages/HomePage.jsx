@@ -1,5 +1,5 @@
 import { useContext, useState, useEffect } from "react";
-import { AuthContext } from "../utils/authContext.js";
+import { AuthContext } from "../utils/auth/authContext.js";
 import LoginForm from "../components/auth/LoginForm.jsx";
 import ChangePasswordForm from "../components/auth/ChangePasswordForm.jsx";
 import CreateAccountForm from "../components/auth/CreateAccountForm.jsx";
@@ -21,6 +21,14 @@ export default function HomePage() {
     };
     checkInit();
   }, [authContext]);
+
+  useEffect(() => {
+    return () => {
+      if (authContext.setNeedPasswordChange) {
+        authContext.setNeedPasswordChange(false);
+      }
+    };
+  }, []);
 
   return (
     <div className="h-full flex flex-col items-center justify-center bg-gray-100">

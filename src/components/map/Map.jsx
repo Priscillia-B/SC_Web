@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import L from "leaflet";
 import { MapContainer, TileLayer } from "react-leaflet";
 import Swal from "sweetalert2";
@@ -27,17 +27,7 @@ import RunnerZoneLayer from "./RunnerZoneLayer";
 import { useMeasureManager } from "../../hooks/useMeasureManager.js";
 import { useEquipmentLogic } from "../../hooks/useEquipmentLogic.js";
 import { formatDateForInput } from "../../utils/conversion.js";
-
-const MODES = {
-  MOUSE: "mouse",
-  MEASURE: "measure",
-  TRASH: "trash",
-  POLYGON: "polygon",
-  LINE: "line",
-  POINT: "point",
-  EDIT: "edit",
-  PATH: "path",
-};
+import { MODES } from "../../utils/constant.js";
 
 export default function Map({
   project,
@@ -99,7 +89,7 @@ export default function Map({
     if (
       [MODES.POLYGON, MODES.LINE, MODES.POINT, MODES.PATH].includes(activeMode)
     ) {
-      const shapeType = activeMode === MODES.PATH ? "line" : activeMode;
+      const shapeType = activeMode === MODES.PATH ? MODES.LINE : activeMode;
 
       if (
         !editingShape ||
@@ -130,7 +120,7 @@ export default function Map({
         if (!editingShape || editingShape.id !== "temp-measure") {
           setEditingShape({
             id: "temp-measure",
-            type: "measure",
+            type: MODES.MEASURE,
             equipmentId: currentSelectedEquipment.id,
             isPolyline: true,
             coordinates: [[lat, lng]],
@@ -145,7 +135,7 @@ export default function Map({
         // Point
         setEditingShape({
           id: "temp-measure",
-          type: "measure",
+          type: MODES.MEASURE,
           equipmentId: currentSelectedEquipment.id,
           isPolyline: false,
           coordinates: [lat, lng],
@@ -175,7 +165,7 @@ export default function Map({
       try {
         if (isCreation) {
           await create_geometrie({
-            type: "line",
+            type: MODES.LINE,
             comment: finalOptions.name,
             projectId: project.id,
             startDate: new Date(finalOptions.startDate).toISOString(),
@@ -185,7 +175,7 @@ export default function Map({
           });
         } else {
           await update_geometrie(editingShape.id, {
-            type: "line",
+            type: MODES.LINE,
             comment: finalOptions.name,
             projectId: project.id,
             startDate: new Date(finalOptions.startDate).toISOString(),
@@ -204,7 +194,7 @@ export default function Map({
       }
     }
 
-    if (editingShape.type === "measure") {
+    if (editingShape.type === MODES.MEASURE) {
       const isCreation = editingShape.id === "temp-measure";
       const eqId = currentSelectedEquipment?.id || editingShape.equipmentId;
 
@@ -251,14 +241,15 @@ export default function Map({
     // Géométries classiques
     const isCreation = editingShape.id === "temp-creation";
     const minPoints =
-      editingShape.type === "polygon"
+      editingShape.type === MODES.POLYGON
         ? 3
-        : editingShape.type === "line"
+        : editingShape.type === MODES.LINE
         ? 2
         : 1;
 
     if (
-      (editingShape.type === "polygon" || editingShape.type === "line") &&
+      (editingShape.type === MODES.POLYGON ||
+        editingShape.type === MODES.LINE) &&
       editingShape.coordinates.length < minPoints
     ) {
       errorPopUp(
@@ -276,12 +267,12 @@ export default function Map({
           color: finalOptions.fillColor,
           weight: 3,
           opacity: 0.8,
-          fill: editingShape.type === "polygon",
+          fill: editingShape.type === MODES.POLYGON,
           fillColor:
-            editingShape.type === "polygon"
+            editingShape.type === MODES.POLYGON
               ? finalOptions.fillColor
               : "transparent",
-          fillOpacity: editingShape.type === "polygon" ? 0.3 : 0,
+          fillOpacity: editingShape.type === MODES.POLYGON ? 0.3 : 0,
         },
       };
 
@@ -302,7 +293,7 @@ export default function Map({
       }
 
       notify(
-        editingShape.type === "point"
+        editingShape.type === MODES.POINT
           ? "Point d'attention enregistré !"
           : "Géométrie enregistrée !"
       );
@@ -337,6 +328,7 @@ export default function Map({
   const handleDeleteGeometry = async (id) => {
     const result = await Swal.fire({
       title: "Supprimer ?",
+      text: "Cette action est irréversible.",
       icon: "warning",
       showCancelButton: true,
       confirmButtonText: "Valider",
@@ -354,7 +346,7 @@ export default function Map({
 
   const handleStartEditing = (shape, geometricData) => {
     const isPath = !!shape.startDate;
-    const isPoint = shape.type === "point";
+    const isPoint = shape.type === MODES.POINT;
 
     // Pour un point, les coordonnées sont [lat, lng]
     // Pour une ligne/polygone, les coordonnées sont [[lat1, lng1], [lat2, lng2], ...]
@@ -392,6 +384,12 @@ export default function Map({
     setEditingShape((prev) => (prev ? { ...prev, ...updates } : prev));
   };
 
+  useEffect(() => {
+    if (hideToolbox) {
+      handleModeChange(MODES.MOUSE);
+    }
+  }, [hideToolbox]);
+
   return (
     <div className="relative h-full w-full">
       {!hideToolbox && (
@@ -407,7 +405,7 @@ export default function Map({
           equipments={equipments}
           selectedEquipment={currentSelectedEquipment}
           setSelectedEquipment={handleEquipmentChange}
-          isEditingMeasure={editingShape?.type === "measure"}
+          isEditingMeasure={editingShape?.type === MODES.MEASURE}
           isDrawingLine={!!editingShape}
         />
       )}
@@ -451,21 +449,19 @@ export default function Map({
           onDeleteMeasure={handleDeleteMeasure}
           onEditMeasure={handleStartEditingMeasure}
           editingMeasureId={
-            editingShape?.type === "measure" ? editingShape.id : null
+            editingShape?.type === MODES.MEASURE ? editingShape.id : null
           }
         />
 
         <ActiveEditingLayer
           editingShape={editingShape}
           setEditingShape={setEditingShape}
-          MODES={MODES}
         />
 
         <GeometryLayer
           geometries={geometries}
           editingShape={editingShape}
           activeMode={activeMode}
-          MODES={MODES}
           handleStartEditing={handleStartEditing}
           handleDeleteGeometry={handleDeleteGeometry}
         />

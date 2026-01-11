@@ -8,7 +8,7 @@ export default function EquipmentPanel({
 }) {
   return (
     <div className="pointer-events-auto bg-white/90 backdrop-blur-md shadow-2xl p-2 rounded-xl border border-white/20 animate-in fade-in slide-in-from-bottom-4 mb-1 max-h-60 overflow-y-auto w-64 scrollbar-thin scrollbar-thumb-gray-200">
-      <h3 className="text-[10px] font-bold text-gray-400 uppercase mb-2 px-1">
+      <h3 className="text-[10px] font-bold text-gray-700 uppercase mb-2 px-1">
         {title}
       </h3>
       <div className="flex flex-col gap-1">
@@ -38,7 +38,7 @@ export default function EquipmentPanel({
                 className={`text-[10px] ${
                   selectedEquipment?.id === eq.id
                     ? "text-blue-100"
-                    : "text-gray-400"
+                    : "text-gray-600"
                 }`}
               >
                 {eq.isPolyline ? "Tracé (Ligne)" : "Point unique"}

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { create_measure } from "../api/measuresApi";
 import { notify, errorPopUp } from "../utils/notify";
+import { MODES } from "../utils/constant";
 
 export const useMeasureManager = (
   project,
@@ -12,7 +13,7 @@ export const useMeasureManager = (
 
   useEffect(() => {
     if (
-      activeMode === "measure" &&
+      activeMode === MODES.MEASURE &&
       equipments.length > 0 &&
       !selectedEquipment
     ) {

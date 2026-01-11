@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { get_equipements } from "../api/projectsApi.js";
 import { Wrench, Search, Box, CirclePlus, Pencil, Trash2, MapPin, Activity } from "lucide-react";
 import { notify, errorPopUp } from "../utils/notify.js";
-import { create_equipment, update_equipment, delete_equipment } from "../api/equipmentsApi.js";
+import { create_equipment, delete_equipment } from "../api/equipmentsApi.js";
 import EquipmentForm from "../components/equipments/EquipmentForm.jsx";
 import Swal from "sweetalert2";
 

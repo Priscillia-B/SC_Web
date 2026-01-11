@@ -1,17 +1,17 @@
 import { Marker } from "react-leaflet";
 import L from "leaflet";
 import EditableGeometry from "./EditableGeometry.jsx";
+import { MODES } from "../../utils/constant.js"
 
 export default function ActiveEditingLayer({
   editingShape,
   setEditingShape,
-  MODES,
 }) {
   if (!editingShape) return null;
 
   const isGeometry =
     editingShape.isPolyline ||
-    (editingShape.type !== "measure" && editingShape.type !== MODES.POINT);
+    (editingShape.type !== MODES.MEASURE && editingShape.type !== MODES.POINT);
 
   if (isGeometry) {
     return (

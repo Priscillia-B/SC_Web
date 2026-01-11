@@ -18,27 +18,41 @@ import {
   formatDateForInput,
   formatDateToDisplay,
 } from "../../../utils/conversion";
+import { MODES } from "../../../utils/constant.js";
 
 const MODE_LABELS = {
   measure: "Ajout de points à sécuriser",
   polygon: "Dessin de zone",
   line: "Dessin de ligne",
-  point: "Ajout de point d'attention",
+  point: "Ajout de points d'attention",
   trash: "Mode suppression",
   edit: "Mode édition : Sélectionnez un objet",
-  path: "Ajout d'un parcours",
+  path: "Ajout de parcours",
 };
 
 const TOOLS = [
-  { id: "mouse", icon: MousePointer },
-  { id: "edit", icon: Pencil },
-  { id: "trash", icon: Trash2 },
+  { id: "mouse", icon: MousePointer, title: "" },
+  { id: "edit", icon: Pencil, title: "Edition" },
+  { id: "trash", icon: Trash2, title: "Suppression" },
   { id: "separator", icon: "" },
-  { id: "measure", icon: Plus },
-  { id: "path", icon: Route },
-  { id: "geometry_group", icon: Shapes },
-  { id: "point", icon: AlertCircle },
+  { id: "measure", icon: Plus, title: "Ajout de points à sécuriser" },
+  { id: "path", icon: Route, title: "Ajout de parcours" },
+  { id: "geometry_group", icon: Shapes, title: "Ajout de géométries" },
+  { id: "point", icon: AlertCircle, title: "Ajout de points d'attention" },
 ];
+
+const INITIAL_GEO_CONFIG = {
+  type: MODES.POLYGON,
+  name: "",
+  color: "#3388ff",
+};
+
+const INITIAL_PATH_DEFAULTS = {
+  name: "",
+  color: "#3388ff",
+  slowestSpeed: 2.0,
+  fastestSpeed: 4.5,
+};
 
 export default function ToolBox({
   project,
@@ -55,54 +69,65 @@ export default function ToolBox({
   isDrawingLine,
   isEditingMeasure,
 }) {
-  const initialGeoConfig = {
-    type: "polygon",
-    name: "",
-    color: "#3388ff",
-  };
+  const [geoConfig, setGeoConfig] = useState(INITIAL_GEO_CONFIG);
 
-  const initialPathConfig = {
-    name: "",
-    color: "#3388ff",
+  const [pathConfig, setPathConfig] = useState({
+    ...INITIAL_PATH_DEFAULTS,
     startDate: formatDateForInput(project?.beginsAt),
-    slowestSpeed: "2.5",
-    fastestSpeed: "6.0",
-  };
-
-  // Configuration pour les géométries classiques
-  const [geoConfig, setGeoConfig] = useState(initialGeoConfig);
-
-  // Configuration pour le mode parcours
-  const [pathConfig, setPathConfig] = useState(initialPathConfig);
+  });
 
   const isCreatingGeometry =
-    activeMode === "polygon" || activeMode === "line" || activeMode === "point";
-  const isCreatingPath = activeMode === "path";
-  const isEditingGeometry =
-    activeMode === "edit" && editingShape && !isEditingMeasure;
+    activeMode === MODES.POLYGON ||
+    activeMode === MODES.LINE ||
+    activeMode === MODES.POINT;
+  const isCreatingPath = activeMode === MODES.PATH;
 
+  const isEditingGeometry =
+    activeMode === MODES.EDIT && editingShape && !isEditingMeasure;
   const isPathEditing = isEditingGeometry && editingShape?.isPath;
   const isClassicEditing = isEditingGeometry && !editingShape?.isPath;
 
+  const showPathPanel = isCreatingPath || isPathEditing;
+  const showGeometryPanel = isCreatingGeometry || isClassicEditing;
+  const showEquipmentPanel = activeMode === MODES.MEASURE || isEditingMeasure;
+
+  // Met à jour la forme sur la carte quand on change les configs
   useEffect(() => {
+    if (!showPathPanel && !showGeometryPanel) return;
+
+    const currentConfig = showPathPanel ? pathConfig : geoConfig;
+
     if (onColorChange) {
-      onColorChange(geoConfig.color);
+      onColorChange(currentConfig.color);
     }
-    if (onUpdateShape && (isCreatingGeometry || isEditingGeometry)) {
-      // Ne pas changer le type si on est en mode édition (le type vient de l'objet édité)
+
+    if (onUpdateShape) {
       const updates = {
-        fillColor: geoConfig.color,
-        comment: geoConfig.name,
+        fillColor: currentConfig.color,
+        comment: currentConfig.name,
       };
 
-      // Ajouter le type seulement si on est en création
       if (isCreatingGeometry) {
         updates.type = geoConfig.type;
       }
 
+      if (showPathPanel) {
+        updates.pathData = {
+          startDate: pathConfig.startDate,
+          slowestSpeed: pathConfig.slowestSpeed,
+          fastestSpeed: pathConfig.fastestSpeed,
+        };
+      }
+
       onUpdateShape(updates);
     }
-  }, [geoConfig, isCreatingGeometry, isEditingGeometry]);
+  }, [
+    geoConfig,
+    pathConfig,
+    showPathPanel,
+    showGeometryPanel,
+    isCreatingGeometry,
+  ]);
 
   // Synchronisation création : on clear si on change de type dans le panel géo
   useEffect(() => {
@@ -115,7 +140,7 @@ export default function ToolBox({
   // Chargement des données dans les panels
   useEffect(() => {
     if (isEditingGeometry && editingShape) {
-      const color = String(editingShape.fillColor).toLowerCase();
+      const color = (editingShape.fillColor || "#3388ff").toLowerCase();
 
       if (editingShape.isPath) {
         // Path
@@ -125,13 +150,13 @@ export default function ToolBox({
           startDate:
             editingShape.pathData?.startDate ||
             new Date().toISOString().slice(0, 16),
-          slowestSpeed: editingShape.pathData?.slowestSpeed || "2.5",
-          fastestSpeed: editingShape.pathData?.fastestSpeed || "6.0",
+          slowestSpeed: editingShape.pathData?.slowestSpeed || 2.0,
+          fastestSpeed: editingShape.pathData?.fastestSpeed || 4.5,
         });
       } else {
         // Géométrie classique
         setGeoConfig({
-          type: editingShape.type || "polygon",
+          type: editingShape.type || MODES.POLYGON,
           name: editingShape.comment || "",
           color: color,
         });
@@ -141,24 +166,29 @@ export default function ToolBox({
 
   // Reset des formulaires quand on quitte les modes création
   useEffect(() => {
-    if (!isCreatingGeometry && !isEditingGeometry) {
-      setGeoConfig(initialGeoConfig);
-    } else if (!isCreatingPath && !isPathEditing) {
-      setPathConfig(initialPathConfig);
+    if (!showGeometryPanel) {
+      setGeoConfig(INITIAL_GEO_CONFIG);
+    }
+    if (!showPathPanel) {
+      // On garde les valeurs par défaut définies dans le state initial
+      setPathConfig({
+        ...INITIAL_PATH_DEFAULTS,
+        startDate: formatDateForInput(project?.beginsAt),
+      });
     }
   }, [activeMode]);
 
   const handleToolClick = (toolId) => {
     if (toolId === "geometry_group") {
-      if (geoConfig.type === "point") {
-        setGeoConfig((prev) => ({ ...prev, type: "polygon" }));
-        onSetMode("polygon");
+      if (geoConfig.type === MODES.POINT) {
+        setGeoConfig((prev) => ({ ...prev, type: MODES.POLYGON }));
+        onSetMode(MODES.POLYGON);
       } else {
         onSetMode(geoConfig.type);
       }
-    } else if (toolId === "point") {
-      setGeoConfig((prev) => ({ ...prev, type: "point" }));
-      onSetMode("point");
+    } else if (toolId === MODES.POINT) {
+      setGeoConfig((prev) => ({ ...prev, type: MODES.POINT }));
+      onSetMode(MODES.POINT);
     } else {
       onSetMode(toolId);
     }
@@ -196,53 +226,54 @@ export default function ToolBox({
       errorPopUp("Les vitesses doivent être supérieures à 0 m/s.");
       return false;
     }
+
+    // slowestSpeed < fastestSpeed
+    if (
+      parseFloat(pathConfig.slowestSpeed) > parseFloat(pathConfig.fastestSpeed)
+    ) {
+      errorPopUp(
+        "La vitesse maximale doit être supérieure à la vitesse minimale."
+      );
+      return false;
+    }
     return true;
   };
 
   const handleGlobalValidate = async () => {
-    const isPath = isCreatingPath || isPathEditing;
-
-    if (isPath && !validatePath()) return;
+    if (showPathPanel && !validatePath()) return;
 
     const options = {
-      name: isPath ? pathConfig.name : geoConfig.name,
-      fillColor: isPath ? pathConfig.color : geoConfig.color,
-      pathData: isPath ? pathConfig : null,
-      startDate: isPath ? pathConfig.startDate : null,
-      slowestSpeed: isPath ? pathConfig.slowestSpeed : null,
-      fastestSpeed: isPath ? pathConfig.fastestSpeed : null,
+      name: showPathPanel ? pathConfig.name : geoConfig.name,
+      fillColor: showPathPanel ? pathConfig.color : geoConfig.color,
+      pathData: showPathPanel ? pathConfig : null,
+      startDate: showPathPanel ? pathConfig.startDate : null,
+      slowestSpeed: showPathPanel ? pathConfig.slowestSpeed : null,
+      fastestSpeed: showPathPanel ? pathConfig.fastestSpeed : null,
     };
 
     const success = await onValidateDrawing(options);
 
     if (success) {
-      if (isPath) {
+      if (showPathPanel) {
+        // Reset simple, date reste
         setPathConfig({
-          ...initialPathConfig,
+          ...INITIAL_PATH_DEFAULTS,
+          startDate: formatDateForInput(project?.beginsAt),
         });
       } else {
         setGeoConfig((prev) => ({
-          ...initialGeoConfig,
+          ...INITIAL_GEO_CONFIG,
           type: prev.type,
         }));
       }
     }
   };
 
-  const handleGlobalCancel = () => {
-    onClearDrawing();
-  };
-
-  const showPathPanel = isCreatingPath || isPathEditing;
-  const showGeometryPanel = isCreatingGeometry || isClassicEditing;
-  const showEquipmentPanel = activeMode === "measure" || isEditingMeasure;
-
   const showFloatingActions =
-    isCreatingGeometry ||
-    isCreatingPath ||
-    isEditingGeometry ||
+    showGeometryPanel ||
+    showPathPanel ||
     isEditingMeasure ||
-    (activeMode === "measure" && isDrawingLine);
+    (activeMode === MODES.MEASURE && isDrawingLine);
 
   return (
     <div className="absolute bottom-4 left-4 z-1000 flex flex-col gap-2 items-start pointer-events-none">
@@ -251,9 +282,7 @@ export default function ToolBox({
         <EquipmentPanel
           equipments={equipments}
           selectedEquipment={selectedEquipment}
-          onSelect={(eq) => {
-            setSelectedEquipment(eq);
-          }}
+          onSelect={setSelectedEquipment}
           title={isEditingMeasure ? "Modifier le type" : "Type d'équipement"}
         />
       )}
@@ -276,10 +305,11 @@ export default function ToolBox({
         />
       )}
 
-      {activeMode !== "mouse" && (
+      {/* Bandeau mode actif */}
+      {activeMode !== MODES.MOUSE && (
         <div className="bg-blue-600 text-white px-4 py-2 rounded-full text-xs font-semibold shadow-lg border border-white/20 pointer-events-auto ml-1 flex items-center gap-2">
           <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
-          {activeMode === "edit"
+          {activeMode === MODES.EDIT
             ? editingShape
               ? "Edition en cours"
               : "Sélectionnez un élément"
@@ -290,24 +320,26 @@ export default function ToolBox({
       <div className="flex gap-2 pointer-events-auto">
         <div className="bg-white/90 shadow-2xl p-1.5 rounded-xl flex items-center gap-1">
           {TOOLS.map((tool, index) => {
-            if (tool.id === "separator")
+            if (tool.id === "separator") {
               return (
                 <div
                   key={`sep-${index}`}
                   className="border-r border-neutral-200 h-6 mx-1"
                 ></div>
               );
+            }
 
             const Icon = tool.icon;
             const isActive =
               tool.id === "geometry_group"
-                ? activeMode === "polygon" || activeMode === "line"
+                ? activeMode === MODES.POLYGON || activeMode === MODES.LINE
                 : activeMode === tool.id;
 
             return (
               <button
                 key={tool.id}
                 onClick={() => handleToolClick(tool.id)}
+                title={tool.title}
                 className={`w-11 h-11 rounded-lg transition-all flex items-center justify-center cursor-pointer ${
                   isActive
                     ? "bg-blue-500 shadow-md text-white"
@@ -330,7 +362,7 @@ export default function ToolBox({
               <Check size={20} />
             </button>
             <button
-              onClick={handleGlobalCancel}
+              onClick={onClearDrawing}
               title="Annuler"
               className="w-11 h-11 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center transition-colors cursor-pointer shadow-sm"
             >

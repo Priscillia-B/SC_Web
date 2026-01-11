@@ -39,3 +39,14 @@ export const PRESET_COLORS = [
   "#f97316", // Orange
   "#000000", // Noir
 ];
+
+export const MODES = {
+  MOUSE: "mouse",
+  MEASURE: "measure",
+  TRASH: "trash",
+  POLYGON: "polygon",
+  LINE: "line",
+  POINT: "point",
+  EDIT: "edit",
+  PATH: "path",
+};
