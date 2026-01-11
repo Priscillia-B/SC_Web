@@ -1,6 +1,6 @@
-import { start, import_qrcode, stop } from "../../api/mobileApi";
-import QrCode from "../QrCode";
-import { errorPopUp } from "../../utils/notify";
+import { start, import_qrcode, stop } from "../../../api/mobileApi";
+import QrCode from "../../QrCode";
+import { errorPopUp } from "../../../utils/notify";
 import { Upload, Download } from "lucide-react";
 
 export default function ButtonForMobile({ projectId, type = "import" }) {
@@ -47,11 +47,12 @@ export default function ButtonForMobile({ projectId, type = "import" }) {
   return (
     <button
       onClick={() => handleQRCodeClick()}
-      className={`border bg-white p-4 m-2 rounded-lg shadow-md cursor-pointer 
-        hover:shadow-lg transition duration-200 flex flex-col items-center gap-2 min-w-[200px] ${config.style}`}
+      className={`border bg-white p-2 rounded-lg shadow-md cursor-pointer w-full \
+        hover:shadow-lg transition duration-200 flex flex-col items-center justify-center min-w-0 max-w-full ${config.style}`}
+      style={{ minWidth: 0, maxWidth: '100%' }}
     >
       <Icon className={config.iconColor} size={24} />
-      <p className={`text-sm font-medium ${config.iconColor} text-center`}>
+      <p className={`text-sm font-medium ${config.iconColor} text-center w-full`}>
         {config.label}
       </p>
     </button>

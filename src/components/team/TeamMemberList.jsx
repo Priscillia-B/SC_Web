@@ -13,17 +13,24 @@ export default function TeamMemberList({
   );
 
   return (
-    <div>
-      {/* Barre d'ajout */}
-      <div className="flex items-center gap-3 mb-4">
-        <UserPlus className="text-blue-700" size={20} />
+    <div className="w-full overflow-hidden">
+      {/* Barre d'ajout - Améliorée pour le mobile */}
+      <div className="flex items-center gap-2 sm:gap-3 mb-4 w-full">
+        <UserPlus className="text-blue-700 flex-shrink-0" size={20} />
+
         <select
-          className="flex-1 p-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-600 focus:border-blue-600 cursor-pointer bg-white"
+          className="
+          min-w-0 flex-1 p-2 
+          border border-gray-300 rounded-lg shadow-sm 
+          focus:ring-blue-600 focus:border-blue-600 
+          cursor-pointer bg-white text-sm sm:text-base
+          truncate
+        "
           defaultValue=""
           onChange={(e) => {
             if (e.target.value) {
               onAddMember(e.target.value);
-              e.target.value = ""; // Reset select
+              e.target.value = "";
             }
           }}
         >
@@ -34,6 +41,7 @@ export default function TeamMemberList({
           </option>
           {peopleNotInTeam.map((p) => (
             <option key={p.id} value={p.id}>
+              {/* Note: Le texte long ici est souvent le coupable */}
               {p.firstname} {p.lastname} ({p.email})
             </option>
           ))}
@@ -53,21 +61,23 @@ export default function TeamMemberList({
           Aucun membre dans cette équipe.
         </p>
       ) : (
-        <ul className="space-y-2 max-h-56 overflow-y-auto pr-2">
+        <ul className="space-y-2 max-h-56 overflow-y-auto pr-1">
           {members.map((m) => (
             <li
               key={m.id}
-              className="flex justify-between items-center p-3 bg-gray-50 rounded-lg shadow-sm border border-gray-100"
+              className="flex justify-between items-center p-3 bg-gray-50 rounded-lg shadow-sm border border-gray-100 min-w-0"
             >
-              <div>
-                <p className="font-medium text-gray-800">
+              <div className="min-w-0 mr-2">
+                <p className="font-medium text-gray-800 truncate">
                   {m.firstname} {m.lastname}
                 </p>
-                <p className="text-xs text-gray-500">{m.email}</p>
+                <p className="text-xs text-gray-500 truncate">{m.email}</p>
               </div>
               <button
-                onClick={() => onRemoveMember(m.id, `${m.firstname} ${m.lastname}`)}
-                className="p-2 rounded-lg text-red-500 hover:bg-red-100 transition cursor-pointer"
+                onClick={() =>
+                  onRemoveMember(m.id, `${m.firstname} ${m.lastname}`)
+                }
+                className="p-2 rounded-lg text-red-500 hover:bg-red-100 transition cursor-pointer flex-shrink-0"
                 title="Retirer"
               >
                 <X size={18} />

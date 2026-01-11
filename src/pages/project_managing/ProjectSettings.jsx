@@ -5,6 +5,7 @@ import { Settings } from "lucide-react";
 import { errorPopUp } from "../../utils/notify";
 import ProjectForm from "../../components/settings/ProjectForm.jsx";
 import DangerZone from "../../components/settings/DangerZone.jsx";
+import Export from "../../components/settings/exports/Export.jsx";
 
 export default function ProjectSettings() {
   const { projectId } = useParams();
@@ -26,7 +27,6 @@ export default function ProjectSettings() {
 
     loadProject();
   }, [projectId]);
-
   const handleProjectUpdate = (updatedData) => {
     setProject((prevProject) => ({
       ...prevProject,
@@ -56,11 +56,12 @@ export default function ProjectSettings() {
         </div>
       </header>
       <main className="flex-1 overflow-y-auto">
-        <div className="grid grid-cols-1 gap-8 pb-4 md:grid-cols-3">
-          <div className="md:col-span-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pb-4">
+          <div>
             <ProjectForm project={project} onUpdate={handleProjectUpdate} />
           </div>
-          <div className="md:col-span-1">
+          <div className="flex flex-col gap-8">
+            <Export projectId={projectId} />
             <DangerZone projectId={projectId} />
           </div>
         </div>

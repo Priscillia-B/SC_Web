@@ -30,11 +30,13 @@ test('create new event success', async ({ page, login }) => {
 // Validation error when End Date is before Start Date
 test('create event date validation fails', async ({ page, login }) => {
     await login();
+    await expect(page.getByText('Admin User')).toBeVisible(); 
+
     await page.getByRole('link', { name: 'Événements' }).click();
 
     await expect(page.getByRole('heading', { name: 'Mes Événements' })).toBeVisible();
-    await page.getByRole('button', { name: 'Nouvel événement' }).click();
 
+    await page.getByRole('button', { name: 'Nouvel événement' }).click();
     await page.getByPlaceholder('Ex: Marché de Noël 2025').fill('Event Invalide');
     await page.locator('input[type="datetime-local"]').first().fill('2025-12-25T12:00');
     await page.locator('input[type="datetime-local"]').last().fill('2025-12-20T12:00');

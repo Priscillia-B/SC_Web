@@ -91,6 +91,17 @@ export default function GeometryLayer({
         const ShapeComp = shape.type === MODES.LINE ? Polyline : Polygon;
 
         const shouldShowTooltip = isPath || !!shape.comment;
+
+        // Convert m/h to km/h
+        const slowestSpeed =
+          shape.slowestSpeed !== undefined && shape.slowestSpeed !== null
+            ? parseFloat(shape.slowestSpeed / 1000)
+            : "--";
+
+        const fastestSpeed =
+          shape.fastestSpeed !== undefined && shape.fastestSpeed !== null
+            ? parseFloat(shape.fastestSpeed / 1000)
+            : "--";
         return (
           <React.Fragment key={shape.id}>
             <ShapeComp
@@ -129,7 +140,7 @@ export default function GeometryLayer({
                             Vit. Min
                           </span>
                           <span className="text-gray-900 font-mono">
-                            {shape.slowestSpeed} m/s
+                            {slowestSpeed} km/h
                           </span>
                         </div>
                         <div className="flex justify-between gap-4 text-gray-600">
@@ -137,7 +148,7 @@ export default function GeometryLayer({
                             Vit. Max
                           </span>
                           <span className="text-gray-900 font-mono">
-                            {shape.fastestSpeed} m/s
+                            {fastestSpeed} km/h
                           </span>
                         </div>
                       </div>

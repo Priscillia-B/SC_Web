@@ -3,7 +3,6 @@ import {
   Settings,
   MapPinned,
   Users,
-  FileUp,
   CalendarClock,
 } from "lucide-react";
 
@@ -55,16 +54,6 @@ export default function ProjectDetails() {
               }`}
             >
               <Users />
-            </Link>
-            <Link
-              to="export"
-              className={`p-1 rounded transition ${
-                isActive("export")
-                  ? "bg-blue-100 text-blue-600"
-                  : "hover:bg-gray-100"
-              }`}
-            >
-              <FileUp />
             </Link>
             <Link
               to="settings"

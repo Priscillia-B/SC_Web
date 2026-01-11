@@ -22,14 +22,32 @@ export async function export_excel(projectId) {
   return blob;
 }
 
-export async function export_pdf(projectId) {
+export async function export_pdf(projectId, includeTeams = true, includeMeasures = true, includeMap = true) {
   const params = new URLSearchParams({
-    includeTeams: "true",
-    includeMeasures: "true",
-    includeMap: "true",
+    includeTeams: String(includeTeams),
+    includeMeasures: String(includeMeasures),
+    includeMap: String(includeMap),
   });
-  // pour le moment on met tout à true puisqu'on gère pas encore côté front les options d'export
   const url = `${baseUrl}/api/v1/projects/${projectId}/export/pdf?${params.toString()}`;
+  const res = await fetch(url, {
+    headers: {
+      Accept: "application/pdf",
+    },
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(`Erreur API: ${msg}`);
+  }
+
+  const blob = await res.blob();
+
+  return blob;
+}
+
+export async function export_pdf_by_team(teamId) {
+  const url = `${baseUrl}/api/v1/teams/${teamId}/export/planning`;
   const res = await fetch(url, {
     headers: {
       Accept: "application/pdf",

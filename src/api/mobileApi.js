@@ -43,7 +43,23 @@ export async function stop() {
 }
 
 export async function import_qrcode(projectId) {
-  const res = await fetch(`${baseUrl}/api/v1/mobile/qrcode/${projectId}`, {
+  const res = await fetch(`${baseUrl}/api/v1/mobile/qrcode/project/${projectId}`, {
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(`Erreur API: ${msg}`);
+  }
+
+  const data = await res.json();
+
+  return data;
+}
+
+
+export async function export_team(teamId) {
+  const res = await fetch(`${baseUrl}/api/v1/mobile/qrcode/team/${teamId}`, {
     credentials: "include",
   });
 
