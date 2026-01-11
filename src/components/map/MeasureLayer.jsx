@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { Marker, Tooltip, Polyline, useMap } from "react-leaflet";
 import L from "leaflet";
 import { ICONS } from "../../utils/constant";
+import { MODES } from "../../utils/constant";
 
 export default function MeasureLayer({
   activeMode,
@@ -18,7 +19,7 @@ export default function MeasureLayer({
   useEffect(() => {
     if (!mapInstance) return;
 
-    if (activeMode === "measure" || activeMode === "edit") {
+    if (activeMode === MODES.MEASURE || activeMode === MODES.EDIT) {
       mapInstance.doubleClickZoom.disable();
       mapInstance.touchZoom.disable();
     } else {
@@ -46,14 +47,15 @@ export default function MeasureLayer({
     const iconUrl = measure?.equipment
       ? ICONS[measure.equipment?.name] || ICONS["Custom"]
       : ICONS["Default"];
-  
-    const count = measure.equipmentCount !== undefined ? measure.equipmentCount : 1;
-    
+
+    const count =
+      measure.equipmentCount !== undefined ? measure.equipmentCount : 1;
+
     const size = 24;
     const anchor = size / 2;
-  
+
     const offsetStyle = isLine ? "transform: translate(18px, -18px);" : "";
-  
+
     return new L.DivIcon({
       className: "bg-transparent border-none",
       html: `
@@ -93,9 +95,9 @@ export default function MeasureLayer({
         const eventHandlers = {
           click: (e) => {
             L.DomEvent.stopPropagation(e);
-            if (activeMode === "trash") {
+            if (activeMode === MODES.TRASH) {
               onDeleteMeasure(m.id);
-            } else if (activeMode === "edit") {
+            } else if (activeMode === MODES.EDIT) {
               onEditMeasure(m);
             } else {
               showMeasurePopup(m.id);

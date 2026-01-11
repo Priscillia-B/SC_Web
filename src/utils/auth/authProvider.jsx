@@ -6,7 +6,7 @@ import {
   change_password,
   init_user,
   init_user_test,
-} from "../api/authApi.js";
+} from "../../api/authApi.js"
 
 import { AuthContext } from "./authContext.js";
 
@@ -14,6 +14,8 @@ export function AuthProvider({ children }) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [needPasswordChange, setNeedPasswordChange] = useState(false);
   const [user, setUser] = useState(null);
+
+  const [loading, setLoading] = useState(true);
 
   const logIn = async ({ username, password }) => {
     try {
@@ -50,8 +52,20 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const initUser = async ({ username, firstname, lastname, password, autoLogin = false }) => {
-    const data = await init_user({ username, firstname, lastname, password, autoLogin });
+  const initUser = async ({
+    username,
+    firstname,
+    lastname,
+    password,
+    autoLogin = false,
+  }) => {
+    const data = await init_user({
+      username,
+      firstname,
+      lastname,
+      password,
+      autoLogin,
+    });
     if (autoLogin) {
       const currentUser = await is_logged_in();
       setUser(currentUser);
@@ -72,7 +86,7 @@ export function AuthProvider({ children }) {
     }
     return true;
   };
-  
+
   useEffect(() => {
     const getAuth = async () => {
       try {
@@ -83,6 +97,8 @@ export function AuthProvider({ children }) {
         console.log("Error fetching user from storage", error);
         setIsLoggedIn(false);
         setUser(null);
+      } finally {
+        setLoading(false);
       }
     };
     getAuth();
@@ -94,12 +110,13 @@ export function AuthProvider({ children }) {
         isLoggedIn,
         needPasswordChange,
         user,
+        loading,
         logIn,
         logOut,
         changePassword,
         initUser,
         isInitializationRequired,
-        setNeedPasswordChange
+        setNeedPasswordChange,
       }}
     >
       {children}

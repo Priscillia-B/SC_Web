@@ -24,6 +24,11 @@ export default function ProjectForm({ project, onUpdate }) {
       const beginsAtISO = new Date(beginsAt).toISOString();
       const endsAtISO = new Date(endsAt).toISOString();
 
+      if (beginsAtISO >= endsAtISO) {
+        errorPopUp("La date de début doit être antérieure à la date de fin.");
+        return false;
+      }
+
       const payload = {
         name,
         beginsAt: beginsAtISO,

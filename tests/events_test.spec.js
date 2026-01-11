@@ -40,7 +40,7 @@ test('create event date validation fails', async ({ page, login }) => {
     await page.locator('input[type="datetime-local"]').last().fill('2025-12-20T12:00');
     await page.getByRole('button', { name: 'Créer' }).click();
 
-    await expect(page.getByText('La date de fin doit être après la date de début.')).toBeVisible();
+    await expect(page.getByText('La date de début doit être antérieure à la date de fin.')).toBeVisible();
 });
 
 // Search filter works

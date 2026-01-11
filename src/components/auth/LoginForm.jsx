@@ -1,5 +1,5 @@
 import { useState, useContext } from "react";
-import { AuthContext } from "../../utils/authContext";
+import { AuthContext } from "../../utils/auth/authContext";
 import { Eye, EyeOff, User, Lock } from "lucide-react";
 import { INPUT_STYLE, LABEL_STYLE, BTN_STYLE } from "../../utils/style";
 

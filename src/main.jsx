@@ -6,7 +6,7 @@ import { HashRouter, Routes, Route } from "react-router";
 import ProjectPage from "./pages/ProjectPage.jsx";
 import PeoplePage from "./pages/PeoplePage.jsx";
 import NavBar from "./components/NavBar";
-import { AuthProvider } from "./utils/authProvider.jsx";
+import { AuthProvider } from "./utils/auth/authProvider.jsx";
 
 import ProjectDetails from "./pages/project_managing/ProjectDetails.jsx";
 import ProjectMap from "./pages/project_managing/ProjectMap.jsx";
@@ -14,6 +14,7 @@ import ProjectTeams from "./pages/project_managing/ProjectTeams.jsx";
 import ProjectExport from "./pages/project_managing/ProjectExport.jsx";
 import ProjectSettings from "./pages/project_managing/ProjectSettings.jsx";
 import ProjectTimeLine from "./pages/project_managing/ProjectTimeLine.jsx";
+import ProtectedRoute from "./components/auth/ProtectedRoute.jsx";
 
 createRoot(document.getElementById("root")).render(
   <AuthProvider>
@@ -23,16 +24,44 @@ createRoot(document.getElementById("root")).render(
         <div className="grow overflow-y-auto bg-gray-100">
           <Routes>
             <Route path="/" element={<HomePage />} />
-            <Route path="/projects" element={<ProjectPage />} />
-            <Route path="/projects/:projectId" element={<ProjectDetails />}>
+            <Route
+              path="/projects"
+              element={
+                <ProtectedRoute>
+                  <ProjectPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/projects/:projectId"
+              element={
+                <ProtectedRoute>
+                  <ProjectDetails />
+                </ProtectedRoute>
+              }
+            >
               <Route index element={<ProjectMap />} />
               <Route path="teams" element={<ProjectTeams />} />
               <Route path="timeline" element={<ProjectTimeLine />} />
               <Route path="export" element={<ProjectExport />} />
               <Route path="settings" element={<ProjectSettings />} />
             </Route>
-            <Route path="/equipements" element={<Equipements />} />
-            <Route path="/people" element={<PeoplePage />} />
+            <Route
+              path="/equipements"
+              element={
+                <ProtectedRoute>
+                  <Equipements />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/people"
+              element={
+                <ProtectedRoute>
+                  <PeoplePage />
+                </ProtectedRoute>
+              }
+            />
           </Routes>
         </div>
       </div>

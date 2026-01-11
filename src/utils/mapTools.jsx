@@ -2,6 +2,7 @@ import { useMap } from "react-leaflet";
 import { useEffect } from "react";
 import { useMapEvents } from "react-leaflet";
 import { Marker } from "react-leaflet";
+import { MODES } from "../utils/constant";
 
 // Composant qui écoute les événements de clic sur la carte
 // et déclenche l'ajout d'une measure si le mode est actif.
@@ -60,7 +61,7 @@ export function GetPolygonStyle(shape) {
       opacity: style.opacity,
       fillColor: style.fillColor,
       fillOpacity: style.fillOpacity,
-      fill: shape.shapeType !== "line",
+      fill: shape.shapeType !== MODES.LINE,
     };
   }
   return { color: "lime", weight: 3, fillOpacity: 0.3 };

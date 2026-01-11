@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { MODES } from "../utils/constant";
 
 export const useEquipmentLogic = ({
   activeMode,
@@ -13,7 +14,7 @@ export const useEquipmentLogic = ({
     if (activeMode === modes.MEASURE) {
       return measureManager.selectedEquipment;
     }
-    if (activeMode === modes.EDIT && editingShape?.type === "measure") {
+    if (activeMode === modes.EDIT && editingShape?.type === MODES.MEASURE) {
       return equipments.find((e) => e.id == editingShape.equipmentId);
     }
     return null;
@@ -30,7 +31,8 @@ export const useEquipmentLogic = ({
 
     const isEditing =
       editingShape &&
-      (editingShape.type === "measure" || editingShape.id === "temp-measure");
+      (editingShape.type === MODES.MEASURE ||
+        editingShape.id === "temp-measure");
 
     if (isEditing) {
       const oldEquipment = equipments.find(
@@ -94,7 +96,7 @@ export const useEquipmentLogic = ({
 
     setEditingShape({
       id: measure.id,
-      type: "measure",
+      type: MODES.MEASURE,
       equipmentId: eqId,
       isPolyline: !!isPolyline,
       comment: measure.title || "",

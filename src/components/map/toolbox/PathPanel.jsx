@@ -12,14 +12,14 @@ export default function PathPanel({ config, setConfig, project }) {
 
   return (
     <div className="pointer-events-auto bg-white/90 backdrop-blur-md shadow-2xl p-3 rounded-xl border border-white/20 animate-in fade-in slide-in-from-bottom-4 mb-1 w-72">
-      <h3 className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-3 px-1 flex items-center gap-2">
+      <h3 className="text-[10px] font-bold text-gray-700 uppercase tracking-wider mb-3 px-1 flex items-center gap-2">
         <Route size={12} /> Configuration du parcours
       </h3>
 
       <div className="space-y-3 px-1">
         {/* Nom */}
         <div>
-          <label className="block text-[9px] font-bold text-gray-400 uppercase tracking-tight mb-1.5 flex items-center gap-1">
+          <label className="block text-[9px] font-bold text-gray-600 uppercase tracking-tight mb-1.5 flex items-center gap-1">
             <Type size={10} /> Nom du parcours
           </label>
           <input
@@ -34,8 +34,9 @@ export default function PathPanel({ config, setConfig, project }) {
 
         {/* Date avec bornes min/max */}
         <div>
-          <label className="block text-[9px] font-bold text-gray-400 uppercase tracking-tight mb-1.5">
+          <label className="block text-[9px] font-bold text-gray-600 uppercase tracking-tight mb-1.5 flex items-center gap-1">
             Départ prévu
+            <span className="text-red-500">*</span>
           </label>
           <input
             type="datetime-local"
@@ -51,8 +52,10 @@ export default function PathPanel({ config, setConfig, project }) {
 
         <div className="flex gap-2">
           <div className="flex-1">
-            <label className="block text-[9px] font-bold text-gray-400 uppercase tracking-tight mb-1.5 flex items-center gap-1">
-              <Gauge size={10} /> Vitesse min (m/s)
+            <label className="block text-[9px] font-bold text-gray-600 uppercase tracking-tight mb-1.5 flex items-center gap-1">
+              <Gauge size={10} />
+              Vitesse min (m/s)
+              <span className="text-red-500">*</span>
             </label>
             <input
               type="number"
@@ -66,8 +69,10 @@ export default function PathPanel({ config, setConfig, project }) {
             />
           </div>
           <div className="flex-1">
-            <label className="block text-[9px] font-bold text-gray-400 uppercase tracking-tight mb-1.5 flex items-center gap-1">
-              <FastForward size={10} /> Vitesse max (m/s)
+            <label className="block text-[9px] font-bold text-gray-600 uppercase tracking-tight mb-1.5 flex items-center gap-1">
+              <FastForward size={10} />
+              Vitesse max (m/s)
+              <span className="text-red-500">*</span>
             </label>
             <input
               type="number"
