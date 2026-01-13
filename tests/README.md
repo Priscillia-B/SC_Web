@@ -40,7 +40,7 @@ npx playwright test tests/auth_test.spec.js -g "admin logs in" --headed --slow-m
 - `PLAYWRIGHT_BROWSERS_PATH=0` : si vous préférez que Playwright télécharge les navigateurs dans le dossier du projet (CI parfois nécessaire).
 
 ## Plan de test 
-Objectif : couvrir les flows principaux de l'application (authentification, navigation, gestion d'événements/équipes/équipements, map & points à sécuriser, export).
+Objectif : couvrir les flows principaux de l'application (authentification, navigation, gestion d'événements/équipes/équipements, map & mesures de sécurité, export).
 
 - Authentification
   - Vérifier affichage du formulaire de connexion, validations et connexion/déconnexion.
@@ -57,7 +57,7 @@ Objectif : couvrir les flows principaux de l'application (authentification, navi
 - Équipements
   - Vérifier listing et détails succincts d'un équipement.
 
-- Carte & Points à sécuriser
+- Carte & Mesures de sécurité
   - Vérifier que la carte se charge, que les outils de dessin sont disponibles et qu'un ajout de point à sécuriser peut être initié.
 
 - Export + Import

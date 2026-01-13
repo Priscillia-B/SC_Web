@@ -5,30 +5,24 @@ import { MODES } from "../utils/constant";
 
 export const useMeasureManager = (
   project,
-  equipments,
   updateMap,
   activeMode
 ) => {
   const [selectedEquipment, setSelectedEquipment] = useState(null);
 
   useEffect(() => {
-    if (
-      activeMode === MODES.MEASURE &&
-      equipments.length > 0 &&
-      !selectedEquipment
-    ) {
-      setSelectedEquipment(equipments[0]);
+    if (activeMode !== MODES.MEASURE) {
+      setSelectedEquipment(null);
     }
-  }, [activeMode, equipments, selectedEquipment]);
+  }, [activeMode]);
 
   // Equipement ponctuel
   const addSinglePoint = async (pos) => {
-    if (!selectedEquipment) return errorPopUp("Aucun équipement sélectionné");
     try {
       await create_measure({
         pos: { x: pos.lat, y: pos.lng },
         projectId: project.id,
-        equipmentId: selectedEquipment.id,
+        equipmentId: selectedEquipment?.id || null,
         poseAt: project.beginsAt,
         deposeAt: project.endsAt,
       });

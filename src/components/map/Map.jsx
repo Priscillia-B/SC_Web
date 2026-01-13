@@ -55,7 +55,6 @@ export default function Map({
   // Hook pour la gestion des measures
   const measureManager = useMeasureManager(
     project,
-    equipments,
     updateMap,
     activeMode
   );
@@ -101,6 +100,7 @@ export default function Map({
           type: shapeType,
           isPath: activeMode === MODES.PATH,
           coordinates: activeMode === MODES.POINT ? [lat, lng] : [[lat, lng]],
+          title: "",
           comment: "",
           fillColor: tempColor,
         });
@@ -114,14 +114,17 @@ export default function Map({
     }
 
     // Measures
-    if (activeMode === MODES.MEASURE && currentSelectedEquipment) {
-      if (currentSelectedEquipment.isPolyline) {
+    if (activeMode === MODES.MEASURE) {
+      const isPolyline = currentSelectedEquipment?.isPolyline || false;
+      const equipmentId = currentSelectedEquipment?.id || null;
+
+      if (isPolyline) {
         // Ligne
         if (!editingShape || editingShape.id !== "temp-measure") {
           setEditingShape({
             id: "temp-measure",
             type: MODES.MEASURE,
-            equipmentId: currentSelectedEquipment.id,
+            equipmentId: equipmentId,
             isPolyline: true,
             coordinates: [[lat, lng]],
           });
@@ -136,7 +139,7 @@ export default function Map({
         setEditingShape({
           id: "temp-measure",
           type: MODES.MEASURE,
-          equipmentId: currentSelectedEquipment.id,
+          equipmentId: equipmentId,
           isPolyline: false,
           coordinates: [lat, lng],
         });
@@ -163,26 +166,21 @@ export default function Map({
       };
 
       try {
+        const payload = {
+          type: MODES.LINE,
+          title: finalOptions.title,
+          comment: finalOptions.comment,
+          projectId: project.id,
+          startDate: new Date(finalOptions.startDate).toISOString(),
+          slowestSpeed: parseFloat(finalOptions.slowestSpeed),
+          fastestSpeed: parseFloat(finalOptions.fastestSpeed),
+          data: pathData,
+        };
+
         if (isCreation) {
-          await create_geometrie({
-            type: MODES.LINE,
-            comment: finalOptions.name,
-            projectId: project.id,
-            startDate: new Date(finalOptions.startDate).toISOString(),
-            slowestSpeed: parseFloat(finalOptions.slowestSpeed),
-            fastestSpeed: parseFloat(finalOptions.fastestSpeed),
-            data: pathData,
-          });
+          await create_geometrie(payload);
         } else {
-          await update_geometrie(editingShape.id, {
-            type: MODES.LINE,
-            comment: finalOptions.name,
-            projectId: project.id,
-            startDate: new Date(finalOptions.startDate).toISOString(),
-            slowestSpeed: parseFloat(finalOptions.slowestSpeed),
-            fastestSpeed: parseFloat(finalOptions.fastestSpeed),
-            data: pathData,
-          });
+          await update_geometrie(editingShape.id, payload);
         }
         notify("Parcours enregistré !");
         updateMap();
@@ -214,19 +212,18 @@ export default function Map({
       }
 
       try {
+        const measurePayload = {
+          pos: posToSave,
+          ...(isCreation && { projectId: project.id }),
+          poseAt: project.beginsAt,
+          deposeAt: project.endsAt,
+          ...(eqId && { equipmentId: eqId }),
+        };
+
         if (isCreation) {
-          await create_measure({
-            pos: posToSave,
-            projectId: project.id,
-            equipmentId: eqId,
-            poseAt: project.beginsAt,
-            deposeAt: project.endsAt,
-          });
+          await create_measure(measurePayload);
         } else {
-          await update_measures(editingShape.id, {
-            pos: posToSave,
-            equipmentId: eqId,
-          });
+          await update_measures(editingShape.id, measurePayload);
         }
         notify(isCreation ? "Mesure ajoutée !" : "Mesure modifiée !");
         updateMap();
@@ -253,8 +250,8 @@ export default function Map({
       editingShape.coordinates.length < minPoints
     ) {
       errorPopUp(
-        `Il faut au moins ${minPoints} points.`,
-        "Incomplet",
+        editingShape.type === MODES.POLYGON ? `Un polygone doit avoir au moins 3 points.` : `Une ligne doit avoir au moins 2 points.`,
+        "Impossible",
         "warning"
       );
       return false;
@@ -276,20 +273,18 @@ export default function Map({
         },
       };
 
+      const payload = {
+        type: editingShape.type,
+        title: finalOptions.title,
+        comment: finalOptions.comment,
+        projectId: project.id,
+        data: geometricData,
+      };
+
       if (isCreation) {
-        await create_geometrie({
-          type: editingShape.type,
-          comment: finalOptions.name,
-          projectId: project.id,
-          data: geometricData,
-        });
+        await create_geometrie(payload);
       } else {
-        await update_geometrie(editingShape.id, {
-          type: editingShape.type,
-          comment: finalOptions.name,
-          projectId: project.id,
-          data: geometricData,
-        });
+        await update_geometrie(editingShape.id, payload);
       }
 
       notify(
@@ -360,6 +355,7 @@ export default function Map({
       id: shape.id,
       type: shape.type,
       isPath,
+      title: shape.title || "",
       comment: shape.comment || "",
       fillColor: geometricData.style?.color || "#3388ff",
       coordinates: coordinates,
@@ -368,7 +364,8 @@ export default function Map({
             startDate: formatDateForInput(shape.startDate),
             slowestSpeed: shape.slowestSpeed,
             fastestSpeed: shape.fastestSpeed,
-            name: shape.comment,
+            title: shape.title,
+            comment: shape.comment,
           }
         : null,
     });
@@ -420,7 +417,7 @@ export default function Map({
 
       <MapContainer
         center={[48.5839, 7.7455]}
-        zoom={14}
+        zoom={13}
         className="h-full w-full"
         renderer={L.canvas({ tolerance: 0 })}
       >

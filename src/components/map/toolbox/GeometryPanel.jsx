@@ -56,20 +56,29 @@ export default function GeometryPanel({ config, setConfig, isEditMode }) {
 
       <div className="mb-3 px-1">
         <label className="block text-[9px] font-bold text-gray-600 uppercase tracking-tight mb-1.5">
-          {config.type === MODES.POINT ? "Description" : "Nom de l'élément"}
+          Nom de l'élément
         </label>
         <input
           type="text"
-          value={config.name}
-          onChange={(e) => setConfig((p) => ({ ...p, name: e.target.value }))}
-          placeholder={
-            config.type === MODES.POLYGON
-              ? "Nom de la zone..."
-              : config.type === MODES.LINE
-              ? "Nom de la ligne..."
-              : "Ajouter une description..."
-          }
+          value={config.title || ""}
+          onChange={(e) => setConfig((p) => ({ ...p, title: e.target.value }))}
+          placeholder={"Ajouter un nom..."}
           className="w-full px-2 py-1.5 text-xs text-gray-700 border border-gray-200 rounded-md focus:ring-2 focus:ring-blue-500 outline-none bg-white/50"
+        />
+      </div>
+
+      <div className="mb-3 px-1">
+        <label className="block text-[9px] font-bold text-gray-600 uppercase tracking-tight mb-1.5">
+          Description
+        </label>
+        <textarea
+          rows={3}
+          value={config.comment || ""}
+          onChange={(e) =>
+            setConfig((p) => ({ ...p, comment: e.target.value }))
+          }
+          placeholder={"Ajouter une description..."}
+          className="w-full px-2 py-1.5 text-xs text-gray-700 border border-gray-200 rounded-md focus:ring-2 focus:ring-blue-500 outline-none bg-white/50 resize-none"
         />
       </div>
 
