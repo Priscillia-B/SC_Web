@@ -2,6 +2,7 @@ import { test, expect } from './fixtures.js';
 
 test.beforeEach(async ({ page, login }) => {
   await login();
+  await expect(page.getByText('Connecté', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Employés' }).click();
   await expect(page.getByText('Chargement...')).toBeHidden({ timeout: 15000 });
   await expect(page.getByRole('heading', { name: 'Gestion des Employés' })).toBeVisible();

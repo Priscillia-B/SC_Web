@@ -1,11 +1,12 @@
 import { test, expect } from './fixtures.js';
 
-// Equipment page tests: check that the equipment list renders correctly.
-// Uses shared `login` helper for authentication.
-test('equipment page display', async ({ page, login }) => {
+test.beforeEach(async ({ login, page }) => {
   await login();
   await expect(page.getByText('Connecté', { exact: true })).toBeVisible();
+});
 
+// Equipment page tests: check that the equipment list renders correctly.
+test('equipment page display', async ({ page }) => {
   await page.getByRole('link', { name: 'Équipements' }).click();
 
   await expect(page.getByRole('heading', { name: 'Catalogue équipements' })).toBeVisible();
@@ -14,8 +15,7 @@ test('equipment page display', async ({ page, login }) => {
 });
 
 // Create a new equipment via the modal and verify it appears in the list
-test('create equipment flow', async ({ page, login }) => {
-  await login();
+test('create equipment flow', async ({ page }) => {
   await page.getByRole('link', { name: 'Équipements' }).click();
   await page.getByRole('button', { name: 'Nouvel équipement' }).click();
 
