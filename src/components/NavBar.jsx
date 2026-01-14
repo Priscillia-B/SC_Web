@@ -1,6 +1,7 @@
 import { NavLink, useNavigate } from "react-router";
 import { useState, useContext } from "react";
 import { AuthContext } from "../utils/auth/authContext";
+import { OnlineContext } from "../utils/onlineContext";
 import {
   Home,
   Briefcase,
@@ -10,11 +11,14 @@ import {
   User,
   KeyRound,
   Menu,
+  Wifi,
+  WifiOff,
 } from "lucide-react";
 import { useRef, useEffect } from "react";
 
 function NavBar() {
   const { user, logOut, setNeedPasswordChange } = useContext(AuthContext);
+  const { isOnline, setIsOnline } = useContext(OnlineContext);
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -147,9 +151,42 @@ function NavBar() {
                 {isMenuOpen && (
                   <div
                     ref={menuRef}
-                    className="absolute right-0 mt-2 w-56 rounded-lg shadow-lg bg-white border border-gray-200 overflow-hidden"
+                    className="absolute right-0 mt-2 w-72 rounded-lg shadow-lg bg-white border border-gray-200 overflow-hidden"
                   >
                     <div className="py-1">
+                      {/* Toggle En ligne / Hors ligne */}
+                      <div className="px-4 py-3 border-b border-gray-200 ">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center">
+                            {isOnline ? (
+                              <Wifi className="mr-3 h-5 w-5 text-blue-500" />
+                            ) : (
+                              <WifiOff className="mr-3 h-5 w-5 text-gray-400" />
+                            )}
+                            <div className="flex flex-col">
+                              <span className="text-sm font-medium text-gray-700">
+                                {isOnline ? "Haute résolution" : "Résolution standard"}
+                              </span>
+                              <span className="text-xs text-gray-500">
+                                {isOnline ? "(en ligne)" : "(hors ligne)"}
+                              </span>
+                            </div>
+                          </div>
+                          <button
+                            onClick={() => setIsOnline(!isOnline)}
+                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
+                              isOnline ? "bg-blue-500" : "bg-gray-300"
+                            }`}
+                          >
+                            <span
+                              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                                isOnline ? "translate-x-6" : "translate-x-1"
+                              }`}
+                            />
+                          </button>
+                        </div>
+                      </div>
+
                       <button
                         onClick={handleChangePassword}
                         className="w-full text-left text-gray-700 flex items-center px-4 py-2 text-sm hover:bg-gray-50 transition-colors duration-150 cursor-pointer"

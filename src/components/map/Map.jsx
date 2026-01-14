@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import L from "leaflet";
-import { MapContainer, TileLayer } from "react-leaflet";
+import { MapContainer, TileLayer, useMap } from "react-leaflet";
 import Swal from "sweetalert2";
 import { baseUrl } from "../../../apiUrl.js";
 import {
@@ -28,6 +28,18 @@ import { useMeasureManager } from "../../hooks/useMeasureManager.js";
 import { useEquipmentLogic } from "../../hooks/useEquipmentLogic.js";
 import { formatDateForInput } from "../../utils/conversion.js";
 import { MODES } from "../../utils/constant.js";
+import HereTileLayer from "./HereTileLayer";
+import { OnlineContext } from "../../utils/onlineContext";
+
+const ZoomHandler = ({ maxZoom }) => {
+  const map = useMap();
+
+  useEffect(() => {
+    map.setMaxZoom(maxZoom);
+  }, [maxZoom, map]);
+
+  return null;
+};
 
 export default function Map({
   project,
@@ -44,6 +56,10 @@ export default function Map({
   const [editingShape, setEditingShape] = useState(null);
   const [tempColor, setTempColor] = useState("#3388ff");
 
+  // Gestion du changement de map via contexte global
+  const { isOnline } = useContext(OnlineContext);
+  const currentMaxZoom = isOnline ? 20 : 18;
+
   // Navigation state
   const [searchedLocation, setSearchedLocation] = useState(null);
   const [markerPosition, setMarkerPosition] = useState(null);
@@ -53,11 +69,7 @@ export default function Map({
   const measuresToDisplay = measures ?? project.securityMeasures ?? [];
 
   // Hook pour la gestion des measures
-  const measureManager = useMeasureManager(
-    project,
-    updateMap,
-    activeMode
-  );
+  const measureManager = useMeasureManager(project, updateMap, activeMode);
 
   // Reset de l'état de dessin/édition
   const handleClearDrawing = () => {
@@ -250,7 +262,9 @@ export default function Map({
       editingShape.coordinates.length < minPoints
     ) {
       errorPopUp(
-        editingShape.type === MODES.POLYGON ? `Un polygone doit avoir au moins 3 points.` : `Une ligne doit avoir au moins 2 points.`,
+        editingShape.type === MODES.POLYGON
+          ? `Un polygone doit avoir au moins 3 points.`
+          : `Une ligne doit avoir au moins 2 points.`,
         "Impossible",
         "warning"
       );
@@ -430,12 +444,18 @@ export default function Map({
 
         <MapClickHandler onMapClick={handleMapClick} />
 
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          maxZoom={18}
-          minZoom={13}
-          url={`${baseUrl}/api/v1/map/{z}/{x}/{y}.png`}
-        />
+        <ZoomHandler maxZoom={currentMaxZoom} />
+
+        {isOnline ? (
+          <HereTileLayer isOnline={true} />
+        ) : (
+          <TileLayer
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            maxZoom={18}
+            minZoom={13}
+            url={`${baseUrl}/api/v1/map/{z}/{x}/{y}.png`}
+          />
+        )}
 
         {/* Measures existantes */}
         <MeasureLayer
