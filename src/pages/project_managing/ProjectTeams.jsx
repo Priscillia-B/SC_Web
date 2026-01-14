@@ -286,6 +286,7 @@ export default function ProjectTeams() {
                handleDeleteTeam={handleDeleteTeam}
                handleUpdateTeamMembers={handleUpdateTeamMembers}
                equipmentCount={teamCounts[team.id] || 0}
+               projectName={project?.name}
              />
           ))}
           {filteredTeams.length === 0 && (

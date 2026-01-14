@@ -5,7 +5,7 @@ import { Upload, FileDown } from "lucide-react";
 import { export_pdf_by_team } from "../../api/exportApi";
 import Swal from "sweetalert2";
 
-export default function ButtonForTeams({ teamId }) {
+export default function ButtonForTeams({ teamId, teamNumber, teamName, projectName }) {
   const handleQRCodeClick = async () => {
     try {
       try {
@@ -62,7 +62,7 @@ export default function ButtonForTeams({ teamId }) {
   }
 };
 
-  async function handleClickDownloadPDF(blob, filename = "export.pdf") {
+  async function handleClickDownloadPDF(blob, filename = `${projectName} - planning équipe ${teamNumber} - ${teamName}.pdf`) {
     const url = window.URL.createObjectURL(blob);
   
     Swal.fire({

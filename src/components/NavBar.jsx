@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from "react-router";
-import { useState, useContext } from "react";
+import { useState, useContext, useRef, useEffect } from "react";
 import { AuthContext } from "../utils/auth/authContext";
 import { OnlineContext } from "../utils/onlineContext";
 import {
@@ -14,9 +14,8 @@ import {
   Wifi,
   WifiOff,
 } from "lucide-react";
-import { useRef, useEffect } from "react";
 
-function NavBar() {
+export default function NavBar() {
   const { user, logOut, setNeedPasswordChange } = useContext(AuthContext);
   const { isOnline, setIsOnline } = useContext(OnlineContext);
   const navigate = useNavigate();
@@ -77,76 +76,66 @@ function NavBar() {
 
   return (
     <header className="sticky top-0 z-2000 w-full shadow-lg bg-[#95c11f]">
-      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <div className="flex items-center gap-4 group">
+      <nav className="w-full px-4 sm:px-6 lg:px-18">
+        <div className="flex items-center justify-between h-17">
+          <div className="flex items-center">
+              <img
+                src="/logo.png"
+                alt="StrasEvent Logo"
+                className="h-14 w-auto object-contain"
+              />
+          </div>
+
+        <div className="hidden md:flex items-center space-x-1 bg-[#86ad1b]/30 p-1 rounded-full backdrop-blur-sm">
+          <NavLink to="/" end className={getHomeLinkClass}>
+            <Home size={18} />
+            <span>Accueil</span>
+          </NavLink>
+          <NavLink
+            to={user ? "/projects" : "/"}
+            className={getProtectedLinkClass}
+            onClick={handleProtectedClick}
+          >
+            <Briefcase size={18} />
+            <span>Événements</span>
+          </NavLink>
+
+          <NavLink
+            to={user ? "/equipements" : "/"}
+            className={getProtectedLinkClass}
+            onClick={handleProtectedClick}
+          >
+            <Wrench size={18} />
+            <span>Équipements</span>
+          </NavLink>
+
+          <NavLink
+            to={user ? "/people" : "/"}
+            className={getProtectedLinkClass}
+            onClick={handleProtectedClick}
+          >
+            <Users size={18} />
+            <span>Employés</span>
+          </NavLink>
+        </div>
+
+        <div className="flex items-center gap-4 justify-end">
+          {user ? (
             <div className="relative">
-              <div className="absolute inset-0 bg-white rounded-2xl blur-md opacity-50 "></div>
-              <div className="relative bg-white p-3 rounded-2xl shadow-2xl transform ">
-                <span className="text-[#95c11f] font-black text-2xl leading-none">
-                  S
-                </span>
-              </div>
-            </div>
-            <div className="flex flex-col">
-              <span className="text-white font-black text-2xl tracking-tight leading-none">
-                Stras<span className="font-light">Event</span>
-              </span>
-              <span className="text-white/60 text-xs font-medium tracking-wider">
-                GESTION D'ÉVÉNEMENTS
-              </span>
-            </div>
-          </div>
-
-          <div className="hidden md:flex items-center space-x-1 bg-[#86ad1b]/30 p-1 rounded-full backdrop-blur-sm">
-            <NavLink to="/" end className={getHomeLinkClass}>
-              <Home size={18} />
-              <span>Accueil</span>
-            </NavLink>
-            <NavLink
-              to={user ? "/projects" : "/"}
-              className={getProtectedLinkClass}
-              onClick={handleProtectedClick}
-            >
-              <Briefcase size={18} />
-              <span>Événements</span>
-            </NavLink>
-
-            <NavLink
-              to={user ? "/equipements" : "/"}
-              className={getProtectedLinkClass}
-              onClick={handleProtectedClick}
-            >
-              <Wrench size={18} />
-              <span>Équipements</span>
-            </NavLink>
-
-            <NavLink
-              to={user ? "/people" : "/"}
-              className={getProtectedLinkClass}
-              onClick={handleProtectedClick}
-            >
-              <Users size={18} />
-              <span>Employés</span>
-            </NavLink>
-          </div>
-          <div className="flex items-center gap-4 min-w-[200px] justify-end">
-            {user ? (
-              <div className="relative">
-                <button
-                  onClick={() => setIsMenuOpen(!isMenuOpen)}
-                  className="flex items-center gap-3 pl-4 border-l border-white/20 cursor-pointer"
-                >
-                  <div className="flex flex-col items-end leading-tight">
-                    <span className="text-white font-bold text-sm tracking-wide">
-                      {user.firstname} {user.lastname}
-                    </span>
-                    <span className="text-white/80 text-xs font-medium">
-                      Connecté
-                    </span>
-                  </div>
-                  <Menu size={24} className="text-white" />
-                </button>
+              <button
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                className="flex items-center gap-3 pl-4 border-l border-white/20 cursor-pointer"
+              >
+                <div className="flex flex-col items-end leading-tight">
+                  <span className="text-white font-bold text-sm tracking-wide">
+                    {user.firstname} {user.lastname}
+                  </span>
+                  <span className="text-white/80 text-xs font-medium">
+                    Connecté
+                  </span>
+                </div>
+                <Menu size={24} className="text-white" />
+              </button>
 
                 {isMenuOpen && (
                   <div
@@ -219,5 +208,3 @@ function NavBar() {
     </header>
   );
 }
-
-export default NavBar;

@@ -4,7 +4,7 @@ import EditableField from "./EditableField.jsx";
 import { errorPopUp, notify } from "../../utils/notify.js";
 import ButtonForTeams from "./ButtonForTeams.jsx";
 
-export default function TeamHeader({ team, allTeams, onUpdate, onDelete }) {
+export default function TeamHeader({ team, allTeams, onUpdate, onDelete, projectName }) {
   const handleSaveNumber = async (newNumber) => {
     const numberVal = parseInt(newNumber, 10);
     if (isNaN(numberVal) || numberVal <= 0) {
@@ -70,7 +70,7 @@ export default function TeamHeader({ team, allTeams, onUpdate, onDelete }) {
       </div>
 
       <div className="flex items-center gap-2 justify-start sm:justify-end">
-        <ButtonForTeams teamId={team.id} />
+        <ButtonForTeams teamId={team.id} teamNumber={team.number} teamName={team.name} projectName={projectName}/>
         <button
           onClick={() => onDelete(team.id)}
           data-testid={`delete-team-${team.name}`}
