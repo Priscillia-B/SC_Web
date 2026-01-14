@@ -44,7 +44,7 @@ export default function ProjectMap() {
 
           if (res.securityMeasures) {
             const measuresWithDates = res.securityMeasures.filter(
-              (m) => m.installDate && m.uninstallDate
+              (m) => m.installDate
             );
             if (measuresWithDates.length > 0) {
               const installDates = measuresWithDates.map((m) =>
@@ -164,7 +164,7 @@ export default function ProjectMap() {
 
   const measuresWithoutDates =
     project?.securityMeasures?.filter(
-      (m) => !m.installDate || !m.uninstallDate
+      (m) => !m.installDate && !m.uninstallDate
     ) || [];
 
   let startDate = 0;
@@ -212,7 +212,8 @@ export default function ProjectMap() {
       if (m.uninstallDate)
         interventionDates.push(new Date(m.uninstallDate).getTime());
 
-      if (showIncomplete) {
+      const hasSomeDate = m.installDate || m.uninstallDate;
+      if (hasSomeDate || showIncomplete) {
         if (!m.installDate && project.beginsAt) {
           interventionDates.push(new Date(project.beginsAt).getTime());
         }
@@ -236,8 +237,8 @@ export default function ProjectMap() {
   const timelineFilteredMeasures = project?.securityMeasures?.filter((m) => {
     if (!showTimeline) return true;
 
-    // Si pas de dates du tout et showIncomplete est faux, on filtre
-    if ((!m.installDate || !m.uninstallDate) && !showIncomplete) return false;
+    const hasAtLeastOneDate = m.installDate || m.uninstallDate;
+    if (!hasAtLeastOneDate && !showIncomplete) return false;
 
     const rawTime = activeDate ?? timelineValue;
     if (rawTime === null) return true;
@@ -245,21 +246,13 @@ export default function ProjectMap() {
     const currentTime = Number(rawTime);
     if (isNaN(currentTime)) return false;
 
-    let install, uninstall;
+    const install = m.installDate
+      ? new Date(m.installDate).getTime()
+      : new Date(project.beginsAt).getTime();
 
-    if (showIncomplete && (!m.installDate || !m.uninstallDate)) {
-      install = m.installDate
-        ? new Date(m.installDate).getTime()
-        : new Date(project.beginsAt).getTime();
-
-      uninstall = m.uninstallDate
-        ? new Date(m.uninstallDate).getTime()
-        : new Date(project.endsAt).getTime();
-    } else {
-      if (!m.installDate || !m.uninstallDate) return false;
-      install = new Date(m.installDate).getTime();
-      uninstall = new Date(m.uninstallDate).getTime();
-    }
+    const uninstall = m.uninstallDate
+      ? new Date(m.uninstallDate).getTime()
+      : new Date(project.endsAt).getTime();
 
     return currentTime >= install && currentTime <= uninstall;
   });

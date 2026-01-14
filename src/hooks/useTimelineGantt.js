@@ -45,13 +45,17 @@ export const transformToGanttTasks = (project, measures) => {
       end = new Date(start.getTime() + 60 * 60 * 1000);
     }
 
-    const barLabel = m.equipment ? m.equipment.name : "Équipement non défini";
+    const count = m.equipmentCount ?? 0;
+    const barLabel = (count > 0 ? ` ${count} ` : "") + (m.equipment ? m.equipment.name : "Équipement non défini") ;
     const listLabel = m.title || "Point sans nom";
-    const isWarning = isMissingStart || isMissingEnd;
+    
+    const missingInstallTeam = !m.installTeam || !m.installTeam.id;
+    const missingUninstallTeam = !m.uninstallTeam || !m.uninstallTeam.id;
+    const isMissingTeam = missingInstallTeam || missingUninstallTeam;
+    const isMissingDate = isMissingStart || isMissingEnd;
 
-    // Retour aux couleurs standards
-    const colorMain = isWarning ? "#d97706" : "#2563eb";
-    const colorSelected = isWarning ? "#b45309" : "#1d4ed8";
+    const colorMain = isMissingDate ? "#d97706" : "#2563eb";
+   
 
     return {
       start,
@@ -64,12 +68,15 @@ export const transformToGanttTasks = (project, measures) => {
       isDisabled: false,
       isMissingStart,
       isMissingEnd,
-      isWarning,
+      isMissingTeam,
+      missingInstallTeam,
+      missingUninstallTeam,
+      isWarning: isMissingDate, 
       styles: {
         progressColor: colorMain,
-        progressSelectedColor: colorSelected,
+        progressSelectedColor: colorMain, 
         backgroundColor: colorMain,
-        backgroundSelectedColor: colorSelected,
+        backgroundSelectedColor: colorMain, 
       },
     };
   });

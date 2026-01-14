@@ -7,17 +7,20 @@ import TeamCard from "../../components/team/TeamCard.jsx";
 import CreateTeamForm from "../../components/team/CreateTeamForm.jsx";
 import { get_projects_by_id } from "../../api/projectsApi.js";
 import { get_people } from "../../api/peopleApi.js";
+import { get_measures } from "../../api/measuresApi.js";
 import { create_team, delete_team } from "../../api/teamsApi.js";
 import { errorPopUp, notify } from "../../utils/notify.js";
 
 const MySwal = withReactContent(Swal);
 
 export default function ProjectTeams() {
+  // Gestion de l'affichage des équipes du projet
   const { projectId } = useParams();
 
   const [project, setProject] = useState(null);
   const [teams, setTeams] = useState([]);
   const [availablePeople, setAvailablePeople] = useState([]);
+  const [teamCounts, setTeamCounts] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -27,12 +30,29 @@ export default function ProjectTeams() {
 
     try {
       setLoading(true);
-      const projectData = await get_projects_by_id(projectId);
+      const [projectData, allMeasures, allPeopleData] = await Promise.all([
+        get_projects_by_id(projectId),
+        get_measures(),
+        get_people(),
+      ]);
+      
       setProject(projectData);
       setTeams(projectData.teams || []);
-
-      const allPeopleData = await get_people();
       setAvailablePeople(allPeopleData || []);
+
+      // Calculer le nombre d'équipements par équipe
+      const counts = {};
+      const projectMeasures = allMeasures.filter(m => m.projectId === projectId);
+      
+      projectMeasures.forEach(m => {
+        if (m.installTeamId) {
+          counts[m.installTeamId] = (counts[m.installTeamId] || 0) + 1;
+        }
+        if (m.uninstallTeamId) {
+          counts[m.uninstallTeamId] = (counts[m.uninstallTeamId] || 0) + 1;
+        }
+      });
+      setTeamCounts(counts);
 
       setError(null);
     } catch (err) {
@@ -92,6 +112,7 @@ export default function ProjectTeams() {
       title: "Créer une nouvelle Équipe",
       html: (
         <CreateTeamForm
+          projectId={projectId}
           onUpdate={(data) => {
             formData = data;
           }}
@@ -256,7 +277,18 @@ export default function ProjectTeams() {
 
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col gap-6 ">
-          {filteredTeams.length === 0 ? (
+          {filteredTeams.map((team) => (
+             <TeamCard
+               key={team.id}
+               team={team}
+               allTeams={teams}
+               availablePeople={availablePeople}
+               handleDeleteTeam={handleDeleteTeam}
+               handleUpdateTeamMembers={handleUpdateTeamMembers}
+               equipmentCount={teamCounts[team.id] || 0}
+             />
+          ))}
+          {filteredTeams.length === 0 && (
             <div className="text-center p-10 bg-white rounded-lg shadow-md border border-gray-200">
               <p className="text-gray-500 text-lg">
                 {searchTerm
@@ -264,17 +296,6 @@ export default function ProjectTeams() {
                   : "Aucune équipe trouvée pour cet événement."}
               </p>
             </div>
-          ) : (
-            filteredTeams.map((team) => (
-              <TeamCard
-                key={team.id}
-                team={team}
-                allTeams={teams}
-                availablePeople={availablePeople}
-                handleDeleteTeam={handleDeleteTeam}
-                handleUpdateTeamMembers={handleUpdateTeamMembers}
-              />
-            ))
           )}
         </div>
       </div>
