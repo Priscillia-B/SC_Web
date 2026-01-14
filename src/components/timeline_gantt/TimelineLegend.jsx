@@ -5,6 +5,7 @@ import {
   ChevronDown,
   MousePointerClick,
   AlertTriangle,
+  Users,
 } from "lucide-react";
 import { ViewMode } from "gantt-task-react";
 
@@ -54,11 +55,24 @@ export default function TimelineLegend({ tasks, viewMode, weekRange }) {
           {hasOrangeWarning && (
             <div className="flex items-center gap-3 bg-amber-100 border border-amber-200 text-amber-900 px-4 py-3 rounded-lg text-sm">
               <AlertTriangle className="shrink-0 text-amber-700" size={18} />
-               <p>
-              <strong>Dates par défaut :</strong> Les éléments affichés en{" "}
-              <span className="font-bold">orange</span> n'ont pas de date d'installation ou de désinstallation renseignée. La date de l'événement est utilisée
-              à la place.
-            </p>
+              <p>
+                <strong>Dates par défaut :</strong> Les éléments affichés en{" "}
+                <span className="font-bold">orange</span> n'ont pas de date
+                d'installation ou de désinstallation renseignée. La date de
+                l'événement est utilisée à la place.
+              </p>
+            </div>
+          )}
+          {hasOrangeWarning && (
+            <div className="flex items-center gap-3 bg-red-100 border border-red-200 text-red-900 px-4 py-3 rounded-lg text-sm">
+              <Users className="shrink-0 text-red-700" size={18} />
+              <p>
+                <strong>Équipes manquantes : </strong>
+                Il manque une équipe d'installation ou de désinstallation assignées à certains points à
+                sécuriser. Veuillez vérifier les mesures affichées en{" "}
+                <span className="font-bold text-red-900">rouge</span> et assigner les
+                équipes nécessaires.
+              </p>
             </div>
           )}
           {hasBlueInfo && (

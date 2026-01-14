@@ -114,3 +114,15 @@ export async function get_teams_by_id(id) {
   const data = await res.json();
   return data;
 }
+
+export async function get_next_team_number(projectId) {
+  const res = await fetch(`${baseUrl}/api/v1/teams/get-next-number/${projectId}`, {
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(msg);
+  }
+  return await res.json();
+}

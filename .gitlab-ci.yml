@@ -32,6 +32,8 @@ end_to_end_testing:
     - npx playwright install  
     - echo "starting frontend server"
 
+    - echo "export const hereApiKey = \"$SM_HERE_API_KEY\";" > apiKey.js
+
     - echo "running playwrights tests ..."
     - npx playwright test --reporter=html --reporter=junit > junit.xml
     - echo "finished testing"

@@ -1,4 +1,4 @@
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Users } from "lucide-react";
 import { createContext, useContext } from "react";
 
 export const TimelineContext = createContext({
@@ -31,30 +31,29 @@ export default function CustomTaskListTable({
       {tasks.map((t) => {
         const displayStart = t.originalStart || t.start;
         const displayEnd = t.originalEnd || t.end;
-        const startString = formatDate(displayStart);
-        const endString = formatDate(displayEnd);
+        const startString = t.isMissingStart ? "\\" : formatDate(displayStart);
+        const endString = t.isMissingEnd ? "\\" : formatDate(displayEnd);
 
-        const isWarning = t.isWarning;
+        let rowBgClass = "";
+        if (t.isMissingTeam) {
+            rowBgClass = "bg-red-50";
+        } else if (t.isMissingStart || t.isMissingEnd) {
+            rowBgClass = "bg-amber-50/40"; 
+        }
 
-        const titleHoverClass = isWarning
-          ? "group-hover:text-amber-700"
-          : "group-hover:text-blue-600";
+        const titleHoverClass = "group-hover:text-blue-600";
 
- 
         const startColorClass = t.isMissingStart
-          ? "text-amber-600 group-hover:text-amber-800" 
+          ? "text-amber-600 group-hover:text-blue-600" 
           : "text-slate-600 group-hover:text-blue-600"; 
-
         
         const endColorClass = t.isMissingEnd
-          ? "text-amber-600 group-hover:text-amber-800"
+          ? "text-amber-600 group-hover:text-blue-600"
           : "text-slate-600 group-hover:text-blue-600";
 
         return (
           <div
-            className={`flex items-center border-b border-slate-100 hover:bg-slate-50 transition-colors group cursor-pointer ${
-              isWarning ? "bg-amber-50/40" : ""
-            }`}
+            className={`flex items-center border-b border-slate-100 hover:bg-slate-50 transition-colors group cursor-pointer ${rowBgClass}`}
             style={{ height: rowHeight }}
             key={t.id}
             title={t.measureTitle}
@@ -63,8 +62,21 @@ export default function CustomTaskListTable({
             <div
               className={`flex-1 px-4 truncate border-r border-slate-100 text-[15px] font-medium text-slate-700 ${titleHoverClass} transition-colors flex items-center gap-2`}
             >
-              {isWarning && (
+              {(t.isMissingStart || t.isMissingEnd) && (
                 <AlertTriangle size={14} className="text-amber-600 shrink-0" />
+              )}
+              {t.isMissingTeam && (
+                <Users
+                  size={14}
+                  className="text-red-500 shrink-0"
+                  title={
+                    t.missingInstallTeam && t.missingUninstallTeam
+                      ? "Aucune équipe associée"
+                      : t.missingInstallTeam
+                      ? "Équipe d'installation manquante"
+                      : "Équipe de retrait manquante"
+                  }
+                />
               )}
               <span className="truncate">{t.measureTitle}</span>
             </div>

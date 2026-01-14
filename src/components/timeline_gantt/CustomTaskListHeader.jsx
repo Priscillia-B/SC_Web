@@ -18,7 +18,7 @@ export default function CustomTaskListHeader({
     >
       <div className="flex-1 px-4 border-r border-slate-200 flex items-center gap-2 overflow-hidden">
         <LayoutList size={14} className="shrink-0" />
-        <span className="truncate">Points</span>
+        <span className="truncate">Mesures</span>
       </div>
 
       <div className="w-[100px] text-center border-r border-slate-200 shrink-0 flex items-center justify-center gap-1">
