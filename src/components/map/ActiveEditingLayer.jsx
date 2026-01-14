@@ -1,12 +1,9 @@
 import { Marker } from "react-leaflet";
 import L from "leaflet";
 import EditableGeometry from "./EditableGeometry.jsx";
-import { MODES } from "../../utils/constant.js"
+import { MODES } from "../../utils/constant.js";
 
-export default function ActiveEditingLayer({
-  editingShape,
-  setEditingShape,
-}) {
+export default function ActiveEditingLayer({ editingShape, setEditingShape }) {
   if (!editingShape) return null;
 
   const isGeometry =

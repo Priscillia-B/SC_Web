@@ -40,6 +40,10 @@ export default function GeometryLayer({
   handleStartEditing,
   handleDeleteGeometry,
 }) {
+  const isInteractive = [MODES.MOUSE, MODES.EDIT, MODES.TRASH].includes(
+    activeMode
+  );
+
   return (
     <>
       {geometries.map((shape) => {
@@ -51,12 +55,20 @@ export default function GeometryLayer({
         const isPath = !!shape.startDate;
         const color = data.style?.color || "#3388ff";
 
-        // Cas point
+        // Application de l'interactivité
+        const pathOptions = {
+          ...GetPolygonStyle(data),
+          interactive: isInteractive,
+        };
+
+        // Cas Point
         if (shape.type === MODES.POINT) {
           return (
             <Marker
               key={shape.id}
               position={data.coordinates}
+              interactive={isInteractive}
+              zIndexOffset={1000}
               icon={
                 new L.DivIcon({
                   className: "",
@@ -69,6 +81,7 @@ export default function GeometryLayer({
               }
               eventHandlers={{
                 click: (e) => {
+                  if (!isInteractive) return;
                   L.DomEvent.stopPropagation(e);
                   if (activeMode === MODES.EDIT)
                     handleStartEditing(shape, data);
@@ -103,7 +116,7 @@ export default function GeometryLayer({
           );
         }
 
-        // Cas ligne / polygone
+        // Cas LIGNE / POLYGONE
         const ShapeComp = shape.type === MODES.LINE ? Polyline : Polygon;
 
         const shouldShowTooltip = isPath || !!shape.title || !!shape.comment;
@@ -122,15 +135,22 @@ export default function GeometryLayer({
         return (
           <React.Fragment key={shape.id}>
             <ShapeComp
-              pathOptions={GetPolygonStyle(data)}
+              pathOptions={pathOptions}
               positions={data.coordinates}
+              interactive={isInteractive}
               eventHandlers={{
                 click: (e) => {
+                  if (!isInteractive) return;
                   L.DomEvent.stopPropagation(e);
                   if (activeMode === MODES.EDIT)
                     handleStartEditing(shape, data);
                   if (activeMode === MODES.TRASH)
                     handleDeleteGeometry(shape.id);
+                },
+                mouseover: (e) => {
+                  if (activeMode === MODES.EDIT && shape.type === MODES.LINE) {
+                    e.target.bringToFront();
+                  }
                 },
               }}
             >
@@ -210,6 +230,8 @@ export default function GeometryLayer({
                   <Marker
                     position={data.coordinates[0]}
                     icon={startIcon(color)}
+                    interactive={isInteractive}
+                    zIndexOffset={1000}
                     eventHandlers={{
                       click: (e) => L.DomEvent.stopPropagation(e),
                     }}
@@ -217,6 +239,8 @@ export default function GeometryLayer({
                   <Marker
                     position={data.coordinates[data.coordinates.length - 1]}
                     icon={endIcon(color)}
+                    interactive={isInteractive}
+                    zIndexOffset={1000}
                     eventHandlers={{
                       click: (e) => L.DomEvent.stopPropagation(e),
                     }}

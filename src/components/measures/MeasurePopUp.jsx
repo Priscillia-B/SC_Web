@@ -34,8 +34,8 @@ export default function MeasurePopUp(
           comment: details.comment || "",
           installDate: details.installDate || "",
           uninstallDate: details.uninstallDate || "",
-          installTeamId: details.installTeam?.id || "",
-          uninstallTeamId: details.uninstallTeam?.id || "",
+          installTeamId: details.installTeam?.id || null,
+          uninstallTeamId: details.uninstallTeam?.id || null,
         };
 
         let currentFormData = {
@@ -63,22 +63,14 @@ export default function MeasurePopUp(
           showLoaderOnConfirm: true,
           preConfirm: async () => {
             const {
-              equipmentId,
-              equipmentCount,
               title,
               installDate,
               uninstallDate,
+              installTeamId,
+              uninstallTeamId
             } = currentFormData;
 
             ////////// Validation //////////
-            if (equipmentCount < 0)
-              return MySwal.showValidationMessage(
-                "La quantité doit être positive."
-              );
-            if (!equipmentId && equipmentCount > 0)
-              return MySwal.showValidationMessage(
-                "Veuillez indiquer un équipement ou saisir 0 comme nombre d’équipements."
-              );
             if (!title || title.trim() === "")
               return MySwal.showValidationMessage(
                 "Veuillez renseigner un nom."
@@ -108,7 +100,12 @@ export default function MeasurePopUp(
             }
 
             ////////// Préparation des données //////////
-            const dataToSend = { ...currentFormData };
+            const dataToSend = { 
+              ...currentFormData,
+              installTeamId: installTeamId || null,
+              uninstallTeamId: uninstallTeamId || null,
+            };
+
             // On retire les images de la measure, car gérées à part
             delete dataToSend.newImages;
             delete dataToSend.deletedImageIds;
