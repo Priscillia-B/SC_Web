@@ -15,6 +15,7 @@ export default function TeamCard({
   handleDeleteTeam,
   handleUpdateTeamMembers,
   allTeams,
+  projectName,
 }) {
   const [members, setMembers] = useState(team.members || []);
   const [loadingMembers, setLoadingMembers] = useState(false);
@@ -96,6 +97,7 @@ export default function TeamCard({
         allTeams={allTeams}
         onUpdate={onHeaderUpdate}
         onDelete={handleDeleteTeam}
+        projectName={projectName}
       />
 
       <TeamMemberList

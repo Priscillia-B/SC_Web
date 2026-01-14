@@ -61,7 +61,7 @@ export default function ProjectSettings() {
             <ProjectForm project={project} onUpdate={handleProjectUpdate} />
           </div>
           <div className="flex flex-col gap-8">
-            <Export projectId={projectId} />
+            <Export project={project} projectId={projectId} />
             <DangerZone projectId={projectId} />
           </div>
         </div>
