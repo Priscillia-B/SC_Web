@@ -15,6 +15,10 @@ export default function MeasureLayer({
 }) {
   const mapInstance = useMap();
 
+  const isInteractive = [MODES.MOUSE, MODES.EDIT, MODES.TRASH].includes(
+    activeMode
+  );
+
   // Gestion des interactions de la carte selon le mode
   useEffect(() => {
     if (!mapInstance) return;
@@ -94,6 +98,7 @@ export default function MeasureLayer({
 
         const eventHandlers = {
           click: (e) => {
+            if (!isInteractive) return;
             L.DomEvent.stopPropagation(e);
             if (activeMode === MODES.TRASH) {
               onDeleteMeasure(m.id);
@@ -116,7 +121,9 @@ export default function MeasureLayer({
                 color="#2563eb"
                 weight={4}
                 opacity={0.8}
+                interactive={isInteractive}
                 eventHandlers={eventHandlers}
+                zIndexOffset={1000}
               >
                 <Tooltip
                   sticky
@@ -131,8 +138,9 @@ export default function MeasureLayer({
             <Marker
               position={markerPos}
               icon={createCustomIcon(m, isLine)}
+              interactive={isInteractive}
               eventHandlers={eventHandlers}
-              zIndexOffset={100}
+              zIndexOffset={1000}
             >
               <Tooltip
                 direction="top"

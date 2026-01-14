@@ -206,7 +206,6 @@ export default function Map({
 
     if (editingShape.type === MODES.MEASURE) {
       const isCreation = editingShape.id === "temp-measure";
-      const eqId = currentSelectedEquipment?.id || editingShape.equipmentId;
 
       // Préparation des coordonnées {x, y} pour le back
       let posToSave;
@@ -229,7 +228,7 @@ export default function Map({
           ...(isCreation && { projectId: project.id }),
           poseAt: project.beginsAt,
           deposeAt: project.endsAt,
-          ...(eqId && { equipmentId: eqId }),
+          equipmentId: editingShape.equipmentId ?? null,
         };
 
         if (isCreation) {
@@ -457,6 +456,14 @@ export default function Map({
           />
         )}
 
+        <GeometryLayer
+          geometries={geometries}
+          editingShape={editingShape}
+          activeMode={activeMode}
+          handleStartEditing={handleStartEditing}
+          handleDeleteGeometry={handleDeleteGeometry}
+        />
+
         {/* Measures existantes */}
         <MeasureLayer
           activeMode={activeMode}
@@ -470,21 +477,13 @@ export default function Map({
           }
         />
 
+        {/* Zones des coureurs */}
+        <RunnerZoneLayer runnerZones={runnerZones} />
+
         <ActiveEditingLayer
           editingShape={editingShape}
           setEditingShape={setEditingShape}
         />
-
-        <GeometryLayer
-          geometries={geometries}
-          editingShape={editingShape}
-          activeMode={activeMode}
-          handleStartEditing={handleStartEditing}
-          handleDeleteGeometry={handleDeleteGeometry}
-        />
-
-        {/* Zones des coureurs */}
-        <RunnerZoneLayer runnerZones={runnerZones} />
       </MapContainer>
     </div>
   );
