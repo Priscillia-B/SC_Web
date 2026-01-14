@@ -38,17 +38,19 @@ export default function MapFilter({
 
   return (
     <div className="flex flex-col gap-3 p-4 border-b border-gray-100 bg-white relative z-50">
-      <div className="flex items-center justify-between">
-        <h2 className="font-bold text-gray-800 text-lg flex items-center gap-2">
-          Mesures de sécurité
-          <span className="bg-blue-600 text-white text-xs px-2 py-0.5 rounded-full font-bold shadow-sm">
+      <div className="flex items-center justify-between gap-2 min-h-[32px]">
+        <h2 className="font-bold text-gray-800 text-lg flex items-center gap-2 min-w-0 flex-1">
+          <span className="truncate">Mesures de sécurité</span>
+
+          <span className="bg-blue-600 text-white text-xs px-2 py-0.5 rounded-full font-bold shadow-sm shrink-0">
             {filteredMeasuresCount || 0}
           </span>
         </h2>
+
         {filterEquipmentIds.length > 0 && (
           <button
             onClick={() => setFilterEquipmentIds([])}
-            className="text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 hover:text-red-700 px-2 py-1 rounded-md flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 hover:text-red-700 px-2 py-1 rounded-md flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
           >
             <X size={14} strokeWidth={3} /> Réinitialiser
           </button>
@@ -82,6 +84,8 @@ export default function MapFilter({
                 ? "Filtrer les mesures par type d'équipement"
                 : filterEquipmentIds.length === 1
                 ? (() => {
+                    if (filterEquipmentIds[0] === "null")
+                      return "Sans équipement";
                     const eq = equipments?.find(
                       (e) => String(e.id) === filterEquipmentIds[0]
                     );
@@ -114,14 +118,12 @@ export default function MapFilter({
                   // On peut fermer si on clique sur tout voir
                   setIsFilterOpen(false);
                 }}
-                className={`
-                  flex items-center gap-3 px-3 py-3 rounded-lg text-sm text-left w-full transition-all cursor-pointer border shadow-sm
+                className={`flex items-center gap-3 px-3 py-3 rounded-lg text-sm text-left w-full transition-all cursor-pointer border shadow-sm
                   ${
                     filterEquipmentIds.length === 0
                       ? "bg-blue-50 text-blue-700 font-bold border-blue-200 shadow-sm"
                       : "bg-white text-gray-800 font-bold border-gray-200 hover:bg-gray-50 hover:border-gray-300"
-                  }
-                `}
+                  }`}
               >
                 <div
                   className={`w-5 h-5 flex items-center justify-center rounded-full ${
@@ -143,12 +145,44 @@ export default function MapFilter({
 
               <div className="h-px bg-gray-100 my-1 mx-2" />
 
+              {/* Sans équipement */}
+              <button
+                onClick={() => toggleFilter("null")}
+                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-left w-full transition-all group cursor-pointer
+                  ${
+                    filterEquipmentIds.includes("null")
+                      ? "bg-blue-50 text-blue-700 font-medium"
+                      : "text-gray-700 hover:bg-gray-50 hover:text-gray-900"
+                  }`}
+              >
+                <div className="relative w-8 h-8 shrink-0 bg-gray-100 rounded-md p-1 border border-gray-200 group-hover:border-gray-300 transition-all">
+                  <img
+                    src={ICONS["Default"]}
+                    alt=""
+                    className={`w-full h-full object-contain transition-opacity duration-200 ${
+                      filterEquipmentIds.includes("null")
+                        ? "opacity-20"
+                        : "opacity-100"
+                    }`}
+                  />
+                  {filterEquipmentIds.includes("null") && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <Check
+                        size={16}
+                        className="text-blue-600 drop-shadow-sm scale-110"
+                      />
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-col leading-tight">
+                  <span className="font-semibold text-xs uppercase tracking-tight">
+                    Sans équipement
+                  </span>
+                </div>
+              </button>
+
               {equipments?.map((eq) => {
                 const displayLength = eq.length ? eq.length / 1000 + "m" : null;
-                const fullLabel = displayLength
-                  ? `${eq.name} - ${displayLength}`
-                  : eq.name;
-
                 const isSelected = filterEquipmentIds.includes(String(eq.id));
                 const iconUrl = ICONS[eq.name] || ICONS["Custom"];
 
@@ -156,14 +190,12 @@ export default function MapFilter({
                   <button
                     key={eq.id}
                     onClick={() => toggleFilter(eq.id)}
-                    className={`
-                    flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-left w-full transition-all group cursor-pointer
+                    className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-left w-full transition-all group cursor-pointer
                     ${
                       isSelected
                         ? "bg-blue-50 text-blue-700 font-medium"
                         : "text-gray-700 hover:bg-gray-50 hover:text-gray-900"
-                    }
-                  `}
+                    }`}
                   >
                     <div className="relative w-8 h-8 shrink-0 bg-gray-100 rounded-md p-1 border border-gray-200 group-hover:border-gray-300 transition-all">
                       <img
@@ -182,11 +214,13 @@ export default function MapFilter({
                         </div>
                       )}
                     </div>
-
-                    <div className="flex items-center overflow-hidden h-full">
-                      <span className="truncate font-semibold text-xs leading-tight">
-                        {fullLabel}
-                      </span>
+                    <div className="flex flex-col leading-tight">
+                      <span className="font-semibold text-xs">{eq.name}</span>
+                      {displayLength && (
+                        <span className="text-[10px] text-gray-500">
+                          {displayLength}
+                        </span>
+                      )}
                     </div>
                   </button>
                 );

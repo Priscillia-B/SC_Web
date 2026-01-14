@@ -53,7 +53,7 @@ export default function MeasureList({
           <div className="bg-gray-100 p-4 rounded-full mb-3">
             <ClipboardList size={32} className="text-gray-400" />
           </div>
-          <p className="text-gray-500 font-medium">Aucun point à sécuriser</p>
+          <p className="text-gray-500 font-medium">Aucune mesure de sécurité</p>
         </div>
       )}
     </div>

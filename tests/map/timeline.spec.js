@@ -16,7 +16,7 @@ test.beforeEach(async ({ mapContext }) => {
     // Setup handled by fixture
 });
 
-test("Doit gérer la visibilité de la timeline", async ({ page }) => {
+test("Should handle timeline visibility", async ({ page }) => {
   const toggleBtn = page.getByTitle("Afficher/Masquer la frise chronologique");
 
   await toggleBtn.click();
@@ -27,7 +27,7 @@ test("Doit gérer la visibilité de la timeline", async ({ page }) => {
   await expect(page.getByTitle("Lecture automatique")).toBeHidden();
 });
 
-test("Doit gérer le bouton Play et l'input date", async ({
+test("Should handle Play button and date input", async ({
   page,
   mapContext,
 }) => {

@@ -260,6 +260,8 @@ export default function ProjectMap() {
   // Filtrer par Type d'équipement (ID précis)
   const filteredMeasures = timelineFilteredMeasures?.filter((m) => {
     if (filterEquipmentIds.length === 0) return true;
+    if (filterEquipmentIds.includes("null") && !m.equipment) return true;
+
     return m.equipment && filterEquipmentIds.includes(String(m.equipment.id));
   });
 
