@@ -40,7 +40,7 @@ export default function MapFilter({
     <div className="flex flex-col gap-3 p-4 border-b border-gray-100 bg-white relative z-50">
       <div className="flex items-center justify-between">
         <h2 className="font-bold text-gray-800 text-lg flex items-center gap-2">
-          Points à sécuriser
+          Mesures de sécurité
           <span className="bg-blue-600 text-white text-xs px-2 py-0.5 rounded-full font-bold shadow-sm">
             {filteredMeasuresCount || 0}
           </span>
@@ -79,7 +79,7 @@ export default function MapFilter({
             />
             <span className="truncate">
               {filterEquipmentIds.length === 0
-                ? "Filtrer les points par type d'équipement"
+                ? "Filtrer les mesures par type d'équipement"
                 : filterEquipmentIds.length === 1
                 ? (() => {
                     const eq = equipments?.find(

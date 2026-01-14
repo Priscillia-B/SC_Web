@@ -2,6 +2,7 @@ import { test, expect } from "./fixtures.js";
 
 test.beforeEach(async ({ page, login, createEvent }) => {
   await login();
+  await expect(page.getByText('Connecté', { exact: true })).toBeVisible();
   const myEvent = await createEvent();
   const eventName = myEvent.name;
 

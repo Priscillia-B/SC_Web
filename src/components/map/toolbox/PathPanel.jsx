@@ -3,8 +3,10 @@ import ColorPicker from "./ColorPicker";
 import { formatDateForInput } from "../../../utils/conversion";
 export default function PathPanel({ config, setConfig, project }) {
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setConfig((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type, checked } = e.target;
+    let newValue = type === "checkbox" ? checked : value;
+
+    setConfig((prev) => ({ ...prev, [name]: newValue }));
   };
 
   const limitMin = formatDateForInput(project?.beginsAt);
@@ -24,11 +26,26 @@ export default function PathPanel({ config, setConfig, project }) {
           </label>
           <input
             type="text"
-            name="name"
-            value={config.name}
+            name="title"
+            value={config.title || ""}
             onChange={handleChange}
-            placeholder="Ex: Marathon..."
+            placeholder="Ajouter un nom..."
             className="w-full px-2 py-1.5 text-xs text-gray-700 border border-gray-200 rounded-md outline-none bg-white/50 focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        {/* Commentaire */}
+        <div>
+          <label className="block text-[9px] font-bold text-gray-600 uppercase tracking-tight mb-1.5 flex items-center gap-1">
+            <Type size={10} /> Description
+          </label>
+          <textarea
+            name="comment"
+            rows={3}
+            value={config.comment || ""}
+            placeholder="Ajouter une description..."
+            onChange={handleChange}
+            className="w-full px-2 py-1.5 text-xs text-gray-700 border border-gray-200 rounded-md outline-none bg-white/50 focus:ring-2 focus:ring-blue-500 resize-none"
           />
         </div>
 

@@ -5,7 +5,6 @@ import { GetPolygonStyle } from "../../utils/mapTools.jsx";
 import { formatDateToDisplay } from "../../utils/conversion.js";
 import { MODES } from "../../utils/constant.js";
 
-// Helpers pour les icônes de parcours
 const startIcon = (color) =>
   L.divIcon({
     className: "bg-transparent",
@@ -78,9 +77,26 @@ export default function GeometryLayer({
                 },
               }}
             >
-              {shape.comment && (
+              {(shape.comment || shape.title) && (
                 <Tooltip direction="top" opacity={0.9}>
-                  {shape.comment}
+                  <div className="text-center p-1 min-w-[80px] max-w-xs">
+                    {shape.title && (
+                      <div className="font-bold text-sm text-gray-800 mb-1 break-words">
+                        {shape.title}
+                      </div>
+                    )}
+                    {shape.comment && (
+                      <div
+                        className={`text-blue-700 text-xs whitespace-pre-wrap break-words ${
+                          shape.title
+                            ? "border-t border-gray-200 pt-1 mt-1"
+                            : ""
+                        }`}
+                      >
+                        {shape.comment}
+                      </div>
+                    )}
+                  </div>
                 </Tooltip>
               )}
             </Marker>
@@ -90,7 +106,7 @@ export default function GeometryLayer({
         // Cas ligne / polygone
         const ShapeComp = shape.type === MODES.LINE ? Polyline : Polygon;
 
-        const shouldShowTooltip = isPath || !!shape.comment;
+        const shouldShowTooltip = isPath || !!shape.title || !!shape.comment;
 
         // Convert m/h to km/h
         const slowestSpeed =
@@ -102,6 +118,7 @@ export default function GeometryLayer({
           shape.fastestSpeed !== undefined && shape.fastestSpeed !== null
             ? parseFloat(shape.fastestSpeed / 1000)
             : "--";
+
         return (
           <React.Fragment key={shape.id}>
             <ShapeComp
@@ -120,12 +137,19 @@ export default function GeometryLayer({
               {shouldShowTooltip && (
                 <Tooltip direction="top" opacity={0.9} sticky>
                   {isPath ? (
-                    <div className="p-1 leading-relaxed">
+                    <div className="p-1 leading-relaxed min-w-[150px] max-w-xs">
+                      {shape.title && (
+                        <div className="font-bold text-sm text-gray-800 mb-1 break-words">
+                          {shape.title}
+                        </div>
+                      )}
+
                       {shape.comment && (
-                        <div className="font-bold text-blue-700 border-b border-gray-200 mb-1.5 pb-0.5">
+                        <div className="text-blue-700 text-xs mb-1 whitespace-pre-wrap break-words border-b border-gray-200 pb-1">
                           {shape.comment}
                         </div>
                       )}
+
                       <div className="space-y-0.5 text-[11px]">
                         <div className="flex justify-between gap-4 text-gray-600">
                           <span className="font-semibold uppercase text-[9px]">
@@ -154,7 +178,25 @@ export default function GeometryLayer({
                       </div>
                     </div>
                   ) : (
-                    <span className="font-medium">{shape.comment}</span>
+                    <div className="text-center p-1 min-w-[80px] max-w-xs">
+                      {shape.title && (
+                        <div
+                          className={`font-bold text-sm text-gray-800 wrap-break-word ${
+                            shape.comment
+                              ? "border-b border-gray-200 pb-1 mb-1"
+                              : ""
+                          }`}
+                        >
+                          {shape.title}
+                        </div>
+                      )}
+
+                      {shape.comment && (
+                        <div className="text-xs text-gray-600 font-medium whitespace-pre-wrap wrap-break-word text-left">
+                          {shape.comment}
+                        </div>
+                      )}
+                    </div>
                   )}
                 </Tooltip>
               )}

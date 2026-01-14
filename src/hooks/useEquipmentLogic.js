@@ -14,8 +14,13 @@ export const useEquipmentLogic = ({
     if (activeMode === modes.MEASURE) {
       return measureManager.selectedEquipment;
     }
+
     if (activeMode === modes.EDIT && editingShape?.type === MODES.MEASURE) {
-      return equipments.find((e) => e.id == editingShape.equipmentId);
+      const currentId = editingShape.equipmentId;
+
+      if (!currentId) return null;
+
+      return equipments.find((e) => e.id == currentId);
     }
     return null;
   }, [
@@ -41,22 +46,22 @@ export const useEquipmentLogic = ({
 
       const wasPolyline =
         editingShape.isPolyline ?? oldEquipment?.isPolyline ?? false;
-      const isBecomingPolyline = newEquipment.isPolyline;
+
+      // Gestion null-safe
+      const isBecomingPolyline = newEquipment?.isPolyline || false;
 
       let currentCoords = editingShape.coordinates;
       let newCoordinates = currentCoords;
 
       // Changement de forme
       if (wasPolyline !== isBecomingPolyline) {
-        // Ligne --> Point (On garde le premier point)
         if (!isBecomingPolyline) {
+          // Ligne -> Point
           newCoordinates = Array.isArray(currentCoords[0])
             ? currentCoords[0]
             : currentCoords;
-        }
-
-        // Point --> Ligne (On crée un segment)
-        else {
+        } else {
+          // Point -> Ligne
           const startPoint = Array.isArray(currentCoords[0])
             ? currentCoords[0]
             : currentCoords;
@@ -72,7 +77,7 @@ export const useEquipmentLogic = ({
 
       setEditingShape((prev) => ({
         ...prev,
-        equipmentId: newEquipment.id,
+        equipmentId: newEquipment?.id || null,
         coordinates: newCoordinates,
         isPolyline: isBecomingPolyline,
       }));
@@ -85,7 +90,6 @@ export const useEquipmentLogic = ({
     const isPolyline = equipment?.isPolyline;
 
     let coordinates;
-    // Conversion des données {x, y} vers [lat, lng]
     if (isPolyline && Array.isArray(measure.pos)) {
       coordinates = measure.pos.map((p) => [p.x, p.y]);
     } else if (!isPolyline && measure.pos) {

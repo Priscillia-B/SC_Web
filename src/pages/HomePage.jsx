@@ -55,7 +55,7 @@ export default function HomePage() {
                   l’efficacité de chaque événement.
                 </p>
                 <p>
-                  Centralisez vos points à sécuriser et exportez toutes les
+                  Centralisez vos mesures de sécurité et exportez toutes les
                   informations nécessaires pour vos équipes de terrain.
                 </p>
               </div>

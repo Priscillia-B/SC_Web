@@ -144,7 +144,7 @@ export default function ProjectTimeline() {
               Chronologie : {project?.name}
             </h1>
             <p className="text-gray-500 text-sm flex items-center gap-2">
-              Vue Gantt des points à sécuriser
+              Vue Gantt des mesures de sécurité
             </p>
           </div>
         </div>

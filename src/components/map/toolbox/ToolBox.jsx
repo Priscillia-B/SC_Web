@@ -21,7 +21,7 @@ import {
 import { MODES } from "../../../utils/constant.js";
 
 const MODE_LABELS = {
-  measure: "Ajout de points à sécuriser",
+  measure: "Ajout de mesures de sécurité",
   polygon: "Dessin de zone",
   line: "Dessin de ligne",
   point: "Ajout de points d'attention",
@@ -35,7 +35,7 @@ const TOOLS = [
   { id: "edit", icon: Pencil, title: "Edition" },
   { id: "trash", icon: Trash2, title: "Suppression" },
   { id: "separator", icon: "" },
-  { id: "measure", icon: Plus, title: "Ajout de points à sécuriser" },
+  { id: "measure", icon: Plus, title: "Ajout de mesures de sécurité" },
   { id: "path", icon: Route, title: "Ajout de parcours" },
   { id: "geometry_group", icon: Shapes, title: "Ajout de géométries" },
   { id: "point", icon: AlertCircle, title: "Ajout de points d'attention" },
@@ -43,12 +43,14 @@ const TOOLS = [
 
 const INITIAL_GEO_CONFIG = {
   type: MODES.POLYGON,
-  name: "",
+  title: "",
+  comment: "",
   color: "#3388ff",
 };
 
 const INITIAL_PATH_DEFAULTS = {
-  name: "",
+  title: "",
+  comment: "",
   color: "#3388ff",
   slowestSpeed: 8.0,
   fastestSpeed: 15.0,
@@ -104,7 +106,8 @@ export default function ToolBox({
     if (onUpdateShape) {
       const updates = {
         fillColor: currentConfig.color,
-        comment: currentConfig.name,
+        title: currentConfig.title,
+        comment: currentConfig.comment,
       };
 
       if (isCreatingGeometry) {
@@ -157,7 +160,8 @@ export default function ToolBox({
             : 15.0;
 
         setPathConfig({
-          name: editingShape.comment || "Parcours",
+          title: editingShape.title || "Parcours",
+          comment: editingShape.comment || "",
           color: color,
           startDate:
             editingShape.pathData?.startDate ||
@@ -169,7 +173,8 @@ export default function ToolBox({
         // Géométrie classique
         setGeoConfig({
           type: editingShape.type || MODES.POLYGON,
-          name: editingShape.comment || "",
+          title: editingShape.title || "",
+          comment: editingShape.comment || "",
           color: color,
         });
       }
@@ -224,8 +229,8 @@ export default function ToolBox({
     if (start < projectStart || start > projectEnd) {
       errorPopUp(
         `La date de départ doit être comprise entre le ${formatDateToDisplay(
-          project.beginsAt
-        )} et le ${formatDateToDisplay(project.endsAt)}.`
+          project.beginsAt, true
+        )} et le ${formatDateToDisplay(project.endsAt, true)}.`
       );
       return false;
     }
@@ -263,7 +268,8 @@ export default function ToolBox({
       : null;
 
     const options = {
-      name: showPathPanel ? pathConfig.name : geoConfig.name,
+      title: showPathPanel ? pathConfig.title : geoConfig.title,
+      comment: showPathPanel ? pathConfig.comment : geoConfig.comment,
       fillColor: showPathPanel ? pathConfig.color : geoConfig.color,
       pathData: showPathPanel ? pathConfig : null,
       startDate: showPathPanel ? pathConfig.startDate : null,

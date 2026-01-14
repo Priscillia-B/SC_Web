@@ -2,9 +2,13 @@ import { test, expect } from './fixtures.js';
 
 // Events page tests: List display, creation flow, and navigation.
 
-// Verify the page loads and displays key elements
-test('loads events list', async ({ page, login }) => {
+test.beforeEach(async ({ login, page }) => {
     await login();
+    await expect(page.getByText('Connecté', { exact: true })).toBeVisible();
+});
+
+// Verify the page loads and displays key elements
+test('loads events list', async ({ page }) => {
     await page.getByRole('link', { name: 'Événements' }).click();
     await expect(page.getByRole('heading', { name: 'Mes Événements' })).toBeVisible();
     await expect(page.getByPlaceholder('Rechercher...')).toBeVisible();
@@ -12,8 +16,7 @@ test('loads events list', async ({ page, login }) => {
 });
 
 // Create a new project successfully
-test('create new event success', async ({ page, login }) => {
-    await login();
+test('create new event success', async ({ page }) => {
     await page.getByRole('link', { name: 'Événements' }).click();
     await page.getByRole('button', { name: 'Nouvel événement' }).click();
 
@@ -28,8 +31,7 @@ test('create new event success', async ({ page, login }) => {
 });
 
 // Validation error when End Date is before Start Date
-test('create event date validation fails', async ({ page, login }) => {
-    await login();
+test('create event date validation fails', async ({ page }) => {
     await expect(page.getByText('Admin User')).toBeVisible(); 
 
     await page.getByRole('link', { name: 'Événements' }).click();
@@ -46,8 +48,7 @@ test('create event date validation fails', async ({ page, login }) => {
 });
 
 // Search filter works
-test('filter events by name', async ({ page, login }) => {
-    await login();
+test('filter events by name', async ({ page }) => {
     await page.getByRole('link', { name: 'Événements' }).click();
 
     const searchInput = page.getByPlaceholder('Rechercher...');
@@ -63,8 +64,7 @@ test('filter events by name', async ({ page, login }) => {
 });
 
 // Navigation to event details
-test('navigate to event details', async ({ page, login, createEvent }) => {
-    await login();
+test('navigate to event details', async ({ page, createEvent }) => {
     const myEvent = await createEvent(); 
     const projectCard = page.getByTestId(`project-card-${myEvent.name}`);
 
