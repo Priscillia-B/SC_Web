@@ -7,6 +7,7 @@ import ProjectPage from "./pages/ProjectPage.jsx";
 import PeoplePage from "./pages/PeoplePage.jsx";
 import NavBar from "./components/NavBar";
 import { AuthProvider } from "./utils/auth/authProvider.jsx";
+import { OnlineProvider } from "./utils/onlineContext.jsx";
 
 import ProjectDetails from "./pages/project_managing/ProjectDetails.jsx";
 import ProjectMap from "./pages/project_managing/ProjectMap.jsx";
@@ -17,10 +18,11 @@ import ProtectedRoute from "./components/auth/ProtectedRoute.jsx";
 
 createRoot(document.getElementById("root")).render(
   <AuthProvider>
-    <HashRouter>
-      <div className="flex flex-col h-screen">
-        <NavBar />
-        <div className="grow overflow-y-auto bg-gray-100">
+    <OnlineProvider>
+      <HashRouter>
+        <div className="flex flex-col h-screen">
+          <NavBar />
+          <div className="grow overflow-y-auto bg-gray-100">{/* Routes restent inchangées */}
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route
@@ -64,5 +66,6 @@ createRoot(document.getElementById("root")).render(
         </div>
       </div>
     </HashRouter>
+    </OnlineProvider>
   </AuthProvider>
 );
