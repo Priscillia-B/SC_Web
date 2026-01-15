@@ -124,6 +124,7 @@ export default function MeasureLayer({
                 interactive={isInteractive}
                 eventHandlers={eventHandlers}
                 zIndexOffset={1000}
+                pane="equipmentPane"
               >
                 <Tooltip
                   sticky
@@ -141,6 +142,7 @@ export default function MeasureLayer({
               interactive={isInteractive}
               eventHandlers={eventHandlers}
               zIndexOffset={1000}
+              pane="equipmentPane"
             >
               <Tooltip
                 direction="top"

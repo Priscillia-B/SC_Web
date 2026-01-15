@@ -59,6 +59,8 @@ export default function GeometryLayer({
         const pathOptions = {
           ...GetPolygonStyle(data),
           interactive: isInteractive,
+          // Force fill: false pour les lignes pour éviter les clics à l'intérieur des boucles
+          ...(shape.type === MODES.LINE && { fill: false }),
         };
 
         // Cas Point
@@ -69,6 +71,7 @@ export default function GeometryLayer({
               position={data.coordinates}
               interactive={isInteractive}
               zIndexOffset={1000}
+              pane="pointPane"
               icon={
                 new L.DivIcon({
                   className: "",
@@ -138,6 +141,7 @@ export default function GeometryLayer({
               pathOptions={pathOptions}
               positions={data.coordinates}
               interactive={isInteractive}
+              pane={shape.type === MODES.LINE ? "linePane" : "polygonPane"}
               eventHandlers={{
                 click: (e) => {
                   if (!isInteractive) return;
@@ -232,6 +236,7 @@ export default function GeometryLayer({
                     icon={startIcon(color)}
                     interactive={isInteractive}
                     zIndexOffset={1000}
+                    pane="pointPane"
                     eventHandlers={{
                       click: (e) => L.DomEvent.stopPropagation(e),
                     }}
@@ -241,6 +246,7 @@ export default function GeometryLayer({
                     icon={endIcon(color)}
                     interactive={isInteractive}
                     zIndexOffset={1000}
+                    pane="pointPane"
                     eventHandlers={{
                       click: (e) => L.DomEvent.stopPropagation(e),
                     }}

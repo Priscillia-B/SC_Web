@@ -97,10 +97,20 @@ export default function HereTileLayer({ isOnline }) {
     updateAttribution();
   }, [copyrightData, updateAttribution]);
 
+
+  useEffect(() => {
+    if (!map || !map.attributionControl) return;
+
+    map.attributionControl.addAttribution(dynamicAttribution);
+
+    return () => {
+      map.attributionControl.removeAttribution(dynamicAttribution);
+    };
+  }, [map, dynamicAttribution]);
+
   // Rendu du calque
   return (
     <TileLayer
-      attribution={dynamicAttribution}
       url={`https://maps.hereapi.com/v3/base/mc/{z}/{x}/{y}/png8?style=${style}&features=pois:disabled&apiKey=${hereApiKey}`}
       maxZoom={20}
       minZoom={2}
