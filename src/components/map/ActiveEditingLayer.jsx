@@ -29,7 +29,8 @@ export default function ActiveEditingLayer({ editingShape, setEditingShape }) {
       key={editingShape.id}
       position={editingShape.coordinates}
       draggable={true}
-      zIndexOffset={1000}
+      zIndexOffset={2000}
+      pane={editingShape.type === MODES.POINT ? "pointPane" : "equipmentPane"}
       icon={
         editingShape.type === MODES.POINT
           ? new L.DivIcon({

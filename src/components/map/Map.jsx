@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import { useState, useEffect, useContext } from "react";
 import L from "leaflet";
 import { MapContainer, TileLayer, useMap } from "react-leaflet";
 import Swal from "sweetalert2";
@@ -37,6 +37,36 @@ const ZoomHandler = ({ maxZoom }) => {
   useEffect(() => {
     map.setMaxZoom(maxZoom);
   }, [maxZoom, map]);
+
+  return null;
+};
+
+const PaneSetup = () => {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!map) return;
+
+    if (!map.getPane("polygonPane")) {
+      const polygonPane = map.createPane("polygonPane");
+      polygonPane.style.zIndex = "400"; 
+    }
+
+    if (!map.getPane("linePane")) {
+      const linePane = map.createPane("linePane");
+      linePane.style.zIndex = "450"; 
+    }
+
+    if (!map.getPane("equipmentPane")) {
+      const equipmentPane = map.createPane("equipmentPane");
+      equipmentPane.style.zIndex = "600"; 
+    }
+
+    if (!map.getPane("pointPane")) {
+      const pointPane = map.createPane("pointPane");
+      pointPane.style.zIndex = "700";
+    }
+  }, [map]);
 
   return null;
 };
@@ -164,6 +194,15 @@ export default function Map({
     if (!editingShape) return false;
 
     if (editingShape.isPath) {
+      if (editingShape.coordinates.length < 2) {
+        errorPopUp(
+          "Une ligne doit avoir au moins 2 points.",
+          "Impossible",
+          "warning"
+        );
+        return false;
+      }
+
       const isCreation = editingShape.id === "temp-creation";
       const pathData = {
         coordinates: editingShape.coordinates,
@@ -195,8 +234,9 @@ export default function Map({
           await update_geometrie(editingShape.id, payload);
         }
         notify("Parcours enregistré !");
-        updateMap();
         handleClearDrawing();
+        setActiveMode(MODES.MOUSE);
+        updateMap();
         return true;
       } catch {
         errorPopUp("Erreur lors de l'enregistrement du parcours.");
@@ -211,7 +251,11 @@ export default function Map({
       let posToSave;
       if (editingShape.isPolyline) {
         if (editingShape.coordinates.length < 2) {
-          errorPopUp("La ligne doit avoir au moins 2 points.");
+          errorPopUp(
+            "Une ligne doit avoir au moins 2 points.",
+            "Impossible",
+            "warning"
+          );
           return false;
         }
         posToSave = editingShape.coordinates.map((p) => ({ x: p[0], y: p[1] }));
@@ -237,8 +281,9 @@ export default function Map({
           await update_measures(editingShape.id, measurePayload);
         }
         notify(isCreation ? "Mesure ajoutée !" : "Mesure modifiée !");
-        updateMap();
         handleClearDrawing();
+        setActiveMode(MODES.MOUSE);
+        updateMap();
         return true;
       } catch {
         errorPopUp("Erreur lors de l'enregistrement de la mesure");
@@ -305,8 +350,9 @@ export default function Map({
           ? "Point d'attention enregistré !"
           : "Géométrie enregistrée !"
       );
-      updateMap();
       handleClearDrawing();
+      setActiveMode(MODES.MOUSE);
+      updateMap();
       return true;
     } catch {
       errorPopUp("Échec de l'enregistrement.");
@@ -432,7 +478,7 @@ export default function Map({
         center={[48.5839, 7.7455]}
         zoom={13}
         className="h-full w-full"
-        renderer={L.canvas({ tolerance: 0 })}
+        renderer={L.canvas({ tolerance: 0, padding: 0.1 })}
       >
         <FlyToLocation coords={centerCoords} />
         <FlyToLocation
@@ -444,6 +490,7 @@ export default function Map({
         <MapClickHandler onMapClick={handleMapClick} />
 
         <ZoomHandler maxZoom={currentMaxZoom} />
+        <PaneSetup />
 
         {isOnline ? (
           <HereTileLayer isOnline={true} />

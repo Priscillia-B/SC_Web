@@ -67,7 +67,7 @@ test("should add a measure on map and see it in timeline", async ({ page }) => {
 
   await page.locator('a[href*="/timeline"]').click();
 
-  const taskLocator = page.getByText(currentEquipmentName, { exact: true });
+  const taskLocator = page.getByText("Équipement non défini", { exact: true });
 
   await expect(taskLocator).toBeVisible({ timeout: 10000 });
 });

@@ -89,6 +89,8 @@ export default function EditableGeometry({
           key={`midpoint-${i}`}
           position={[midLat, midLng]}
           icon={addNodeIcon}
+          zIndexOffset={2500}
+          pane="pointPane"
           eventHandlers={{
             click: (e) => {
               L.DomEvent.stopPropagation(e); // Ne pas provoquer un clic sur la map
@@ -106,6 +108,7 @@ export default function EditableGeometry({
       <ShapeComponent
         key={`editable-${shape.id}-${shape.type}`}
         positions={tempCoordinates}
+        pane={isPolygon ? "polygonPane" : "linePane"}
         pathOptions={{
           color: displayColor,
           dashArray: "5, 10",
@@ -123,6 +126,8 @@ export default function EditableGeometry({
           position={pos}
           icon={handleIcon}
           draggable={true}
+          zIndexOffset={3000}
+          pane="pointPane"
           eventHandlers={{
             drag: (e) => handleDrag(idx, e),
             click: (e) => {

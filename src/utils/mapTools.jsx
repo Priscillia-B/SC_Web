@@ -65,7 +65,7 @@ export function GetPolygonStyle(shape) {
       opacity: style.opacity,
       fillColor: style.fillColor,
       fillOpacity: style.fillOpacity,
-      fill: shape.shapeType !== MODES.LINE,
+      fill: style.fill !== undefined ? style.fill : (shape.shapeType !== MODES.LINE),
     };
   }
   return { color: "lime", weight: 3, fillOpacity: 0.3 };
