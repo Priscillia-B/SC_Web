@@ -6,7 +6,8 @@ import {
   change_password,
   init_user,
   init_user_test,
-} from "../../api/authApi.js"
+} from "../../api/authApi.js";
+import { keep_alive } from "../../api/keepAlive.js";
 
 import { AuthContext } from "./authContext.js";
 
@@ -102,6 +103,18 @@ export function AuthProvider({ children }) {
       }
     };
     getAuth();
+  }, []);
+
+  useEffect(() => {
+    let intervalId;
+
+    intervalId = setInterval(() => {
+      keep_alive().catch((err) => console.error("KeepAlive fail", err));
+    }, 25000);
+
+    return () => {
+      if (intervalId) clearInterval(intervalId);
+    };
   }, []);
 
   return (
