@@ -4,10 +4,8 @@ import {
   Wrench,
   AlertTriangle,
   CalendarClock,
-  Box,
 } from "lucide-react";
 
-// Helper to format the time difference between two dates into a readable string
 const formatDuration = (start, end) => {
   const diffMs = end.getTime() - start.getTime();
   const diffMins = Math.floor(diffMs / (1000 * 60));

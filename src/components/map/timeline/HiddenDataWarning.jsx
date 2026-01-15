@@ -13,8 +13,8 @@ export default function HiddenDataWarning({
         <AlertCircle className="w-3 h-3 shrink-0" />
         <span className="font-semibold whitespace-nowrap">
           {hiddenMeasuresCount > 1
-            ? `${hiddenMeasuresCount} dates incomplètes`
-            : "1 date incomplète"}
+            ? `${hiddenMeasuresCount} mesures sans date`
+            : "1 mesure sans date"}
         </span>
       </div>
       {onToggleIncomplete && (

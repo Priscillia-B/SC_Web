@@ -20,6 +20,10 @@ export default function MeasureItem({
   const hasEquipment = !!measure.equipment;
   const hasDates = measure.installDate && measure.uninstallDate;
 
+  const hasInstall = !!measure.installDate;
+  const hasUninstall = !!measure.uninstallDate;
+  const hasNoDates = !hasInstall && !hasUninstall;
+
   const measureName = measure.title || measure.equipment?.name;
   const equipmentName = measure.equipment ? measure.equipment.name : null;
 
@@ -175,7 +179,7 @@ export default function MeasureItem({
                       isHovered ? "text-amber-700" : "text-amber-600"
                     }`}
                   >
-                    Dates manquantes
+                    {hasNoDates ? "Aucune date" : "Une date manquante"}
                   </span>
                 )}
               </>

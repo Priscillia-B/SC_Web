@@ -94,7 +94,7 @@ export default function MeasureLayer({
           : [m.pos.x, m.pos.y];
 
         const markerPos = isLine ? getCenterOfLine(m.pos) : positions;
-        const title = m.title || m.equipment?.name || "Point à sécuriser";
+        const title = m.title || m.equipment?.name || "Mesure de sécurité";
 
         const eventHandlers = {
           click: (e) => {
