@@ -1,6 +1,7 @@
 export default function ViewButton({
   mode,
   label,
+  // eslint-disable-next-line no-unused-vars
   icon: Icon,
   currentMode,
   setViewMode,

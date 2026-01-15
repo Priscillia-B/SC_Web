@@ -1,6 +1,7 @@
 import { AlertTriangle, Users } from "lucide-react";
 import { createContext, useContext } from "react";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const TimelineContext = createContext({
   onTaskClick: () => {},
 });

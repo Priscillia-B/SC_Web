@@ -1,5 +1,6 @@
 import { test, expect } from "../fixtures";
 
+// eslint-disable-next-line no-unused-vars
 test.beforeEach(async ({ mapContext }) => {
   // Setup handled by fixture
 });
