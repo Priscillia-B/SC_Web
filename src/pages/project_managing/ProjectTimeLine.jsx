@@ -161,7 +161,10 @@ export default function ProjectTimeline() {
       {/* --- Info Panel --- */}
       <TimelineLegend tasks={tasks} viewMode={viewMode} weekRange={weekRange} />
 
-      <div ref={ganttContainerRef} className="w-full pb-2 flex-1 min-h-0 flex flex-col [&_text]:font-normal!"> 
+      <div
+        ref={ganttContainerRef}
+        className="w-full pb-2 flex-1 min-h-0 flex flex-col [&_text]:font-normal!"
+      >
         {displayedTasks.length > 0 ? (
           <TimelineContext.Provider value={{ onTaskClick: handleTaskClick }}>
             <div className="rounded-xl border border-gray-200 shadow-[0_0_15px_rgba(0,0,0,0.1)] bg-white overflow-hidden h-full flex flex-col">
@@ -207,4 +210,3 @@ export default function ProjectTimeline() {
     </div>
   );
 }
-

@@ -45,7 +45,7 @@ export default function MeasurePopUp(
         };
 
         const { value: formValues } = await MySwal.fire({
-          title: "Modifier le point à sécuriser",
+          title: "Modifier la mesure de sécurité",
           html: (
             <div className="max-h-[70vh] overflow-y-auto overflow-x-hidden px-1">
               <MeasureEditForm
