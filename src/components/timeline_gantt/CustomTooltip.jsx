@@ -24,6 +24,7 @@ const formatDuration = (start, end) => {
   return `${diffDays} jour${diffDays > 1 ? "s" : ""}`;
 };
 
+// eslint-disable-next-line no-unused-vars
 const DateRow = ({ label, date, icon: Icon, colorClass, isMissing }) => (
   <div className="flex justify-between items-center w-full">
     <div className={`flex items-center gap-2 ${colorClass}`}>

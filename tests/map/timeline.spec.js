@@ -12,6 +12,7 @@ function formatDateForInput(isoString) {
   return `${day}/${month}/${year} ${hours}:${minutes}`;
 }
 
+// eslint-disable-next-line no-unused-vars
 test.beforeEach(async ({ mapContext }) => {
     // Setup handled by fixture
 });

@@ -1,3 +1,4 @@
+/* eslint-disable */
 import { test as base, expect } from "@playwright/test";
 
 /**
@@ -86,7 +87,7 @@ export const test = base.extend({
           .getByRole("button", { name: /Se connecter|Connexion|Login/i })
           .click();
         await page.waitForLoadState("networkidle").catch(() => {});
-      } catch (e) {
+      } catch {
         // swallow - tests will observe missing UI if login didn't work
       }
     };

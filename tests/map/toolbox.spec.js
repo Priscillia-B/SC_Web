@@ -5,6 +5,7 @@ const formatForInput = (isoString) => {
   return new Date(isoString).toISOString().slice(0, 16);
 };
 
+// eslint-disable-next-line no-unused-vars
 test.beforeEach(async ({ mapContext }) => {
   // Setup handled by fixture
 });

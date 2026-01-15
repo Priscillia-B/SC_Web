@@ -1,16 +1,104 @@
-# React + Vite
+# sc_web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Interface de l'application** — application front-end construite avec **React** et **Vite**.
 
-Currently, two official plugins are available:
+StrasEvent est l'interface front-end dédiée à la gestion événementielle. Cette application permet de piloter la logistique de sécurité et le déploiement d'équipements sur le terrain grâce à une suite d'outils complets : cartographie interactive, suivi temporel (timeline) et gestion optimisée des équipes.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+![Carte Blaesheimoise](./public/carte_Blaesheimoise.png)
 
-## React Compiler
+## 🧩 Stack technique
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Framework & Build : React + Vite (JavaScript)
 
-## Expanding the ESLint configuration
+- **Style** : Tailwind CSS
+- **Navigation** : React Router (HashRouter)
+- **Moteur Cartographique** : Leaflet & React-Leaflet
+- **Sources de Données (Tiles)** : OpenStreetMap (Offline) & HERE Maps (Online)
+- **Tests E2E** : Playwright
+- **Qualité de code** : ESLint
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 📁 Structure principale
+
+- `src/` — code source (pages, composants, hooks, utils, api, assets)
+- `public/` — assets statiques
+- `tests/` — tests Playwright
+- `playwright-report/` — rapports Playwright générés
+
+## 🔧 Prérequis
+
+- Node.js (v18+ recommandé)
+- npm
+
+## 🚀 Installation & démarrage
+
+Après avoir cloné et démarré l'API backend (voir le README de _sc_backend_), suivez ces étapes pour installer et lancer l'interface web :
+
+```bash
+# 1. Cloner le dépôt
+git clone git@git.unistra.fr:stras_code/sc_web.git
+cd sc_web
+
+# 2. Installer les dépendances
+npm install
+
+# 3. Lancer le serveur de développemen
+npm run dev
+```
+
+Le site sera disponible par défaut sur `http://localhost:5173` (Vite).
+
+## 🧪 Tests & rapport Playwright
+
+- Lancer les tests :
+
+```bash
+npx playwright test
+```
+
+- Afficher le rapport HTML :
+
+```bash
+npx playwright show-report
+```
+
+> Le dossier `playwright-report/` contient un rapport (HTML) si des tests ont été exécutés.
+
+## 🧰 Scripts utiles
+
+- `npm run dev` — démarrer l'application en mode développement
+- `npm run build` — construire pour la production
+- `npm run preview` — servir l'application buildée en local
+- `npm run lint` — exécuter ESLint sur le projet
+
+## 🔌 Configuration de l'API
+
+L'URL de l'API est définie dans `apiUrl.js` (par défaut `http://localhost:3000`). Modifiez ce fichier pour pointer vers votre backend :
+
+```js
+export const baseUrl = "http://localhost:3000";
+```
+Pour la carte en ligne, créer un fichier `apiKey.js` et y définir votre clé API Here afin de récupérer les tuiles :
+
+```js
+export const hereApiKey = "votre_cle_here";
+```
+
+> Si votre déploiement nécessite d'autres configurations (auth, variables d'environnement, tokens), ajoutez-les selon vos besoins.
+
+## 📦 Déploiement
+
+Construisez l'application :
+
+```bash
+npm run build
+```
+
+Servez ensuite le contenu du dossier `dist/` avec le serveur de votre choix (Netlify, Vercel, Docker, serveur statique, etc.).
+
+##
+
+## 👥 Auteurs
+
+Projet StrasCode - Université de Strasbourg
+
+Dernière mise à jour: janvier 2026
