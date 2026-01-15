@@ -106,15 +106,9 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    let intervalId;
-
-    intervalId = setInterval(() => {
+    setInterval(() => {
       keep_alive().catch((err) => console.error("KeepAlive fail", err));
     }, 25000);
-
-    return () => {
-      if (intervalId) clearInterval(intervalId);
-    };
   }, []);
 
   return (
