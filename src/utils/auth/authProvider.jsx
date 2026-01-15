@@ -108,7 +108,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     setInterval(() => {
       keep_alive().catch((err) => console.error("KeepAlive fail", err));
-    }, 25000);
+    }, 10000);
   }, []);
 
   return (
